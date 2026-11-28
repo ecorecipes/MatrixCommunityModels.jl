@@ -128,7 +128,7 @@ using Pkg
 Pkg.add(url = "https://github.com/ecorecipes/MatrixCommunityModels.jl")
 ```
 
-The decision-analysis extension (see vignettes 30–33) uses
+The decision-analysis extension (see vignettes 30–35) uses
 [DecisionAnalysis.jl](https://github.com/ecorecipes/DecisionAnalysis.jl) as a weak dependency;
 without it the rest of the package is unaffected:
 
@@ -182,6 +182,8 @@ sol[:CACL]                                  # biomass by year and stage
 | 31 | [Choosing a river flow regime](vignettes/31_verde_flow_decision/31_verde_flow_decision.md) ([PDF](vignettes/31_verde_flow_decision/31_verde_flow_decision.pdf)) | Environmental flow regime decisions on the Verde River across native fish, riparian cottonwood and aquatic invertebrates under hydrological and carrying-capacity uncertainty: Pareto frontier, stochastic dominance, smooth ambiguity, certainty-equivalent EVPI and PRIM scenario discovery (illustrative uncertainty and rules) |
 | 32 | [North Sea multispecies fisheries decision](vignettes/32_north_sea_fisheries_decision/32_north_sea_fisheries_decision.md) ([PDF](vignettes/32_north_sea_fisheries_decision/32_north_sea_fisheries_decision.pdf)) | Fleet-effort portfolios for the 21-species North Sea LeMans size-spectrum model under uncertain recruitment, external food and adult mortality: Pareto frontier (catch vs. Large Fish Indicator and stocks safe), CVaR tail protection, first- and second-order stochastic dominance, Spline & Gaussian-process EVPPI, and PRIM cod-collapse scenario discovery (illustrative portfolios and priors) |
 | 33 | [Pollinator Varroa, virus spillover and floral competition](vignettes/33_pollinator_varroa_decision/33_pollinator_varroa_decision.md) ([PDF](vignettes/33_pollinator_varroa_decision/33_pollinator_varroa_decision.pdf)) | Miticide treatment, apiary density caps and wildflower strips in the coupled honey bee, Varroa, DWV and bumblebee community: `InfectionUtility`, `AdditiveUtility`, `ParetoFront`, Spline & GP EVPPI, pre-treatment mite-wash `survey_or_act` + exact budgeting, and structural ambiguity (`CredalSet`, `prune_generators`, `SmoothAmbiguity`, `GammaMaximin`, `EAdmissible`) over the four floral-competition couplings (illustrative actions and priors) |
+| 34 | [Adaptive waterfowl harvest](vignettes/34_waterfowl_adaptive_harvest/34_waterfowl_adaptive_harvest.md) ([PDF](vignettes/34_waterfowl_adaptive_harvest/34_waterfowl_adaptive_harvest.pdf)) | Adaptive harvest management on the coupled canvasback–redhead `waterfowl_community` (Gibson et al. 2025) under additive vs. compensatory mortality uncertainty: `ParetoFront` (harvest vs. breeding stock), Spline & GP EVPPI, passive vs. active `adaptive_management` + `value_of_probing`, and stakeholder ambiguity (`CredalSet`, `SmoothAmbiguity`, `GammaMaximin`, `EAdmissible`, `robust_evpi`) (illustrative regulations and observation channels) |
+| 35 | [Forestry delimitation and stand resilience](vignettes/35_forest_delimitation_decision/35_forest_delimitation_decision.md) ([PDF](vignettes/35_forest_delimitation_decision/35_forest_delimitation_decision.pdf)) | Stochastic spruce-pathogen incursion on the three-species `forest_tree` IPM (Norway spruce, silver fir, European beech; `matreex`): common random numbers (`crn_correlation`, `variance_components`, `single_replicate`, `expected_gain_estimates`), `ParetoFront`, `CVaR(0.2)`, `SplineRegression` EVPPI, and sentinel-tree `OccupancyStudy` EVSI via `ImportanceSampling` (PSIS $\hat{k}$, ESS) and `enbs_curve` (illustrative disturbance and survey design) |
 
 ## Status
 

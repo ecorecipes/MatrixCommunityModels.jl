@@ -99,6 +99,15 @@ CategoricalPopulationDynamics.jl, and on Catlab.jl.
   miticide treatment, apiary density caps and wildflower strips in the coupled bee–mite–virus
   community (`InfectionUtility`, `AdditiveUtility`, `ParetoFront`, `survey_or_act`, EVPPI,
   `CredalSet`, `prune_generators`, `SmoothAmbiguity` over all four floral-competition couplings).
+- [Adaptive waterfowl harvest under additive and compensatory mortality uncertainty](tutorials/34_waterfowl_adaptive_harvest.md):
+  harvest regulations on the coupled canvasback–redhead community (`waterfowl_community`,
+  Gibson et al. 2025) with `ParetoFront`, Spline & GP EVPPI, passive vs. active
+  `adaptive_management` (`value_of_probing`), and stakeholder `CredalSet`/`SmoothAmbiguity`.
+- [Forestry delimitation and stand resilience under spruce pathogen incursion](tutorials/35_forest_delimitation_decision.md):
+  stochastic pathogen incursion on the three-species `forest_tree` IPM (`matreex`) with CRN
+  diagnostics (`crn_correlation`, `variance_components`, `expected_gain_estimates`),
+  `ParetoFront`, `CVaR(0.2)`, EVPPI, and sentinel-tree `OccupancyStudy` EVSI (`ImportanceSampling`
+  PSIS $\hat{k}$, `enbs_curve`).
 
 Each tutorial is a Quarto vignette, also available as
 [HTML and PDF in the repository](https://github.com/ecorecipes/MatrixCommunityModels.jl/tree/main/vignettes).
