@@ -128,7 +128,7 @@ using Pkg
 Pkg.add(url = "https://github.com/ecorecipes/MatrixCommunityModels.jl")
 ```
 
-The decision-analysis extension (see vignettes 30–35) uses
+The decision-analysis extension (see vignettes 30–36) uses
 [DecisionAnalysis.jl](https://github.com/ecorecipes/DecisionAnalysis.jl) as a weak dependency;
 without it the rest of the package is unaffected:
 

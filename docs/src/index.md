@@ -108,6 +108,12 @@ CategoricalPopulationDynamics.jl, and on Catlab.jl.
   diagnostics (`crn_correlation`, `variance_components`, `expected_gain_estimates`),
   `ParetoFront`, `CVaR(0.2)`, EVPPI, and sentinel-tree `OccupancyStudy` EVSI (`ImportanceSampling`
   PSIS $\hat{k}$, `enbs_curve`).
+- [Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community](tutorials/36_octopus_crab_community.md):
+  a live three-guild seasonal matrix community pairing invasive Atlantic blue crab
+  (*Callinectes sapidus*), semelparous common octopus (*Octopus vulgaris* with Roa-Ureta
+  Shepherd stock–recruitment and ~11 cm ML diet shift), and native bivalves, evaluated via
+  `ParetoFront`, `AdditiveUtility` vs. Keeney–Raiffa `MultiplicativeUtility`, `CredalSet` /
+  `SmoothAmbiguity`, and 4-season `adaptive_management`.
 
 Each tutorial is a Quarto vignette, also available as
 [HTML and PDF in the repository](https://github.com/ecorecipes/MatrixCommunityModels.jl/tree/main/vignettes).
