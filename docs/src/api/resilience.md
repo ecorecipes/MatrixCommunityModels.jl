@@ -13,7 +13,10 @@ on what a matrix means:
 - [`MCMState`](@ref) gives a community at a fixed point the community interface, so that
   ResilienceCore's simulated experiments (`press_response`, `removal_responses`,
   `global_mortality_tolerance`, `local_mortality_tolerances`, `extinction_tolerance`) run on
-  it.
+  it;
+- [`community_lumping_bound`](@ref) and [`coarsen_community`](@ref) connect community
+  projection matrices and Jacobians to `ResilienceCore.lumping_error`,
+  `ResilienceCore.coarsening_bound`, and compositional provenance ledgers.
 
 A mortality press of strength `f` can mean two things, chosen with `MCMState(...; press)`:
 `press = :hazard` (the default) multiplies every stage's mortality hazard by `f` (survival

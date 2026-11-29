@@ -36,11 +36,11 @@ import CategoricalPopulationDynamics: stage_names, pool_names, pool_totals, adva
 # open communities and their composition (CategoricalPopulationDynamics issue #4), re-exported
 # below, with `species_states` (state by species), used internally
 using CategoricalPopulationDynamics: OpenCommunity, species, community, compose, system, species_names,
-    diagram, subcommunity, state_vector, species_states
-# resilience metrics: `jacobian` and `linearise` are ResilienceCore's functions, extended here
-# (resilience.jl), so that the two packages can be loaded together
+    diagram, subcommunity, state_vector, species_states, ManagementPort, IndicatorPort
+import CategoricalPopulationDynamics: management_ports, indicator_ports
+# resilience metrics & provenance ledgers: extended from ResilienceCore so both packages compose cleanly
 import ResilienceCore
-import ResilienceCore: jacobian, linearise
+import ResilienceCore: jacobian, linearise, derivation_events, derivation_ledger
 
 # the modelling vocabulary of CategoricalPopulationDynamics.jl, re-exported
 export ValuedProjectionNet, ResponsiveProjectionNet, ResponseContext, StageVector, Pool,
@@ -256,9 +256,12 @@ export periodic_matrix, abundance, stage_total, CommunityEnsemble, ensemble, ext
 
 include("resilience.jl")
 export linearise, periodic_operator, MCMState
+export community_lumping_bound, coarsen_community
 
 include("management.jl")
 export ManagedCommunity, ManagedTrajectory
+export ManagementPort, IndicatorPort, management_ports, indicator_ports, rollout_table
+export derivation_events, derivation_ledger
 
 include("models.jl")
 export verde_fish_model, riparian_model, cypripedium_model, with_rate, VERDE_SPECIES, RIPARIAN_GUILDS

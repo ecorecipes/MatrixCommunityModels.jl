@@ -20,6 +20,15 @@ A target is a species (`:prey`) or `(species, stages)`, for example `(:prey, :ad
 empty tuple `(;)` is no intervention. Removal acts on the state after a step, as the removal
 press of [`MCMState`](@ref) does.
 
+## Open Decision Ports, Rollout Tables and Provenance
+
+[`management_ports`](@ref) and [`indicator_ports`](@ref) expose a [`ManagedCommunity`](@ref)'s
+interventions and outcomes as typed `ManagementPort`s and `IndicatorPort`s shared with
+`CategoricalPopulationDynamics.ManagedOpenCommunity`. [`rollout_table`](@ref) runs
+finite-horizon action rollouts and returns `(actions, horizon, trajectories,
+terminal_indicators, ledger)`, while [`derivation_ledger`](@ref) and
+[`derivation_events`](@ref) record full `ResilienceCore.ModelLedger` provenance.
+
 ## DecisionAnalysis.jl
 
 [DecisionAnalysis.jl](https://github.com/ecorecipes/DecisionAnalysis.jl) analyses decisions

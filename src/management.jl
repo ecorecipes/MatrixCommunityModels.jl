@@ -295,3 +295,343 @@ function project(m::ManagedCommunity; rng = nothing)
     end
     return ManagedTrajectory(CommunityTrajectory(collect(0:T), u, pools, c, vectors), removed, added, m)
 end
+
+# ---------------------------------------------------------------------------
+# Bridge 5: Explicit decision-port, provenance ledger & finite-horizon rollout
+# interface (unified with CategoricalPopulationDynamics.ManagedOpenCommunity)
+# ---------------------------------------------------------------------------
+
+function _build_community_snapshot(mc::ManagedCommunity)
+    model = mc.build(_acted_parameters(mc))
+    model isa NamedTuple && haskey(model, :community) && haskey(model, :n0) && haskey(model, :envs) ||
+        throw(ArgumentError("`build` must return a named tuple with `community`, `n0` and `envs`"))
+    model.community isa OpenCommunity ||
+        throw(ArgumentError("`build` must return an `OpenCommunity` as `community`"))
+    return model
+end
+
+function _parse_target_spec(c::OpenCommunity, target)
+    _target(c, target) # validate species and stages
+    if target isa Symbol
+        return target, Symbol[]
+    else
+        sp, stages = target
+        st_vec = stages isa Symbol ? Symbol[stages] : Symbol[Symbol(s) for s in stages]
+        return sp, st_vec
+    end
+end
+
+function _unique_port_name(base::Symbol, seen::Set{Symbol})
+    if !(base in seen)
+        push!(seen, base)
+        return base
+    end
+    k = 2
+    cand = Symbol(base, :_, k)
+    while cand in seen
+        k += 1
+        cand = Symbol(base, :_, k)
+    end
+    push!(seen, cand)
+    return cand
+end
+
+"""
+    management_ports(mc::ManagedCommunity) -> Vector{ManagementPort}
+
+Expose the management interventions of `mc` as typed `ManagementPort`s matching the
+`CategoricalPopulationDynamics.ManagedOpenCommunity` Bridge 5 interface.
+
+- When `mc.action` is empty (`(;)`), returns one `:remove` port per species in the built
+  community (`:remove_<species>`).
+- When `mc.action` specifies `remove`, `take`, `add`, `parameters`, or `environment`,
+  returns the corresponding typed `ManagementPort`s (`:remove`, `:harvest`, `:custom`,
+  `:press`) with validated target species and stages.
+"""
+function management_ports(mc::ManagedCommunity)
+    model = _build_community_snapshot(mc)
+    c = model.community
+    ports = ManagementPort[]
+    seen = Set{Symbol}()
+
+    if isempty(mc.action)
+        for sp in c.names
+            pname = _unique_port_name(Symbol(:remove_, sp), seen)
+            push!(ports, ManagementPort(pname, :remove, sp))
+        end
+        return ports
+    end
+
+    if haskey(mc.action, :remove)
+        for (target, _) in _listed(mc.action.remove)
+            sp, st = _parse_target_spec(c, target)
+            suffix = isempty(st) ? sp : Symbol(sp, :_, join(st, :_))
+            pname = _unique_port_name(Symbol(:remove_, suffix), seen)
+            push!(ports, ManagementPort(pname, :remove, sp; target_stages = st))
+        end
+    end
+    if haskey(mc.action, :take)
+        for (target, _) in _listed(mc.action.take)
+            sp, st = _parse_target_spec(c, target)
+            suffix = isempty(st) ? sp : Symbol(sp, :_, join(st, :_))
+            pname = _unique_port_name(Symbol(:take_, suffix), seen)
+            take_apply = function (u_sub::AbstractVector{<:Real}, quota::Real)
+                k = Float64(quota)
+                k >= 0.0 || throw(ArgumentError("take quota must be nonnegative, got $quota"))
+                tot = sum(u_sub)
+                tot <= 0.0 && return Float64.(u_sub)
+                k >= tot && return zeros(Float64, length(u_sub))
+                return (1.0 - k / tot) .* Float64.(u_sub)
+            end
+            push!(ports, ManagementPort(pname, :harvest, sp, st, take_apply))
+        end
+    end
+    if haskey(mc.action, :add)
+        for (target, _) in _listed(mc.action.add)
+            sp, st = _parse_target_spec(c, target)
+            suffix = isempty(st) ? sp : Symbol(sp, :_, join(st, :_))
+            pname = _unique_port_name(Symbol(:add_, suffix), seen)
+            add_apply = function (u_sub::AbstractVector{<:Real}, amount)
+                if amount isa Real
+                    amount >= 0 || throw(ArgumentError("add amount must be nonnegative, got $amount"))
+                    return Float64.(u_sub) .+ Float64(amount)
+                else
+                    all(>=(0), amount) || throw(ArgumentError("add amounts must be nonnegative"))
+                    return Float64.(u_sub) .+ Float64.(amount)
+                end
+            end
+            push!(ports, ManagementPort(pname, :custom, sp, st, add_apply))
+        end
+    end
+    if haskey(mc.action, :parameters)
+        pname = _unique_port_name(:parameters, seen)
+        push!(ports, ManagementPort(pname, :press, first(c.names), Symbol[], (u, _) -> Float64.(u)))
+    end
+    if haskey(mc.action, :environment)
+        pname = _unique_port_name(:environment, seen)
+        push!(ports, ManagementPort(pname, :custom, first(c.names), Symbol[], (u, _) -> Float64.(u)))
+    end
+    if isempty(ports)
+        # e.g. action only sets `steps`
+        for sp in c.names
+            pname = _unique_port_name(Symbol(:remove_, sp), seen)
+            push!(ports, ManagementPort(pname, :remove, sp))
+        end
+    end
+    return ports
+end
+
+"""
+    indicator_ports(mc::ManagedCommunity) -> Vector{IndicatorPort}
+
+Expose the ecological outcomes of `mc` as typed `IndicatorPort`s matching the
+`CategoricalPopulationDynamics.ManagedOpenCommunity` Bridge 5 interface.
+
+- For the default `_final_abundances` outcome function, returns one `IndicatorPort` per
+  species in the built community.
+- For custom outcome functions returning a `NamedTuple`, inspects the outcome keys and
+  exposes one `IndicatorPort` per named indicator.
+"""
+function indicator_ports(mc::ManagedCommunity)
+    model = _build_community_snapshot(mc)
+    c = model.community
+
+    if mc.outcomes === _final_abundances
+        return IndicatorPort[
+            IndicatorPort(sp, sp, snap -> snap isa ManagedTrajectory ? mc.outcomes(snap)[sp] : sum(snap.species_state))
+            for sp in c.names
+        ]
+    end
+
+    # Lightweight zero-dynamics probe of custom outcome keys (safe even for demographic = true)
+    T = length(model.envs)
+    u0_vec = state_vector(c, model.n0)
+    u_probe = repeat(permutedims(u0_vec), T + 1, 1)
+    pools_probe = fill(NaN, T + 1, length(c.ports))
+    probe_run = ManagedTrajectory(
+        CommunityTrajectory(collect(0:T), u_probe, pools_probe, c),
+        zeros(Float64, T + 1, length(c)),
+        zeros(Float64, T + 1, length(c)),
+        mc,
+    )
+    probe_out = try
+        mc.outcomes(probe_run)
+    catch
+        nothing
+    end
+
+    if probe_out isa NamedTuple && !isempty(probe_out)
+        ports = IndicatorPort[]
+        for k in keys(probe_out)
+            sp = (k in c.names) ? k : :community
+            measure = snap -> snap isa ManagedTrajectory ? mc.outcomes(snap)[k] :
+                              (k in c.names ? sum(snap.species_state) : sum(snap.state))
+            push!(ports, IndicatorPort(k, sp, measure))
+        end
+        return ports
+    end
+
+    return IndicatorPort[
+        IndicatorPort(sp, sp, snap -> sum(snap.species_state))
+        for sp in c.names
+    ]
+end
+
+"""
+    derivation_ledger(mc::ManagedCommunity; name = :managed_community) -> ResilienceCore.ModelLedger
+
+Build a `ResilienceCore.ModelLedger` capturing the compositional provenance of the
+underlying `OpenCommunity` together with `mc`'s parameters, management ports, indicator
+ports, and horizon.
+"""
+function derivation_ledger(mc::ManagedCommunity; name::Symbol = :managed_community)
+    model = _build_community_snapshot(mc)
+    c = model.community
+    base_ledger = CategoricalPopulationDynamics.derivation_ledger(c; name = name)
+    mports = management_ports(mc)
+    iports = indicator_ports(mc)
+    witness = Dict{Symbol, Any}(
+        :parameters => mc.parameters,
+        :action_fields => Symbol[k for k in keys(mc.action)],
+        :management_ports => Symbol[p.name for p in mports],
+        :indicator_ports => Symbol[p.name for p in iports],
+        :demographic => mc.demographic,
+        :horizon => length(model.envs),
+    )
+    ev = ResilienceCore.DerivationEvent(:intervene, name;
+        inputs = Symbol[k for k in keys(mc.parameters)],
+        witness = witness,
+        verification = :checked_runtime,
+        note = "ManagedCommunity over $(length(c.names)) species ($(length(mports)) management port(s), $(length(iports)) indicator port(s), horizon=$(length(model.envs)))")
+    out = ResilienceCore.record_event(base_ledger, ev)
+    meta = copy(out.metadata)
+    meta[:type] = :ManagedCommunity
+    meta[:demographic] = mc.demographic
+    meta[:species] = copy(c.names)
+    meta[:management_ports] = Symbol[p.name for p in mports]
+    meta[:indicator_ports] = Symbol[p.name for p in iports]
+    return ResilienceCore.ModelLedger(name, out.events, meta)
+end
+
+"""
+    derivation_events(mc::ManagedCommunity; name = :managed_community) -> Vector{ResilienceCore.DerivationEvent}
+
+Return the ordered `ResilienceCore.DerivationEvent` list for `mc`.
+"""
+derivation_events(mc::ManagedCommunity; name::Symbol = :managed_community) =
+    derivation_events(derivation_ledger(mc; name = name))
+
+function _normalize_mcm_actions(actions, default_action::NamedTuple)
+    if actions === nothing
+        return Pair{Symbol, Any}[:baseline => default_action]
+    elseif actions isa NamedTuple
+        isempty(actions) && throw(ArgumentError("actions must be non-empty"))
+        return Pair{Symbol, Any}[k => actions[k] for k in keys(actions)]
+    elseif actions isa AbstractDict
+        isempty(actions) && throw(ArgumentError("actions must be non-empty"))
+        return Pair{Symbol, Any}[Symbol(k) => v for (k, v) in pairs(actions)]
+    elseif actions isa AbstractVector
+        isempty(actions) && throw(ArgumentError("actions must be non-empty"))
+        if all(x -> x isa Pair, actions)
+            return Pair{Symbol, Any}[Symbol(first(x)) => last(x) for x in actions]
+        else
+            return Pair{Symbol, Any}[Symbol(:action_, i) => x for (i, x) in enumerate(actions)]
+        end
+    else
+        throw(ArgumentError(
+            "actions must be nothing, a Vector of Pairs, a NamedTuple, a Dict, or a Vector of actions; got $(typeof(actions))"))
+    end
+end
+
+function _resize_envs(envs, horizon::Int)
+    n = length(envs)
+    if n == horizon
+        return collect(Any, envs)
+    elseif n > horizon
+        return collect(Any, envs[1:horizon])
+    elseif n == 0
+        return fill(nothing, horizon)
+    else
+        return Any[envs[min(t, n)] for t in 1:horizon]
+    end
+end
+
+"""
+    rollout_table(mc::ManagedCommunity, u0 = nothing;
+                  horizon = 5, actions = nothing, rng = nothing) -> NamedTuple
+
+Run finite-horizon rollouts of `mc` from initial state `u0` (defaulting to the model's own
+`n0`) over `horizon` steps across discrete `actions` (defaulting to `[:baseline => mc.action]`),
+returning a unified Bridge 5 decision rollout table matching
+`CategoricalPopulationDynamics.rollout_outcomes`:
+
+- `actions::Vector{Symbol}`: ordered action labels
+- `horizon::Int`: rollout horizon
+- `trajectories::NamedTuple`: per-action [`ManagedTrajectory`](@ref) runs
+- `terminal_indicators::NamedTuple`: per-action `mc.outcomes(run)` named tuples
+- `ledger::ResilienceCore.ModelLedger`: provenance ledger recording the rollout.
+
+When `mc.demographic = true`, `rng` is required and a common seed derived from `rng` is
+reused across actions for paired common-random-number comparisons.
+"""
+function rollout_table(mc::ManagedCommunity, u0 = nothing;
+                       horizon::Integer = 5,
+                       actions = nothing,
+                       rng = nothing)
+    h = Int(horizon)
+    h >= 1 || throw(ArgumentError("horizon must be >= 1, got $horizon"))
+    mc.demographic && rng === nothing &&
+        throw(ArgumentError("rollout_table on a demographic ManagedCommunity requires `rng`"))
+
+    parsed_actions = _normalize_mcm_actions(actions, mc.action)
+    action_labels = Symbol[first(p) for p in parsed_actions]
+    allunique(action_labels) || throw(ArgumentError("action labels must be unique, got $action_labels"))
+
+    rollout_build = function (θ::NamedTuple)
+        base = mc.build(θ)
+        base isa NamedTuple && haskey(base, :community) && haskey(base, :n0) && haskey(base, :envs) ||
+            throw(ArgumentError("`build` must return a named tuple with `community`, `n0` and `envs`"))
+        n0_use = u0 === nothing ? base.n0 : u0
+        envs_use = _resize_envs(base.envs, h)
+        return (community = base.community, n0 = n0_use, envs = envs_use)
+    end
+
+    base_seed = mc.demographic ? rand(rng, UInt64) : UInt64(0)
+    traj_vals = ManagedTrajectory[]
+    ind_vals = Any[]
+
+    for (_, act) in parsed_actions
+        mc_act = ManagedCommunity(rollout_build;
+                                  parameters = mc.parameters,
+                                  action = act,
+                                  outcomes = mc.outcomes,
+                                  demographic = mc.demographic)
+        step_rng = mc.demographic ? Random.Xoshiro(base_seed) : nothing
+        run = project(mc_act; rng = step_rng)
+        push!(traj_vals, run)
+        push!(ind_vals, mc_act.outcomes(run))
+    end
+
+    base_ledger = derivation_ledger(mc)
+    ev = ResilienceCore.DerivationEvent(:rollout, base_ledger.model_name;
+        inputs = action_labels,
+        witness = Dict{Symbol, Any}(
+            :actions => action_labels,
+            :horizon => h,
+            :n_actions => length(action_labels),
+            :demographic => mc.demographic,
+            :custom_u0 => u0 !== nothing,
+        ),
+        verification = :checked_runtime,
+        note = "Finite-horizon ManagedCommunity rollout over $(length(action_labels)) action(s) for horizon=$h")
+    ledger = ResilienceCore.record_event(base_ledger, ev)
+
+    key_tup = Tuple(action_labels)
+    return (
+        actions = action_labels,
+        horizon = h,
+        trajectories = NamedTuple{key_tup}(Tuple(traj_vals)),
+        terminal_indicators = NamedTuple{key_tup}(Tuple(ind_vals)),
+        ledger = ledger,
+    )
+end

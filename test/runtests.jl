@@ -27,6 +27,7 @@ using MatrixCommunityModels
     include("test_solvers.jl")
     include("test_resilience.jl")
     include("test_management.jl")
+    include("test_phase_d.jl")
     include("test_docstrings.jl")
 end
 

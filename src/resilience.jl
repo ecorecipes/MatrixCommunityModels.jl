@@ -308,3 +308,234 @@ function Base.show(io::IO, s::MCMState)
     print(io, "MCMState(", length(names), " of ", length(s.alive), " species present: ", join(names, ", "),
           s.press === :hazard ? "" : "; press = :$(s.press)", s.converged ? "" : "; not at a fixed point", ")")
 end
+
+# ---------------------------------------------------------------------------
+# Bridge 2: Community spectral lumping & CoarseningBound (Bridge 3 seam)
+# ---------------------------------------------------------------------------
+
+function _resolve_community_groups(c::OpenCommunity, groups)
+    if groups === nothing
+        return [collect(c.layout[sp]) for sp in c.names], copy(c.names)
+    elseif groups isa AbstractVector{<:AbstractVector{<:Integer}}
+        idx_groups = [Int[Int(i) for i in g] for g in groups]
+        gnames = [Symbol(:group_, i) for i in 1:length(idx_groups)]
+        return idx_groups, gnames
+    elseif groups isa AbstractVector{<:Pair{Symbol, <:AbstractVector{<:Integer}}}
+        idx_groups = [Int[Int(i) for i in last(p)] for p in groups]
+        gnames = Symbol[first(p) for p in groups]
+        return idx_groups, gnames
+    elseif groups isa AbstractVector{<:AbstractVector{Symbol}}
+        idx_groups = Vector{Vector{Int}}(undef, length(groups))
+        gnames = Vector{Symbol}(undef, length(groups))
+        seen = Set{Symbol}()
+        for (k, sp_list) in enumerate(groups)
+            isempty(sp_list) && throw(ArgumentError("species group $k is empty"))
+            idxs = Int[]
+            for sp in sp_list
+                sp in c.names || throw(ArgumentError("unknown species :$sp in group $k (available: $(c.names))"))
+                sp in seen && throw(ArgumentError("species :$sp appears in more than one group"))
+                push!(seen, sp)
+                append!(idxs, collect(c.layout[sp]))
+            end
+            idx_groups[k] = idxs
+            gnames[k] = length(sp_list) == 1 ? only(sp_list) : Symbol(join(sp_list, :_))
+        end
+        length(seen) == length(c.names) || throw(ArgumentError(
+            "species groups must cover every species in the community; missing $([sp for sp in c.names if !(sp in seen)])"))
+        return idx_groups, gnames
+    elseif groups isa AbstractVector{<:Pair{Symbol, <:AbstractVector{Symbol}}}
+        idx_groups = Vector{Vector{Int}}(undef, length(groups))
+        gnames = Vector{Symbol}(undef, length(groups))
+        seen = Set{Symbol}()
+        for (k, (gname, sp_list)) in enumerate(groups)
+            isempty(sp_list) && throw(ArgumentError("species group :$gname is empty"))
+            idxs = Int[]
+            for sp in sp_list
+                sp in c.names || throw(ArgumentError("unknown species :$sp in group :$gname (available: $(c.names))"))
+                sp in seen && throw(ArgumentError("species :$sp appears in more than one group"))
+                push!(seen, sp)
+                append!(idxs, collect(c.layout[sp]))
+            end
+            idx_groups[k] = idxs
+            gnames[k] = gname
+        end
+        length(seen) == length(c.names) || throw(ArgumentError(
+            "species groups must cover every species in the community; missing $([sp for sp in c.names if !(sp in seen)])"))
+        return idx_groups, gnames
+    else
+        throw(ArgumentError(
+            "groups must be `nothing`, a vector of integer index groups, a vector of species-name groups, " *
+            "or a vector of `name => members` pairs; got $(typeof(groups))"))
+    end
+end
+
+function _resolve_community_weights(A::AbstractMatrix, groups::Vector{Vector{Int}},
+                                    n_vec::Vector{Float64}, weights)
+    if weights === :uniform
+        return ones(Float64, size(A, 1))
+    elseif weights === :state
+        return copy(n_vec)
+    elseif weights === :pf
+        return CategoricalPopulationDynamics._pf_right_eigenvector(A)
+    elseif weights === :auto
+        if all(>=(0.0), n_vec) && all(g -> sum(n_vec[i] for i in g) > 0.0, groups)
+            return copy(n_vec)
+        end
+        return ones(Float64, size(A, 1))
+    elseif weights isa AbstractVector{<:Real}
+        return collect(Float64, weights)
+    else
+        throw(ArgumentError(
+            "weights must be :auto, :state, :uniform, :pf, or a nonnegative real vector; got $(repr(weights))"))
+    end
+end
+
+function _community_lumping_operator(c::OpenCommunity, n_vec::Vector{Float64}, env, operator::Symbol)
+    if operator === :community_matrix
+        return community_matrix(c, n_vec, env)
+    elseif operator === :jacobian
+        return jacobian(c, n_vec, env)
+    else
+        throw(ArgumentError("operator must be :community_matrix or :jacobian, got :$operator"))
+    end
+end
+
+"""
+    community_lumping_bound(A::AbstractMatrix, groups, weights = ones(size(A, 1));
+                            p = 2, pf_tol = 1e-10) -> ResilienceCore.LumpingBound
+    community_lumping_bound(c::OpenCommunity, n, env;
+                            groups = nothing, weights = :auto,
+                            operator = :community_matrix,
+                            p = 2, pf_tol = 1e-10) -> ResilienceCore.LumpingBound
+
+Evaluate the measure-weighted state-space lumping error of a community projection operator
+via `ResilienceCore.lumping_error`, returning a `ResilienceCore.LumpingBound`.
+
+On an [`OpenCommunity`](@ref) `c` frozen at state `n` and environment `env`:
+- `operator = :community_matrix` (default) lumps [`community_matrix`](@ref)`(c, n, env)`;
+  `operator = :jacobian` lumps the community one-step [`jacobian`](@ref)`(c, n, env)`.
+- `groups = nothing` (default) aggregates each species' stages into one coarse state per
+  species; you may also pass a partition of fine state indices, a vector of species-name
+  guilds (e.g. `[[:prey], [:predator]]`), or named guild pairs
+  `[:native => [:CACL, :GIRO], :nonnative => [:LECY, :MIDO]]`.
+- `weights = :auto` (default) weights by the community state `n` when every group has
+  strictly positive abundance and falls back to uniform weights otherwise; `:state`,
+  `:uniform`, `:pf` (exact Perron–Frobenius right eigenvector), or an explicit real vector
+  are also accepted.
+"""
+function community_lumping_bound(A::AbstractMatrix,
+                                 groups::AbstractVector{<:AbstractVector{<:Integer}},
+                                 weights::AbstractVector{<:Real} = ones(size(A, 1));
+                                 p::Real = 2,
+                                 pf_tol::Real = 1e-10)
+    return ResilienceCore.lumping_error(A, groups, weights; p = p, pf_tol = pf_tol)
+end
+
+function community_lumping_bound(c::OpenCommunity, n::AbstractVector, env;
+                                 groups = nothing,
+                                 weights = :auto,
+                                 operator::Symbol = :community_matrix,
+                                 p::Real = 2,
+                                 pf_tol::Real = 1e-10)
+    n_vec = state_vector(c, n)
+    A = _community_lumping_operator(c, n_vec, env, operator)
+    idx_groups, _ = _resolve_community_groups(c, groups)
+    w = _resolve_community_weights(A, idx_groups, n_vec, weights)
+    return ResilienceCore.lumping_error(A, idx_groups, w; p = p, pf_tol = pf_tol)
+end
+
+"""
+    coarsen_community(c::OpenCommunity, n, env;
+                      groups = nothing, group_names = nothing,
+                      weights = :auto, operator = :community_matrix,
+                      fine_model = :fine_community, coarse_model = :coarse_community,
+                      metric = :tv, p = 1, pf_tol = 1e-10) -> NamedTuple
+    coarsen_community(A::AbstractMatrix, groups, weights = ones(size(A, 1));
+                      group_names = nothing, fine_model = :fine_community,
+                      coarse_model = :coarse_community, metric = :tv,
+                      p = 1, pf_tol = 1e-10) -> NamedTuple
+
+Coarsen a community projection operator along `groups` and emit a Bridge 2/3 fidelity bundle
+wrapping `ResilienceCore.lumping_error`, `ResilienceCore.coarsening_bound`, and a composed
+`ResilienceCore.ModelLedger`:
+
+- `matrix::Matrix{Float64}`: lumped coarse operator `S A W_π`
+- `groups::Vector{Vector{Int}}`: resolved partition of fine state indices
+- `group_names::Vector{Symbol}`: coarse state/guild labels
+- `weights::Vector{Float64}`: nonnegative measure weights `π`
+- `lumping::ResilienceCore.LumpingBound`: spectral & Kemeny–Snell lumping diagnostics
+- `bound::ResilienceCore.CoarseningBound`: Bridge 3 fidelity certificate ready for
+  `CategoricalDecisionAnalysis.with_error` / `compose_bounds`
+- `ledger::ResilienceCore.ModelLedger`: compositional provenance ledger carrying
+  `bound.error_bound`.
+"""
+function coarsen_community(A::AbstractMatrix,
+                           groups::AbstractVector{<:AbstractVector{<:Integer}},
+                           weights::AbstractVector{<:Real} = ones(size(A, 1));
+                           group_names::Union{Nothing, AbstractVector{Symbol}} = nothing,
+                           fine_model::Symbol = :fine_community,
+                           coarse_model::Symbol = :coarse_community,
+                           metric::Symbol = :tv,
+                           p::Real = 1,
+                           pf_tol::Real = 1e-10)
+    lb = community_lumping_bound(A, groups, weights; p = p, pf_tol = pf_tol)
+    gnames = group_names === nothing ? [Symbol(:group_, i) for i in 1:length(lb.groups)] :
+             collect(Symbol, group_names)
+    length(gnames) == length(lb.groups) || throw(DimensionMismatch(
+        "length(group_names) = $(length(gnames)) must match length(groups) = $(length(lb.groups))"))
+    cb = ResilienceCore.coarsening_bound(lb;
+                                         fine_model = fine_model,
+                                         coarse_model = coarse_model,
+                                         metric = metric)
+    ledger = ResilienceCore.derivation_ledger(cb)
+    return (matrix = lb.coarse_matrix,
+            groups = lb.groups,
+            group_names = gnames,
+            weights = lb.weights,
+            lumping = lb,
+            bound = cb,
+            ledger = ledger)
+end
+
+function coarsen_community(c::OpenCommunity, n::AbstractVector, env;
+                           groups = nothing,
+                           group_names::Union{Nothing, AbstractVector{Symbol}} = nothing,
+                           weights = :auto,
+                           operator::Symbol = :community_matrix,
+                           fine_model::Symbol = :fine_community,
+                           coarse_model::Symbol = :coarse_community,
+                           metric::Symbol = :tv,
+                           p::Real = 1,
+                           pf_tol::Real = 1e-10)
+    n_vec = state_vector(c, n)
+    A = _community_lumping_operator(c, n_vec, env, operator)
+    idx_groups, default_names = _resolve_community_groups(c, groups)
+    gnames = group_names === nothing ? default_names : collect(Symbol, group_names)
+    length(gnames) == length(idx_groups) || throw(DimensionMismatch(
+        "length(group_names) = $(length(gnames)) must match length(groups) = $(length(idx_groups))"))
+    w = _resolve_community_weights(A, idx_groups, n_vec, weights)
+    lb = ResilienceCore.lumping_error(A, idx_groups, w; p = p, pf_tol = pf_tol)
+    cb = ResilienceCore.coarsening_bound(lb;
+                                         fine_model = fine_model,
+                                         coarse_model = coarse_model,
+                                         metric = metric)
+    base_ledger = CategoricalPopulationDynamics.derivation_ledger(c; name = fine_model)
+    cb_event = only(ResilienceCore.derivation_events(cb))
+    meta = Dict{Symbol, Any}(
+        :source => :coarsen_community,
+        :operator => operator,
+        :fine_model => fine_model,
+        :coarse_model => coarse_model,
+        :group_names => gnames,
+        :metric => cb.metric,
+    )
+    ledger = ResilienceCore.merge_ledgers(coarse_model, ResilienceCore.ModelLedger[base_ledger],
+                                          cb_event; metadata = meta)
+    return (matrix = lb.coarse_matrix,
+            groups = lb.groups,
+            group_names = gnames,
+            weights = lb.weights,
+            lumping = lb,
+            bound = cb,
+            ledger = ledger)
+end
