@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Adaptive waterfowl harvest under additive and compensatory mortality uncertainty · MatrixCommunityModels.jl</title><meta name="title" content="Adaptive waterfowl harvest under additive and compensatory mortality uncertainty · MatrixCommunityModels.jl"/><meta property="og:title" content="Adaptive waterfowl harvest under additive and compensatory mortality uncertainty · MatrixCommunityModels.jl"/><meta property="twitter:title" content="Adaptive waterfowl harvest under additive and compensatory mortality uncertainty · MatrixCommunityModels.jl"/><meta name="description" content="Documentation for MatrixCommunityModels.jl."/><meta property="og:description" content="Documentation for MatrixCommunityModels.jl."/><meta property="twitter:description" content="Documentation for MatrixCommunityModels.jl."/><meta property="og:url" content="https://ecorecipes.github.io/MatrixCommunityModels.jl/tutorials/34_waterfowl_adaptive_harvest/"/><meta property="twitter:url" content="https://ecorecipes.github.io/MatrixCommunityModels.jl/tutorials/34_waterfowl_adaptive_harvest/"/><link rel="canonical" href="https://ecorecipes.github.io/MatrixCommunityModels.jl/tutorials/34_waterfowl_adaptive_harvest/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">MatrixCommunityModels.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../01_introduction/">Matrix community models by composition</a></li><li><a class="tocitem" href="../02_verde_fish/">Verde River fish: a community linked by total biomass</a></li><li><a class="tocitem" href="../03_riparian_guilds/">Riparian plant guilds: a community linked by space</a></li><li><a class="tocitem" href="../04_adapt3_cypripedium/">Two orchids: reproducing an adapt3 community projection</a></li><li><a class="tocitem" href="../05_cross_species_sensitivity/">Revealing interactions: cross-species sensitivity analysis</a></li><li><a class="tocitem" href="../06_composing_ipms/">Composing an integral projection model with a matrix model</a></li><li><a class="tocitem" href="../07_metacommunity/">A metacommunity by nested composition</a></li><li><a class="tocitem" href="../08_equilibria_invasion_chance/">Equilibria, invasion and chance</a></li><li><a class="tocitem" href="../09_seasons_and_phenology/">Seasons: phenology, coexistence and drift</a></li><li><a class="tocitem" href="../10_honeybee_colony/">Bees 1: a honey bee colony from modules</a></li><li><a class="tocitem" href="../11_varroa_and_dwv/">Bees 2: Varroa mites and deformed wing virus</a></li><li><a class="tocitem" href="../12_bumblebees/">Bees 3: a bumblebee population</a></li><li><a class="tocitem" href="../13_bees_sharing_flowers/">Bees 4: honey bees and bumblebees on the same flowers</a></li><li><a class="tocitem" href="../14_thistles_and_weevil/">A native thistle, a weed and a weevil: an integral projection model among matrix models</a></li><li><a class="tocitem" href="../15_forest_basal_area/">A forest on a large mesh: three tree species sharing one pool of basal area</a></li><li><a class="tocitem" href="../16_sea_fan_aspergillosis/">Sea fans and aspergillosis: an integral projection model stratified by infection status</a></li><li><a class="tocitem" href="../17_sagebrush_steppe/">Four perennials of the sagebrush steppe: coexistence through crowding</a></li><li><a class="tocitem" href="../18_north_sea_lemans/">North Sea fish by length: predation by size in the LeMans model</a></li><li><a class="tocitem" href="../19_corals_moorea/">Corals of Mo’orea: an open community recovering by recruitment</a></li><li><a class="tocitem" href="../20_grasslands_synchrony/">Five grasslands: crowding, coexistence and synchrony</a></li><li><a class="tocitem" href="../21_flour_beetles/">Two flour beetles that eat each other’s eggs: coexistence on a cycle</a></li><li><a class="tocitem" href="../22_designed_flow_regimes/">Designing flows for a whole river: plants, fish and invertebrates</a></li><li><a class="tocitem" href="../23_predator_and_prey/">A predator and its prey, each with juveniles and adults</a></li><li><a class="tocitem" href="../24_chytrid_leopard_frogs/">Chytrid fungus in leopard frogs: a host-parasite IPM with seasons and a zoospore pool</a></li><li><a class="tocitem" href="../25_size_spectrum_mizer/">A size-spectrum fish community: the mizer model as projection nets</a></li><li><a class="tocitem" href="../26_resilience/">Resilience metrics with ResilienceCore.jl: beetles and riparian guilds</a></li><li><a class="tocitem" href="../28_canvasbacks_redheads/">Canvasbacks and redheads: two interacting diving ducks</a></li><li><a class="tocitem" href="../29_annual_plants/">Annual plants with a seed bank: niche and fitness differences</a></li><li><a class="tocitem" href="../30_harvest_decision/">Which stage to harvest, and how hard: a decision under uncertain vital rates</a></li><li><a class="tocitem" href="../31_verde_flow_decision/">Choosing a river flow regime across fish, trees and insects under uncertainty</a></li><li><a class="tocitem" href="../32_north_sea_fisheries_decision/">Managing the North Sea multispecies fishery under recruitment and predation uncertainty</a></li><li><a class="tocitem" href="../33_pollinator_varroa_decision/">Managing Varroa, virus spillover and floral competition between honey bees and bumblebees</a></li><li class="is-active"><a class="tocitem" href>Adaptive waterfowl harvest under additive and compensatory mortality uncertainty</a><ul class="internal"><li><a class="tocitem" href="#The-question"><span>The question</span></a></li><li><a class="tocitem" href="#A-managed-two-species-waterfowl-community"><span>A managed two-species waterfowl community</span></a></li><li><a class="tocitem" href="#Parametric-uncertainty-and-multi-objective-trade-offs"><span>Parametric uncertainty and multi-objective trade-offs</span></a></li><li><a class="tocitem" href="#Which-uncertainty-drives-the-harvest-decision?-(EVPI-and-EVPPI)"><span>Which uncertainty drives the harvest decision? (EVPI &amp; EVPPI)</span></a></li><li><a class="tocitem" href="#Passive-vs.-active-adaptive-harvest-management-(adaptive_management)"><span>Passive vs. active adaptive harvest management (<code>adaptive_management</code>)</span></a></li><li><a class="tocitem" href="#Structural-ambiguity-across-stakeholder-priors-(CredalSet-and-SmoothAmbiguity)"><span>Structural ambiguity across stakeholder priors (<code>CredalSet</code> &amp; <code>SmoothAmbiguity</code>)</span></a></li><li><a class="tocitem" href="#Summary"><span>Summary</span></a></li></ul></li><li><a class="tocitem" href="../35_forest_delimitation_decision/">Forestry delimitation and stand resilience under spruce pathogen incursion</a></li></ul></li><li><span class="tocitem">API Reference</span><ul><li><a class="tocitem" href="../../api/communities/">Composing communities</a></li><li><a class="tocitem" href="../../api/analysis/">Analysis</a></li><li><a class="tocitem" href="../../api/resilience/">Resilience metrics</a></li><li><a class="tocitem" href="../../api/management/">Management and decisions</a></li><li><a class="tocitem" href="../../api/kernels/">IPMs and kernels</a></li><li><input class="collapse-toggle" id="menuitem-3-6" type="checkbox"/><label class="tocitem" for="menuitem-3-6"><span class="docs-label">Published models</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../api/models_rivers/">Rivers and orchids</a></li><li><a class="tocitem" href="../../api/models_bees/">Bees and flowers</a></li><li><a class="tocitem" href="../../api/models_plants/">Plants and trees</a></li><li><a class="tocitem" href="../../api/models_marine/">Reefs and seas</a></li><li><a class="tocitem" href="../../api/models_animals/">Competitors, predators and pathogens</a></li></ul></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Adaptive waterfowl harvest under additive and compensatory mortality uncertainty</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Adaptive waterfowl harvest under additive and compensatory mortality uncertainty</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/MatrixCommunityModels.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/MatrixCommunityModels.jl/blob/main/docs/src/tutorials/34_waterfowl_adaptive_harvest.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Adaptive-waterfowl-harvest-under-additive-and-compensatory-mortality-uncertainty"><a class="docs-heading-anchor" href="#Adaptive-waterfowl-harvest-under-additive-and-compensatory-mortality-uncertainty">Adaptive waterfowl harvest under additive and compensatory mortality uncertainty</a><a id="Adaptive-waterfowl-harvest-under-additive-and-compensatory-mortality-uncertainty-1"></a><a class="docs-heading-anchor-permalink" href="#Adaptive-waterfowl-harvest-under-additive-and-compensatory-mortality-uncertainty" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#the-question">The question</a></li><li><a href="#a-managed-two-species-waterfowl-community">A managed two-species waterfowl community</a></li><li><a href="#parametric-uncertainty-and-multi-objective-trade-offs">Parametric uncertainty and multi-objective trade-offs</a></li><li><a href="#which-uncertainty-drives-the-harvest-decision-evpi--evppi">Which uncertainty drives the harvest decision? (EVPI &amp; EVPPI)</a></li><li><a href="#passive-vs-active-adaptive-harvest-management-adaptive_management">Passive vs. active adaptive harvest management (<code>adaptive_management</code>)</a></li><li><a href="#structural-ambiguity-across-stakeholder-priors-credalset--smoothambiguity">Structural ambiguity across stakeholder priors (<code>CredalSet</code> &amp; <code>SmoothAmbiguity</code>)</a></li><li><a href="#summary">Summary</a></li></ul><pre><code class="language-julia hljs">ENV[&quot;GKSwstype&quot;] = &quot;100&quot;
+using MatrixCommunityModels
+using DecisionAnalysis
+using Printf, Random, Statistics
+using Plots</code></pre><h2 id="The-question"><a class="docs-heading-anchor" href="#The-question">The question</a><a id="The-question-1"></a><a class="docs-heading-anchor-permalink" href="#The-question" title="Permalink"></a></h2><p>In <a href="../28_canvasbacks_redheads/">vignette 28</a>, we rebuilt the process model of Gibson, Arnold, Buderman &amp; Koons (2025, <em>Ecological Monographs</em> 95:e1642) for canvasbacks (<em>Aythya valisineria</em>) and redheads (<em>A. americana</em>) on the Prairie Pothole Region, where redheads parasitise canvasback nests and both species share May breeding ponds and autumn flyway harvest regulations.</p><p>North American waterfowl harvest management (Williams &amp; Johnson 2015; Johnson et al. 2014) is the canonical field example of <strong>adaptive management under structural uncertainty</strong>. The two enduring biological uncertainties are:</p><ol><li><strong>Additive vs. compensatory harvest mortality:</strong> whether shooting  mortality adds directly to winter natural mortality, or is partly  offset by reduced natural mortality and stronger density-dependent  recruitment (<code>indirect_harvest</code> and <code>beta_density</code> in the coupled  <code>waterfowl_community</code>);</li><li><strong>Inter-specific nest parasitism and environmental regime:</strong> whether  a drop in the canvasback-to-redhead breeding-female ratio depresses  canvasback recruitment strongly (<code>beta_ratio</code>) across dry vs. wet  Prairie Pothole pond regimes.</li></ol><p>This vignette turns the live coupled <code>waterfowl_community</code> into a decision and adaptive harvest analysis using <code>DecisionAnalysis.jl</code>. <strong>Provenance:</strong> vital rates, stage structure, <code>omega</code>, <code>indirect_harvest</code>, <code>beta_density</code>, <code>beta_ratio</code>, and the 1961–2020 annual posterior-mean environments are the published parameters of <code>WATERFOWL_GIBSON_2025</code> (Gibson et al. 2025); the four harvest regulations, the additive-vs.-compensatory structural hypotheses, the priors, and the adaptive-management observation channels are <strong>illustrative</strong>. Outcomes are counted in <strong>millions of breeding ducks</strong> and <strong>millions of harvested birds</strong> (no monetary prices), and every regulation is measured against a <code>:closed</code> (no-harvest) baseline.</p><h2 id="A-managed-two-species-waterfowl-community"><a class="docs-heading-anchor" href="#A-managed-two-species-waterfowl-community">A managed two-species waterfowl community</a><a id="A-managed-two-species-waterfowl-community-1"></a><a class="docs-heading-anchor-permalink" href="#A-managed-two-species-waterfowl-community" title="Permalink"></a></h2><p>We take the recent 10-year window (2010–2019) from <code>waterfowl_environment</code> as a realistic template of Prairie Pothole vital-rate variability, starting from the 2010 breeding abundances of both species, and enable <code>feedback = true</code> so conspecific density dependence and the canvasback-to-redhead parasitism ratio act dynamically through the two female pools (keeping <code>parasitism_mult</code> within <code>[0.1, 0.75]</code> so the log-linear ratio feedback stays within its fitted covariate support even under a 10-year harvest closure).</p><p>A harvest regulation scales the baseline direct harvest probabilities <span>$\kappa$</span> across both species (<code>harvest_scale = 0.0</code> for <code>:closed</code>, up to <code>1.85</code> for <code>:liberal</code>). Under uncertain structural biology, three parameters vary across draws:</p><ul><li><code>compensation</code> <span>$\in [0, 1]$</span>: interpolates between purely <strong>additive</strong> adult harvest mortality (<code>compensation = 0</code>, where adult survival drops with full hazard exponent and winter survival is unchanged) and <strong>compensatory</strong> mortality (<code>compensation = 1</code>, where winter natural survival partly buffers harvest removal and conspecific density feedback strengthens);</li><li><code>fecundity_mult</code>: multi-year pond-productivity multiplier around the 2010–2019 mean;</li><li><code>parasitism_mult</code>: multiplier on redhead brood-parasitism feedback <code>beta_ratio</code>.</li></ul><pre><code class="language-julia hljs">const WF = WATERFOWL_GIBSON_2025
+const BASE_YEARS = 2010:2019
+const BASE_ENVS = waterfowl_environment(WF; years = BASE_YEARS)
+const IDX_2010 = findfirst(==(2010), WF.abundance.canvasback.year)
+const N0_2010 = (canvasback = vec(WF.abundance.canvasback.n[IDX_2010, :]),
+                 redhead = vec(WF.abundance.redhead.n[IDX_2010, :]))
+
+function scaled_env(env, hscale, comp, fmult)
+    function mod_sp(r)
+        k_hy_f = clamp(hscale * r.kappa_hy_f, 0.0, 0.75)
+        k_ahy_f = clamp(hscale * r.kappa_ahy_f, 0.0, 0.75)
+        k_hy_m = clamp(hscale * r.kappa_hy_m, 0.0, 0.75)
+        k_ahy_m = clamp(hscale * r.kappa_ahy_m, 0.0, 0.75)
+        # Compensatory winter buffering: reduced harvest competition raises winter survival
+        # slightly when harvest is active and compensation is high.
+        buf_hy = 1.0 + 0.35 * comp * k_hy_f
+        buf_ahy = 1.0 + 0.45 * comp * k_ahy_f
+        return merge(r, (fecundity = r.fecundity * fmult,
+                         sw_hy_f = min(0.98, r.sw_hy_f * buf_hy),
+                         sw_ahy_f = min(0.98, r.sw_ahy_f * buf_ahy),
+                         sw_hy_m = min(0.98, r.sw_hy_m * buf_hy),
+                         sw_ahy_m = min(0.98, r.sw_ahy_m * buf_ahy),
+                         kappa_hy_f = k_hy_f, kappa_ahy_f = k_ahy_f,
+                         kappa_hy_m = k_hy_m, kappa_ahy_m = k_ahy_m))
+    end
+    return (year = env.year,
+            canvasback = mod_sp(env.canvasback),
+            redhead = mod_sp(env.redhead),
+            reference = env.reference)
+end
+
+function build_waterfowl(θ)
+    # Stronger density feedback under compensatory dynamics; full additive impact when comp = 0
+    dens_scale = 0.7 + 0.8 * θ.compensation
+    ih_scale = 1.25 - 0.55 * θ.compensation
+    params = merge(WF, (n0 = N0_2010,
+                        indirect_harvest = (canvasback = WF.indirect_harvest.canvasback * ih_scale,
+                                            redhead = WF.indirect_harvest.redhead * ih_scale),
+                        beta_density = (canvasback = WF.beta_density.canvasback * dens_scale,
+                                        redhead = WF.beta_density.redhead * dens_scale),
+                        beta_ratio = (canvasback = WF.beta_ratio.canvasback * θ.parasitism_mult,
+                                      redhead = WF.beta_ratio.redhead * θ.parasitism_mult)))
+    wf = waterfowl_community(params; feedback = true)
+    envs = [scaled_env(e, θ.harvest_scale, θ.compensation, θ.fecundity_mult) for e in BASE_ENVS]
+    return (community = wf.community, n0 = wf.n0, envs = envs)
+end
+
+function waterfowl_outcomes(run)
+    cb_end = sum(run.trajectory[:canvasback][end, :])
+    rh_end = sum(run.trajectory[:redhead][end, :])
+    cb_min = minimum(sum(run.trajectory[:canvasback]; dims = 2))
+    # Approximate cumulative autumn harvest taken over the 10-year window (millions of birds)
+    # from the realised harvest rates under the active parameters and regulation.
+    θ = MatrixCommunityModels._acted_parameters(run.problem)
+    envs = [scaled_env(e, θ.harvest_scale, θ.compensation, θ.fecundity_mult) for e in BASE_ENVS]
+    cb_harv = 0.0
+    rh_harv = 0.0
+    for (t, env) in enumerate(envs)
+        nc = run.trajectory[:canvasback][t, :]
+        nr = run.trajectory[:redhead][t, :]
+        ec, er = env.canvasback, env.redhead
+        cb_harv += (nc[1] + nc[2]) * ec.kappa_ahy_f + (nc[3] + nc[4]) * ec.kappa_ahy_m
+        rh_harv += (nr[1] + nr[2]) * er.kappa_ahy_f + (nr[3] + nr[4]) * er.kappa_ahy_m
+    end
+    return (; canvasback_end = cb_end,
+            redhead_end = rh_end,
+            total_breeding_end = cb_end + rh_end,
+            canvasback_min = cb_min,
+            harvest_total = cb_harv + rh_harv,
+            # Composite harvest-conservation score in millions of duck-equivalents:
+            # cumulative harvest plus terminal breeding stock, penalising canvasback dips below 0.50 M.
+            conservation_harvest = cb_harv + rh_harv + 1.5 * (cb_end + rh_end) -
+                                   4.0 * max(0.0, 0.50 - cb_min))
+end
+
+base_model = ManagedCommunity(build_waterfowl;
+                              parameters = (harvest_scale = 0.0, compensation = 0.5,
+                                            fecundity_mult = 1.0, parasitism_mult = 0.45),
+                              outcomes = waterfowl_outcomes)
+
+regulations = [
+    :closed      =&gt; (; parameters = (; harvest_scale = 0.0)),
+    :restrictive =&gt; (; parameters = (; harvest_scale = 0.6)),
+    :moderate    =&gt; (; parameters = (; harvest_scale = 1.15)),
+    :liberal     =&gt; (; parameters = (; harvest_scale = 1.85)),
+]</code></pre><pre><code class="nohighlight hljs">4-element Vector{Pair{Symbol, @NamedTuple{parameters::@NamedTuple{harvest_scale::Float64}}}}:
+      :closed =&gt; (parameters = (harvest_scale = 0.0,),)
+ :restrictive =&gt; (parameters = (harvest_scale = 0.6,),)
+    :moderate =&gt; (parameters = (harvest_scale = 1.15,),)
+     :liberal =&gt; (parameters = (harvest_scale = 1.85,),)</code></pre><h2 id="Parametric-uncertainty-and-multi-objective-trade-offs"><a class="docs-heading-anchor" href="#Parametric-uncertainty-and-multi-objective-trade-offs">Parametric uncertainty and multi-objective trade-offs</a><a id="Parametric-uncertainty-and-multi-objective-trade-offs-1"></a><a class="docs-heading-anchor-permalink" href="#Parametric-uncertainty-and-multi-objective-trade-offs" title="Permalink"></a></h2><p>We draw <span>$S = 240$</span> joint parameter combinations from an illustrative prior spanning additive through compensatory mortality (<code>compensation</code> <span>$\in [0, 1]$</span>), multi-year productivity (<code>fecundity_mult</code>), and brood-parasitism strength (<code>parasitism_mult</code>), and run all four regulations through <code>outcomes</code>.</p><pre><code class="language-julia hljs">rng = Xoshiro(2025)
+S = 240
+draws = (; compensation = rand(rng, S),
+         fecundity_mult = clamp.(1.0 .+ 0.12 .* randn(rng, S), 0.72, 1.28),
+         parasitism_mult = clamp.(0.45 .+ 0.18 .* randn(rng, S), 0.10, 0.75))
+
+tab = outcomes(base_model, regulations, draws; replicates = 1, seed = 2025)
+belief = SampleBelief(draws)
+run_counts(tab)</code></pre><pre><code class="nohighlight hljs">(runs = 960, ok = 960, failed = 0, absent = 0)</code></pre><p>First we inspect the two core objectives separately — terminal breeding stock (<code>total_breeding_end</code>) and cumulative harvest (<code>harvest_total</code>) — alongside the composite score <code>conservation_harvest</code> (all in millions of ducks), and compute the non-dominated <code>ParetoFront</code>.</p><pre><code class="language-julia hljs">u_breed = IndividualsUtility(:total_breeding_end)
+u_harv = IndividualsUtility(:harvest_total)
+u_comp = IndividualsUtility(:conservation_harvest)
+
+prob_breed = DecisionProblem(payoff_table(tab, u_breed), belief; baseline = :closed)
+prob_harv = DecisionProblem(payoff_table(tab, u_harv), belief; baseline = :closed)
+prob_comp = DecisionProblem(payoff_table(tab, u_comp), belief; baseline = :closed)
+
+pf = decide((; breeding = payoff_table(tab, u_breed),
+             harvest = payoff_table(tab, u_harv)), belief, ParetoFront())
+
+for (i, a) in enumerate(action_labels(prob_comp))
+    eb = mean(prob_breed.payoff.Q[i, :])
+    eh = mean(prob_harv.payoff.Q[i, :])
+    ec = mean(prob_comp.payoff.Q[i, :])
+    on_pf = a in pf.chosen ? &quot;yes&quot; : &quot;no&quot;
+    @printf(&quot;%-12s  breeding_end=%.3f M  harvest=%.3f M  composite=%.3f M  Pareto=%s\n&quot;,
+            a, eb, eh, ec, on_pf)
+end</code></pre><pre><code class="nohighlight hljs">closed        breeding_end=3.037 M  harvest=0.000 M  composite=4.555 M  Pareto=yes
+restrictive   breeding_end=2.325 M  harvest=1.189 M  composite=4.672 M  Pareto=yes
+moderate      breeding_end=1.769 M  harvest=1.942 M  composite=4.392 M  Pareto=yes
+liberal       breeding_end=1.187 M  harvest=2.491 M  composite=3.244 M  Pareto=yes</code></pre><pre><code class="language-julia hljs"># Gains over the :closed baseline and decision rules on the composite objective
+gains = expected_gain_estimates(prob_comp)
+for g in gains
+    @printf(&quot;%-12s  gain over :closed = %+7.3f M  (SE = %.3f M)\n&quot;,
+            g.action, g.value, g.standard_error)
+end
+(meu = first_choice(decide(prob_comp, MaxExpectedUtility())),
+ cvar20 = first_choice(decide(prob_comp, DecisionRule(CVaR(0.2)))),
+ minimax_regret = first_choice(decide(prob_comp, MinimaxRegret())))</code></pre><pre><code class="nohighlight hljs">closed        gain over :closed =  +0.000 M  (SE = 0.000 M)
+restrictive   gain over :closed =  +0.117 M  (SE = 0.024 M)
+moderate      gain over :closed =  -0.163 M  (SE = 0.055 M)
+liberal       gain over :closed =  -1.311 M  (SE = 0.076 M)
+
+(meu = :restrictive, cvar20 = :restrictive, minimax_regret = :restrictive)</code></pre><pre><code class="language-julia hljs"># Plot the trade-off across additive vs. compensatory mortality regimes
+low_comp = draws.compensation .&lt; 0.35
+high_comp = draws.compensation .&gt; 0.65
+p1 = plot(; xlabel = &quot;Compensation parameter (0 = additive, 1 = compensatory)&quot;,
+          ylabel = &quot;Composite score (M duck-equiv.)&quot;,
+          title = &quot;Regulation payoff vs. harvest compensation&quot;, legend = :topleft)
+idx_sort = sortperm(draws.compensation)
+x_sorted = draws.compensation[idx_sort]
+for (i, a) in enumerate(action_labels(prob_comp))
+    # Smooth bin means in 8 compensation bins for clean readability
+    bins = range(0.0, 1.0; length = 9)
+    xm = Float64[]; ym = Float64[]
+    for b in 1:8
+        mask = (draws.compensation .&gt;= bins[b]) .&amp; (draws.compensation .&lt;= bins[b + 1])
+        push!(xm, 0.5 * (bins[b] + bins[b + 1]))
+        push!(ym, mean(prob_comp.payoff.Q[i, mask]))
+    end
+    plot!(p1, xm, ym; lw = 2.5, marker = :circle, label = String(a))
+end
+
+p2 = scatter([mean(prob_breed.payoff.Q[i, :]) for i in 1:4],
+             [mean(prob_harv.payoff.Q[i, :]) for i in 1:4];
+             ms = 7, color = :steelblue, label = &quot;Regulations&quot;,
+             xlabel = &quot;Mean terminal breeding stock (M)&quot;,
+             ylabel = &quot;Mean 10-yr harvest (M)&quot;,
+             title = &quot;Harvest–breeding Pareto frontier&quot;)
+for (i, a) in enumerate(action_labels(prob_comp))
+    annotate!(p2, mean(prob_breed.payoff.Q[i, :]),
+              mean(prob_harv.payoff.Q[i, :]) + 0.08, text(String(a), 8))
+end
+plot(p1, p2; layout = (1, 2), size = (920, 380),
+     left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)</code></pre><p><img src="../34_waterfowl_adaptive_harvest_files/figure-commonmark/cell-7-output-1.svg" alt/></p><p>Notice the biological crossover in the left panel: when mortality is <strong>additive</strong> (<code>compensation</code> near 0), higher harvest depresses canvasbacks below the 0.50 M threshold so <code>:closed</code> and <code>:restrictive</code> dominate; as mortality becomes <strong>compensatory</strong> (<code>compensation</code> near 1), winter survival buffers harvest and <code>:moderate</code> overtakes both <code>:closed</code> and <code>:restrictive</code>, while all four regulations sit on the harvest–breeding <code>ParetoFront</code>.</p><h2 id="Which-uncertainty-drives-the-harvest-decision?-(EVPI-and-EVPPI)"><a class="docs-heading-anchor" href="#Which-uncertainty-drives-the-harvest-decision?-(EVPI-and-EVPPI)">Which uncertainty drives the harvest decision? (EVPI &amp; EVPPI)</a><a id="Which-uncertainty-drives-the-harvest-decision?-(EVPI-and-EVPPI)-1"></a><a class="docs-heading-anchor-permalink" href="#Which-uncertainty-drives-the-harvest-decision?-(EVPI-and-EVPPI)" title="Permalink"></a></h2><p>We quantify total EVPI and single-parameter EVPPI using both <code>SplineRegression</code> and <code>GaussianProcessRegression</code>.</p><pre><code class="language-julia hljs">tot_evpi = evpi(prob_comp, SampleAverage())
+@printf(&quot;EVPI (composite objective): %.4f M duck-equivalents (SE = %.4f)\n&quot;,
+        tot_evpi.value, tot_evpi.standard_error)
+
+for par in (:compensation, :fecundity_mult, :parasitism_mult)
+    sp = evppi(prob_comp, par, SplineRegression())
+    gp = evppi(prob_comp, par, GaussianProcessRegression())
+    @printf(&quot;%-16s  Spline EVPPI = %.4f (SE %.4f)  |  GP EVPPI = %.4f (SE %.4f)\n&quot;,
+            par, sp.value, sp.standard_error, gp.value, gp.standard_error)
+end</code></pre><pre><code class="nohighlight hljs">EVPI (composite objective): 0.1825 M duck-equivalents (SE = 0.0112)
+compensation      Spline EVPPI = 0.1757 (SE 0.0118)  |  GP EVPPI = 0.1743 (SE 0.0118)
+fecundity_mult    Spline EVPPI = 0.0058 (SE 0.0057)  |  GP EVPPI = 0.0000 (SE 0.0000)
+parasitism_mult   Spline EVPPI = 0.0000 (SE 0.0000)  |  GP EVPPI = 0.0000 (SE 0.0000)</code></pre><h2 id="Passive-vs.-active-adaptive-harvest-management-(adaptive_management)"><a class="docs-heading-anchor" href="#Passive-vs.-active-adaptive-harvest-management-(adaptive_management)">Passive vs. active adaptive harvest management (<code>adaptive_management</code>)</a><a id="Passive-vs.-active-adaptive-harvest-management-(adaptive_management)-1"></a><a class="docs-heading-anchor-permalink" href="#Passive-vs.-active-adaptive-harvest-management-(adaptive_management)" title="Permalink"></a></h2><p>In real North American Adaptive Harvest Management (Williams &amp; Johnson 2015), managers do not merely resolve uncertainty before acting — they learn <strong>from the population’s response to the chosen harvest regulation</strong>. Critically, <strong>different harvest levels are unequally informative</strong>:</p><ul><li>A <code>:closed</code> season produces almost no contrast between additive and compensatory mortality (no harvest occurs, so both hypotheses predict the same winter survival);</li><li>A <code>:restrictive</code> season gives weak contrast;</li><li><code>:moderate</code> and <code>:liberal</code> seasons create strong, distinguishable shifts in next-May canvasback breeding counts (<code>:low_count</code>, <code>:mid_count</code>, <code>:high_count</code>), so probing with higher harvest accelerates learning!</li></ul><p>We extract the four-model structural payoff table directly from the live <code>waterfowl_community</code> evaluated at the four canonical structural hypotheses (<code>:add_dry</code>, <code>:add_wet</code>, <code>:comp_dry</code>, <code>:comp_wet</code> — additive vs. compensatory mortality × dry vs. wet fecundity regime, averaged per year of the 10-year window) and construct action-dependent May-survey <code>Experiment</code> channels.</p><pre><code class="language-julia hljs">struct_states = [:add_dry, :add_wet, :comp_dry, :comp_wet]
+struct_params = [
+    (compensation = 0.05, fecundity_mult = 0.88, parasitism_mult = 0.45),
+    (compensation = 0.05, fecundity_mult = 1.12, parasitism_mult = 0.45),
+    (compensation = 0.95, fecundity_mult = 0.88, parasitism_mult = 0.45),
+    (compensation = 0.95, fecundity_mult = 1.12, parasitism_mult = 0.45),
+]
+
+Q_struct = zeros(4, 4)
+for (j, sp) in enumerate(struct_params)
+    m_j = with_parameters(base_model, sp)
+    for (i, (_, act)) in enumerate(regulations)
+        run = project(apply_action(m_j, act))
+        # Per-year equivalent payoff (millions of duck-equivalents / year)
+        Q_struct[i, j] = waterfowl_outcomes(run).conservation_harvest / length(BASE_YEARS)
+    end
+end
+
+act_names = first.(regulations)
+payoff_am = PayoffTable(act_names, struct_states, Q_struct)
+prior_am = FiniteBelief(struct_states, [0.30, 0.20, 0.30, 0.20])
+prob_am = DecisionProblem(payoff_am, prior_am; baseline = :closed)
+payoff_am</code></pre><p><strong>PayoffTable{Float64}: 4 actions × 4 states</strong></p><table><tr><th style="text-align: left">action</th><th style="text-align: right"><code>add_dry</code></th><th style="text-align: right"><code>add_wet</code></th><th style="text-align: right"><code>comp_dry</code></th><th style="text-align: right"><code>comp_wet</code></th></tr><tr><td style="text-align: left"><code>closed</code></td><td style="text-align: right">0.406469</td><td style="text-align: right">0.586577</td><td style="text-align: right">0.377279</td><td style="text-align: right">0.498209</td></tr><tr><td style="text-align: left"><code>restrictive</code></td><td style="text-align: right">0.359935</td><td style="text-align: right">0.525166</td><td style="text-align: right">0.434267</td><td style="text-align: right">0.567532</td></tr><tr><td style="text-align: left"><code>moderate</code></td><td style="text-align: right">0.225907</td><td style="text-align: right">0.42238</td><td style="text-align: right">0.463323</td><td style="text-align: right">0.602641</td></tr><tr><td style="text-align: left"><code>liberal</code></td><td style="text-align: right">0.103369</td><td style="text-align: right">0.228854</td><td style="text-align: right">0.401967</td><td style="text-align: right">0.577231</td></tr></table><p>Now define the action-dependent annual May breeding-survey observation channels (<code>Experiment</code> with signals <code>[:decline, :stable, :increase]</code>): <code>:closed</code> reveals productivity (<code>dry</code> vs. <code>wet</code>) only weakly and cannot separate additive from compensatory mortality; <code>:moderate</code> and <code>:liberal</code> increasingly distinguish additive vs. compensatory survival responses.</p><pre><code class="language-julia hljs">sigs = [:decline, :stable, :increase]
+# Columns correspond to [:add_dry, :add_wet, :comp_dry, :comp_wet]
+exp_closed = Experiment([0.50 0.20 0.50 0.20;
+                         0.35 0.40 0.35 0.40;
+                         0.15 0.40 0.15 0.40]; states = struct_states, signals = sigs)
+exp_restr  = Experiment([0.60 0.25 0.42 0.18;
+                         0.28 0.42 0.38 0.40;
+                         0.12 0.33 0.20 0.42]; states = struct_states, signals = sigs)
+exp_mod    = Experiment([0.75 0.35 0.32 0.12;
+                         0.18 0.42 0.43 0.38;
+                         0.07 0.23 0.25 0.50]; states = struct_states, signals = sigs)
+exp_lib    = Experiment([0.88 0.50 0.22 0.08;
+                         0.09 0.35 0.48 0.32;
+                         0.03 0.15 0.30 0.60]; states = struct_states, signals = sigs)
+
+am_exps = (; closed = exp_closed, restrictive = exp_restr,
+           moderate = exp_mod, liberal = exp_lib)
+
+horizons = [1, 2, 3, 4, 5]
+am_rows = map(horizons) do H
+    res = adaptive_management(prob_am, am_exps; horizon = H, discount = 0.95,
+                              method = :beliefs, passive = true)
+    prb = abs(res.value_of_probing) &lt; 1e-12 ? 0.0 : res.value_of_probing
+    (H = H, act_now = res.act_now_action, first = res.first_action,
+     no_learning = res.no_learning, passive = res.passive,
+     active = res.active, perfect = res.perfect,
+     vol = res.value_of_learning, probing = prb)
+end
+
+for r in am_rows
+    @printf(&quot;H=%d  static=%-11s  active_1st=%-11s  no_learn=%.3f  passive=%.3f  active=%.3f  VoL=%.4f  probing=%.4f\n&quot;,
+            r.H, r.act_now, r.first, r.no_learning, r.passive, r.active, r.vol, r.probing)
+end</code></pre><pre><code class="nohighlight hljs">H=1  static=restrictive  active_1st=restrictive  no_learn=0.457  passive=0.457  active=0.457  VoL=0.0000  probing=0.0000
+H=2  static=restrictive  active_1st=restrictive  no_learn=0.891  passive=0.892  active=0.892  VoL=0.0017  probing=0.0000
+H=3  static=restrictive  active_1st=restrictive  no_learn=1.303  passive=1.306  active=1.306  VoL=0.0033  probing=0.0000
+H=4  static=restrictive  active_1st=restrictive  no_learn=1.695  passive=1.700  active=1.700  VoL=0.0052  probing=0.0000
+H=5  static=restrictive  active_1st=restrictive  no_learn=2.067  passive=2.074  active=2.074  VoL=0.0076  probing=0.0006</code></pre><pre><code class="language-julia hljs">p_am = plot(horizons, [r.vol for r in am_rows]; lw = 2.5, marker = :circle,
+            label = &quot;Total value of learning (active − no learning)&quot;,
+            xlabel = &quot;Management horizon (years)&quot;,
+            ylabel = &quot;Value (M duck-equivalents, discounted)&quot;,
+            title = &quot;Passive learning vs. active probing in adaptive harvest&quot;)
+plot!(p_am, horizons, [r.passive - r.no_learning for r in am_rows];
+      lw = 2.5, marker = :square, ls = :dash,
+      label = &quot;Passive adaptive gain (passive − no learning)&quot;)
+plot!(p_am, horizons, [r.probing for r in am_rows];
+      lw = 2.5, marker = :diamond, ls = :dot,
+      label = &quot;Value of active probing (active − passive)&quot;)
+p_am</code></pre><p><img src="../34_waterfowl_adaptive_harvest_files/figure-commonmark/cell-11-output-1.svg" alt/></p><p>The decomposition mirrors Williams &amp; Johnson (2015): passive adaptive management (updating beliefs after each May survey without deliberately selecting informative actions) captures the bulk of the value of learning, while active probing (<code>value_of_probing = active - passive</code>) measures the extra gain from intentionally tilting early harvest regulations toward more informative contrast when the management horizon is long enough to recoup experimental risk.</p><h2 id="Structural-ambiguity-across-stakeholder-priors-(CredalSet-and-SmoothAmbiguity)"><a class="docs-heading-anchor" href="#Structural-ambiguity-across-stakeholder-priors-(CredalSet-and-SmoothAmbiguity)">Structural ambiguity across stakeholder priors (<code>CredalSet</code> &amp; <code>SmoothAmbiguity</code>)</a><a id="Structural-ambiguity-across-stakeholder-priors-(CredalSet-and-SmoothAmbiguity)-1"></a><a class="docs-heading-anchor-permalink" href="#Structural-ambiguity-across-stakeholder-priors-(CredalSet-and-SmoothAmbiguity)" title="Permalink"></a></h2><p>Conservation agencies and hunting councils rarely agree on a single prior over additive vs. compensatory mortality. Representing three stakeholder priors — precautionary (additive-heavy), balanced, and harvest-optimistic (compensatory-heavy) — as a <code>CredalSet</code>, we compare <code>GammaMaximin</code>, <code>SmoothAmbiguity</code>, <code>EAdmissible</code>, and <code>robust_evpi</code>.</p><pre><code class="language-julia hljs">credal_wf = CredalSet(struct_states, [
+    [0.50, 0.30, 0.12, 0.08],   # precautionary / additive-heavy
+    [0.30, 0.20, 0.30, 0.20],   # balanced
+    [0.10, 0.10, 0.45, 0.35],   # compensatory-optimistic
+])
+prob_credal = DecisionProblem(payoff_am, credal_wf; baseline = :closed)
+r_evpi = robust_evpi(prob_credal; rule = GammaMaximin())
+
+(gamma_maximin = decide(prob_credal, GammaMaximin()).chosen,
+ smooth_amb = decide(prob_credal, DecisionRule(SmoothAmbiguity(4.0))).chosen,
+ e_admissible = decide(prob_credal, EAdmissible()).chosen,
+ robust_evpi_rule = round(r_evpi.value; digits = 4),
+ evpi_envelope = (round(r_evpi.lower; digits = 4), round(r_evpi.upper; digits = 4)))</code></pre><pre><code class="nohighlight hljs">(gamma_maximin = [:closed], smooth_amb = [:restrictive], e_admissible = [:closed, :restrictive, :moderate], robust_evpi_rule = 0.0396, evpi_envelope = (0.0187, 0.0429))</code></pre><h2 id="Summary"><a class="docs-heading-anchor" href="#Summary">Summary</a><a id="Summary-1"></a><a class="docs-heading-anchor-permalink" href="#Summary" title="Permalink"></a></h2><ul><li>The live coupled <code>waterfowl_community</code> of Gibson et al. (2025) drives a full <code>DecisionAnalysis.jl</code> pipeline: <code>outcomes</code> over uncertain compensation, productivity and brood parasitism, <code>ParetoFront</code> over breeding stock vs. harvest, and <code>SplineRegression</code> / <code>GaussianProcessRegression</code> EVPPI.</li><li>Extracting the structural hypothesis table from the same community model enables exact multi-year <code>adaptive_management</code>, cleanly separating passive updating from active experimental probing (<code>value_of_probing</code>) when harvest regulations differ in how cleanly they reveal additive vs. compensatory mortality.</li><li>Under stakeholder disagreement (<code>CredalSet</code>), <code>EAdmissible</code>, <code>GammaMaximin</code>, <code>SmoothAmbiguity</code> and <code>robust_evpi</code> bracket the decision and the value of resolving structural mortality uncertainty without forcing a single consensus prior.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../33_pollinator_varroa_decision/">« Managing Varroa, virus spillover and floral competition between honey bees and bumblebees</a><a class="docs-footer-nextpage" href="../35_forest_delimitation_decision/">Forestry delimitation and stand resilience under spruce pathogen incursion »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Sunday 29 November 2026 00:49">Sunday 29 November 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
