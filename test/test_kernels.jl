@@ -51,8 +51,17 @@ using Random
         # the growth rate does not depend on the mesh
         rate(cells) = dominant(to_matrix(kernel_net(ContinuousStage(:plant, 0.0, 10.0, cells), :growing => P, :seeding => F)))
         @test rate(50) ≈ rate(200) rtol = 1e-4
-        # other quadrature rules agree
+        # other quadrature rules agree and integrate along the destination trait
         @test dominant(to_matrix(kernel_net(plant, :growing => P, :seeding => F; rule = :simpson))) ≈ rate(200) rtol = 1e-3
+        # For K(y, x) = y^3 (independent of x), Simpson over destination bins is exact on every cell
+        cubic = ContinuousStage(:cubic, 0.0, 2.0, 4)
+        A_simp = to_matrix(kernel_net(cubic, :k => (y, x) -> y^3; rule = :simpson))
+        A_mid = to_matrix(kernel_net(cubic, :k => (y, x) -> y^3; rule = :midpoint))
+        @test sum(A_simp[:, 1]) ≈ 4.0 atol = 1e-12      # ∫₀² y³ dy = 4 exactly
+        @test abs(sum(A_mid[:, 1]) - 4.0) > 1e-2        # midpoint has O(h²) error
+        # Discrete -> continuous also uses the destination quadrature rule
+        net_dc = kernel_net([:seed, cubic], :germ => [(:seed => :cubic) => y -> y^3]; rule = :simpson)
+        @test sum(to_matrix(net_dc)[2:end, 1]) ≈ 4.0 atol = 1e-12
     end
 
     @testset "ordinary and continuous stages together" begin

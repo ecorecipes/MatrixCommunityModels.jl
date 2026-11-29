@@ -63,6 +63,22 @@ import ResilienceCore
                                          :seeding => (y, x) -> 0.2 * normpdf(y, 1.0, 0.5)))
         Q = periodic_operator(ipm, NamedTuple(), [nothing])
         @test RC.weights(only(Q.parts)) ≈ fill(step_size(plant), 50)
+        # mixed discrete + continuous species: L1 and L2 reactivity/amplification stay mesh-independent
+        function seed_bank_ipm(cells)
+            st = ContinuousStage(:plant, 0.0, 10.0, cells)
+            net = kernel_net([:seed, st],
+                :dormancy    => [(:seed => :seed) => 0.4],
+                :germinating => [(:seed => :plant) => y -> 0.3 * normpdf(y, 2.0, 0.7)],
+                :growing     => [(:plant => :plant) => (y, x) -> 0.7 * normpdf(y, 1.5 + 0.7x, 0.8)],
+                :seeding     => [(:plant => :seed) => x -> 1.5 + 0.2x])
+            return periodic_operator(species(:sb, net), NamedTuple(), [nothing])
+        end
+        op40 = only(seed_bank_ipm(40).parts)
+        op120 = only(seed_bank_ipm(120).parts)
+        @test RC.growth_rate(op40) ≈ RC.growth_rate(op120) rtol = 1e-3
+        @test RC.reactivity(op40; p = 1) ≈ RC.reactivity(op120; p = 1) rtol = 2e-2
+        @test RC.reactivity(op40; p = 2) ≈ RC.reactivity(op120; p = 2) rtol = 2e-2
+        @test RC.max_amplification(op40; p = 2)[1] ≈ RC.max_amplification(op120; p = 2)[1] rtol = 2e-2
     end
 
     @testset "MCMState: presses and removals" begin

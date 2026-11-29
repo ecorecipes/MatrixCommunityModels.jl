@@ -53,22 +53,34 @@ function _state_weights(net)
     return length(w) == length(stage_names(net)) ? w : ones(length(stage_names(net)))
 end
 
+# Cell-count matrices act on counts n = H f where H = Diagonal(w) (bin widths for continuous
+# cells, ones for discrete stages). Conjugating into density coordinates H⁻¹ A H aligns the
+# operator with ResilienceCore.ProjectionMatrix(; weights = w) so L¹, L² and L∞ norms are all
+# mesh-independent even when discrete and continuous stages (or different meshes) are mixed.
+function _density_coordinates(A::AbstractMatrix, w::AbstractVector)
+    all(==(first(w)), w) && return Matrix{Float64}(A)
+    return Diagonal(1.0 ./ w) * A * Diagonal(w)
+end
+
 """
     periodic_operator(invader, pool, envs)
 
 The projection matrices of a rare `invader` (a single species, from [`species`](@ref)) over
 one cycle of environments `envs`, with the pools held at `pool` (a `NamedTuple`), as a
 ResilienceCore `PeriodicOperator` whose parts are applied in the order of `envs`. Its
-`monodromy` is [`periodic_matrix`](@ref)`(invader, pool, envs)`, so its `growth_rate` is the
-invader's growth rate per step (the per-cycle rate to the power `1/length(envs)`) and its
-`resilience` the rate at which its stage structure settles, per step. Continuous stages carry
-their mesh weights.
+`monodromy` is similarity-equivalent to [`periodic_matrix`](@ref)`(invader, pool, envs)`
+(identical when all stages share the same mesh width, and conjugated into density coordinates
+`H⁻¹ A H` when discrete and continuous stages or unequal meshes are mixed so `ResilienceCore`
+weighted norms stay mesh-independent). Its `growth_rate` is the invader's growth rate per
+step (the per-cycle rate to the power `1/length(envs)`) and its `resilience` the rate at
+which its stage structure settles, per step. Continuous stages carry their mesh weights.
 """
 function periodic_operator(invader::OpenCommunity, pool::NamedTuple, envs)
     isempty(envs) && throw(ArgumentError("envs must hold at least one environment"))
     net, _ = _rare_context(invader, pool, first(envs))
     w = _state_weights(net)
-    return ResilienceCore.PeriodicOperator([ResilienceCore.ProjectionMatrix(_rare_matrix(invader, pool, env); weights = w)
+    return ResilienceCore.PeriodicOperator([ResilienceCore.ProjectionMatrix(_density_coordinates(_rare_matrix(invader, pool, env), w);
+                                                                            weights = w)
                                             for env in envs])
 end
 

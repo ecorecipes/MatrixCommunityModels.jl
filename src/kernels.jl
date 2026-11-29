@@ -157,18 +157,49 @@ function _kernel_error(to, from, wanted)
 end
 
 # The block of the projection matrix for one kernel, rows for the cells of `to`, columns for those of `from`.
-# The state holds numbers of individuals per cell, so a density over the destination trait is multiplied
-# by the destination cell width.
+# The state holds numbers of individuals per cell, so a density over the destination trait is integrated
+# over each destination cell [aᵢ, bᵢ] using `rule` (:midpoint, :trapezoidal, or :simpson).
 function _kernel_block(kernel, to::ContinuousStage, from::ContinuousStage, rule::Symbol)
     applicable(kernel, to.z[1], from.z[1]) || _kernel_error(to, from, "a function (z′, z) -> density")
-    A = left_kan_extension(kernel, to.domain, from.domain; rule)     # a new matrix, scaled in place
-    ratio = step_size(to) / step_size(from)
-    ratio == 1 || (A .*= ratio)
+    zt, zs = to.z, from.z
+    h = step_size(to)
+    A = Matrix{Float64}(undef, length(zt), length(zs))
+    if rule === :midpoint
+        @inbounds for j in eachindex(zs), i in eachindex(zt)
+            A[i, j] = h * kernel(zt[i], zs[j])
+        end
+    elseif rule === :trapezoidal
+        edges = StructuredPopulationCore.bounds(to.domain)
+        @inbounds for j in eachindex(zs), i in eachindex(zt)
+            A[i, j] = h * (kernel(edges[i], zs[j]) + kernel(edges[i + 1], zs[j])) / 2
+        end
+    elseif rule === :simpson
+        edges = StructuredPopulationCore.bounds(to.domain)
+        @inbounds for j in eachindex(zs), i in eachindex(zt)
+            A[i, j] = h * (kernel(edges[i], zs[j]) + 4 * kernel(zt[i], zs[j]) +
+                           kernel(edges[i + 1], zs[j])) / 6
+        end
+    else
+        throw(ArgumentError("unknown quadrature rule :$rule; expected :midpoint, :trapezoidal, or :simpson"))
+    end
     return A
 end
-function _kernel_block(kernel, to::ContinuousStage, from::Symbol, ::Symbol)
+function _kernel_block(kernel, to::ContinuousStage, from::Symbol, rule::Symbol)
     applicable(kernel, to.z[1]) || _kernel_error(to, from, "a function z′ -> density")
-    return reshape(Float64[step_size(to) * kernel(z) for z in to.z], :, 1)
+    zt = to.z
+    h = step_size(to)
+    if rule === :midpoint
+        return reshape(Float64[h * kernel(z) for z in zt], :, 1)
+    elseif rule === :trapezoidal
+        edges = StructuredPopulationCore.bounds(to.domain)
+        return reshape(Float64[h * (kernel(edges[i]) + kernel(edges[i + 1])) / 2 for i in eachindex(zt)], :, 1)
+    elseif rule === :simpson
+        edges = StructuredPopulationCore.bounds(to.domain)
+        return reshape(Float64[h * (kernel(edges[i]) + 4 * kernel(zt[i]) + kernel(edges[i + 1])) / 6
+                               for i in eachindex(zt)], :, 1)
+    else
+        throw(ArgumentError("unknown quadrature rule :$rule; expected :midpoint, :trapezoidal, or :simpson"))
+    end
 end
 function _kernel_block(kernel, to::Symbol, from::ContinuousStage, ::Symbol)
     applicable(kernel, from.z[1]) || _kernel_error(to, from, "a function z -> number")
