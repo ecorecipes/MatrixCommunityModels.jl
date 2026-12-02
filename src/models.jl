@@ -24,31 +24,39 @@ Species codes of the Verde River fish model, in the order of Rogosch et al. (201
 """
 const VERDE_SPECIES = ["CACL", "GIRO", "LECY", "CAIN", "MIDO", "CYLU", "AMNA"]
 
-const _VERDE_YEAR_TYPES = (:SUHF => :SU_highflood, :SPHF => :SP_highflood, :MF => :medflood,
-                           :NE => :nonevent, :DR => :drought)
+const _VERDE_YEAR_TYPES = (
+    :SUHF => :SU_highflood, :SPHF => :SP_highflood, :MF => :medflood,
+    :NE => :nonevent, :DR => :drought,
+)
 
 function _verde_species(sp, rate, modifier, K)
     r(code) = rate[code]
     spawners = sp in ("CACL", "GIRO", "LECY") ? [:s2 => 1, :s3 => 1] :
-               sp == "CYLU" ? [:s1 => 1, :s2 => 2, :s3 => 2] : [:s3 => 1]
+        sp == "CYLU" ? [:s1 => 1, :s2 => 2, :s3 => 2] : [:s3 => 1]
     # the life cycle in a benign year with an empty river; growth is in biomass
-    life = ValuedProjectionNet([:s1, :s2, :s3],
+    life = ValuedProjectionNet(
+        [:s1, :s2, :s3],
         :juvenile_growth => [(:s1 => :s2) => r("a$(sp)1") * r("den$(sp)J") * (1 / r("den$(sp)2"))],
         :adult_growth => [(:s2 => :s3) => r("a$(sp)2") * r("den$(sp)2") * (1 / r("den$(sp)3"))],
         :adult_stasis => [(:s3 => :s3) => 1 - r("a$(sp)3")],
-        :spawning => [(stage => :s1) => 0.5 * mult * r("GSI.$sp") * (1 - r("S0Mort$sp")) for (stage, mult) in spawners])
+        :spawning => [(stage => :s1) => 0.5 * mult * r("GSI.$sp") * (1 - r("S0Mort$sp")) for (stage, mult) in spawners]
+    )
     # each kind of year takes its toll on juveniles and adults (rates looked up once, not every step)
     mortality = r("STMort$sp")
-    toll(stage) = [let m = modifier["$(sp)_$(stage)_$yt"]
-                       ctx -> 1 - getfield(ctx.env, flag) * mortality * m
-                   end for (yt, flag) in _VERDE_YEAR_TYPES]
+    toll(stage) = [
+        let m = modifier["$(sp)_$(stage)_$yt"]
+            ctx -> 1 - getfield(ctx.env, flag) * mortality * m
+        end for (yt, flag) in _VERDE_YEAR_TYPES
+    ]
     # the dependency assumption: egg survival falls to zero as total biomass approaches K
     room(ctx) = max((K - ctx.pool.biomass) / K, 0)
     egg_density, juvenile_mass = r("den$(sp)1"), 1 / r("den$(sp)J")
     eggs_to_biomass = (ctx -> egg_density, ctx -> juvenile_mass)
-    fish = respond(life,
+    fish = respond(
+        life,
         (:juvenile_growth .=> toll("J"))..., (:adult_growth .=> toll("A"))..., (:adult_stasis .=> toll("A"))...,
-        :spawning => room, (:spawning .=> eggs_to_biomass)...)
+        :spawning => room, (:spawning .=> eggs_to_biomass)...
+    )
     return species(Symbol(sp), births(fish, :spawning); occupies = [:biomass => 1.0])
 end
 
@@ -68,8 +76,12 @@ function verde_fish_model(; K = 47660.0, dir = joinpath(DATA_DIR, "verde_fish"))
     rate = Dict(String(r[2]) => parse(Float64, r[3]) for r in _csv(joinpath(dir, "vital-rates.csv")))
     modifier = Dict(String(r[4]) => parse(Float64, r[5]) for r in _csv(joinpath(dir, "modifiers-all-spp.csv")))
     flow = _csv(joinpath(dir, "naturalflow_long.csv"))
-    envs = [(SP_highflood = parse(Int, r[3]), SU_highflood = parse(Int, r[4]), medflood = parse(Int, r[5]),
-             drought = parse(Int, r[6]), nonevent = parse(Int, r[7])) for r in flow]
+    envs = [
+        (
+            SP_highflood = parse(Int, r[3]), SU_highflood = parse(Int, r[4]), medflood = parse(Int, r[5]),
+            drought = parse(Int, r[6]), nonevent = parse(Int, r[7]),
+        ) for r in flow
+    ]
     com = community((_verde_species(sp, rate, modifier, K) for sp in VERDE_SPECIES)...)
     n0 = [Symbol(sp) => [0.0, 0.0, rate["biom$(sp)3"]] for sp in VERDE_SPECIES]
     density = Dict(Symbol(sp) => [rate["den$(sp)J"], rate["den$(sp)2"], rate["den$(sp)3"]] for sp in VERDE_SPECIES)
@@ -88,21 +100,32 @@ stages with a stasis term in the original projection matrix, and `area` the init
 per stage (m²).
 """
 const RIPARIAN_GUILDS = (
-    C = (den = [350, 10, 1, 0.91, 0.6, 0.12], a = [1, 1, 1, 1, 0.167, 0.03],
-         S = [0.97, 0.33, 0.224, 0.19, 0.073, 0.02], D = [0.49, 0.16, 0.083, 0.05, 0.05, 0.05],
-         stasis = 5:6, area = [11816, 11816, 11144, 11144, 13819, 59605]),
-    T = (den = [400, 29, 4.5, 1.4, 1.3, 1.3], a = [1, 1, 0.25, 0.11, 0.07, 0.05],
-         S = [0.9, 0.55, 0.25, 0.05, 0.01, 0.01], D = [0.5, 0.15, 0.05, 0.025, 0.025, 0.025],
-         stasis = 3:6, area = [1000, 0, 0, 0, 0, 0]),
-    W = (den = [350, 35, 1, 1, 1, 1], a = [1, 1, 1, 1, 0.167, 0.01],
-         S = [0.49, 0.17, 0.11, 0.10, 0.04, 0.01], D = [0.75, 0.58, 0.54, 0.53, 0.51, 0.51],
-         stasis = 5:6, area = fill(100, 6)),
-    S = (den = [350, 35, 1, 1, 1, 1], a = [1, 1, 1, 1, 0.167, 0.03],
-         S = [0.99, 0.67, 0.61, 0.60, 0.54, 0.51], D = [0.24, 0.08, 0.042, 0.025, 0.005, 0.005],
-         stasis = 6:6, area = fill(100, 6)),
-    M = (den = [350, 35, 1, 1, 1, 1], a = [1, 1, 1, 1, 0.167, 0.03],
-         S = [0.99, 0.67, 0.61, 0.19, 0.073, 0.02], D = [0.49, 0.16, 0.083, 0.025, 0.005, 0.005],
-         stasis = 6:6, area = fill(100, 6)))
+    C = (
+        den = [350, 10, 1, 0.91, 0.6, 0.12], a = [1, 1, 1, 1, 0.167, 0.03],
+        S = [0.97, 0.33, 0.224, 0.19, 0.073, 0.02], D = [0.49, 0.16, 0.083, 0.05, 0.05, 0.05],
+        stasis = 5:6, area = [11816, 11816, 11144, 11144, 13819, 59605],
+    ),
+    T = (
+        den = [400, 29, 4.5, 1.4, 1.3, 1.3], a = [1, 1, 0.25, 0.11, 0.07, 0.05],
+        S = [0.9, 0.55, 0.25, 0.05, 0.01, 0.01], D = [0.5, 0.15, 0.05, 0.025, 0.025, 0.025],
+        stasis = 3:6, area = [1000, 0, 0, 0, 0, 0],
+    ),
+    W = (
+        den = [350, 35, 1, 1, 1, 1], a = [1, 1, 1, 1, 0.167, 0.01],
+        S = [0.49, 0.17, 0.11, 0.1, 0.04, 0.01], D = [0.75, 0.58, 0.54, 0.53, 0.51, 0.51],
+        stasis = 5:6, area = fill(100, 6),
+    ),
+    S = (
+        den = [350, 35, 1, 1, 1, 1], a = [1, 1, 1, 1, 0.167, 0.03],
+        S = [0.99, 0.67, 0.61, 0.6, 0.54, 0.51], D = [0.24, 0.08, 0.042, 0.025, 0.005, 0.005],
+        stasis = 6:6, area = fill(100, 6),
+    ),
+    M = (
+        den = [350, 35, 1, 1, 1, 1], a = [1, 1, 1, 1, 0.167, 0.03],
+        S = [0.99, 0.67, 0.61, 0.19, 0.073, 0.02], D = [0.49, 0.16, 0.083, 0.025, 0.005, 0.005],
+        stasis = 6:6, area = fill(100, 6),
+    ),
+)
 
 const _RIP_STAGES = [:s1, :s2, :s3, :s4, :s5, :s6]
 const _RIP_K = 119344 * 350.0
@@ -117,11 +140,13 @@ function _riparian_environments(path)
     return map(rows) do r
         mag, fdate, slopecot, slopetam, bdate = r[2], r[3], r[4], r[5], r[6]
         flood = mag > 9888 ? 1.0 : 0.0
-        (year = Int(r[1]), flood = flood, drought = mag < 7416 ? 1.0 : 0.0, nonflood = 1 - flood,
-         cprop = max(0.0, min(bdate, 298) - max(fdate, 260)) / 38,
-         tprop = max(0.0, min(bdate, 336) - max(fdate, 280)) / 56,
-         decline = 0.944 * exp(-0.5 * (log(-slopecot / 1.279) / 0.987)^2),
-         tdecline = 0.917 * exp(-0.5 * ((-slopetam - 1.8) / 3.4)^2))
+        (
+            year = Int(r[1]), flood = flood, drought = mag < 7416 ? 1.0 : 0.0, nonflood = 1 - flood,
+            cprop = max(0.0, min(bdate, 298) - max(fdate, 260)) / 38,
+            tprop = max(0.0, min(bdate, 336) - max(fdate, 280)) / 56,
+            decline = 0.944 * exp(-0.5 * (log(-slopecot / 1.279) / 0.987)^2),
+            tdecline = 0.917 * exp(-0.5 * ((-slopetam - 1.8) / 3.4)^2),
+        )
     end
 end
 
@@ -134,14 +159,18 @@ function _riparian_guild(name::Symbol, corrected::Bool, guilds)
     stasis = corrected && name in (:S, :M) ? (5:6) : g.stasis
 
     # the life cycle in a year with neither flood nor drought
-    life = ValuedProjectionNet(_RIP_STAGES,
+    life = ValuedProjectionNet(
+        _RIP_STAGES,
         :growing => [(stage(i) => stage(i + 1)) => g.a[i] * b[i] for i in 1:5],
-        :staying => [(stage(i) => stage(i)) => 1 - g.a[i] for i in stasis])
+        :staying => [(stage(i) => stage(i)) => 1 - g.a[i] for i in stasis]
+    )
     # floods and droughts kill a stage-specific fraction
     flood_survival(ctx) = (from, to) -> 1 - ctx.env.flood * g.S[index(from)]
     drought_survival(ctx) = (from, to) -> 1 - ctx.env.drought * g.D[index(from)]
-    guild = respond(life, :growing => flood_survival, :growing => drought_survival,
-                    :staying => flood_survival, :staying => drought_survival)
+    guild = respond(
+        life, :growing => flood_survival, :growing => drought_survival,
+        :staying => flood_survival, :staying => drought_survival
+    )
 
     # the dependency assumption: space occupied after this year's mortality, in
     # cottonwood-seedling units; seedlings can only establish on what is left
@@ -174,12 +203,20 @@ function _riparian_guild(name::Symbol, corrected::Bool, guilds)
         # one tree can seed all free space, so the per-capita rate carries 1/N6
         nonind(x) = x == 0 ? 666.0 : x
         seeding = ValuedProjectionNet(_RIP_STAGES, :seeding => [(:s6 => :s1) => 1.0])
-        guild = births(guild ⊕ respond(seeding, :seeding => ctx ->
-            max(_adult(ctx.n[6]) * (1 / nonind(ctx.n[6])) * ctx.env.flood * ctx.env.cprop * ctx.env.decline * free(ctx), 0.0)),
-            :seeding)
+        guild = births(
+            guild ⊕ respond(
+                seeding, :seeding => ctx ->
+                max(_adult(ctx.n[6]) * (1 / nonind(ctx.n[6])) * ctx.env.flood * ctx.env.cprop * ctx.env.decline * free(ctx), 0.0)
+            ),
+            :seeding
+        )
     elseif name === :T
-        guild = inflow(guild, :s1 => ctx -> max(_adult(ctx.n[3] + ctx.n[4] + ctx.n[5] + ctx.n[6]) * ctx.env.flood *
-                                                ctx.env.tprop * ctx.env.tdecline * (g.den[1] / _DEN_C1) * free(ctx), 0.0))
+        guild = inflow(
+            guild, :s1 => ctx -> max(
+                _adult(ctx.n[3] + ctx.n[4] + ctx.n[5] + ctx.n[6]) * ctx.env.flood *
+                    ctx.env.tprop * ctx.env.tdecline * (g.den[1] / _DEN_C1) * free(ctx), 0.0
+            )
+        )
     elseif name === :W
         if corrected
             guild = inflow(guild, :s1 => ctx -> seedlings(ctx, _adult(ctx.n[3] + ctx.n[4] + ctx.n[5] + ctx.n[6]), ctx.env.flood))
@@ -189,12 +226,20 @@ function _riparian_guild(name::Symbol, corrected::Bool, guilds)
             guild = inflow(guild, :s1 => ctx -> seedlings(ctx, ctx.pool.willow_adults, ctx.env.flood))
         end
     elseif name === :S
-        guild = inflow(guild, :s1 => ctx -> seedlings(ctx, _adult(ctx.n[2] + ctx.n[3] + ctx.n[4] + ctx.n[5] + ctx.n[6]),
-                                                      ctx.env.nonflood))
+        guild = inflow(
+            guild, :s1 => ctx -> seedlings(
+                ctx, _adult(ctx.n[2] + ctx.n[3] + ctx.n[4] + ctx.n[5] + ctx.n[6]),
+                ctx.env.nonflood
+            )
+        )
     elseif name === :M
         if corrected
-            guild = inflow(guild, :s1 => ctx -> seedlings(ctx, _adult(ctx.n[2] + ctx.n[3] + ctx.n[4] + ctx.n[5] + ctx.n[6]),
-                                                          ctx.env.flood))
+            guild = inflow(
+                guild, :s1 => ctx -> seedlings(
+                    ctx, _adult(ctx.n[2] + ctx.n[3] + ctx.n[4] + ctx.n[5] + ctx.n[6]),
+                    ctx.env.flood
+                )
+            )
         else
             # the original script gives the meadow guild the willow recruitment
             push!(reads, :willow_adults)
@@ -232,8 +277,10 @@ perturb a vital rate.
 Returns `(community, n0, envs, K)`; `envs` holds one environment per year of the
 1916-1998 Yampa River record at Maybell.
 """
-function riparian_model(; corrected::Bool = false, guilds = RIPARIAN_GUILDS,
-                        path = joinpath(DATA_DIR, "riparian", "maybell.csv"))
+function riparian_model(;
+        corrected::Bool = false, guilds = RIPARIAN_GUILDS,
+        path = joinpath(DATA_DIR, "riparian", "maybell.csv")
+    )
     names = (:C, :T, :W, :S, :M)
     com = community((_riparian_guild(g, corrected, guilds) for g in names)...)
     n0 = [g => guilds[g].area .* guilds[g].den for g in names]
@@ -273,8 +320,10 @@ The annual matrices were estimated in R with lefko3 and are shipped as data. Ret
 `(community, n0, envs)`; the environment of step `t` is the integer `t - 1`, which selects
 each species' matrix for that year.
 """
-function cypripedium_model(; equivalence::Bool = true, integeronly::Bool = false,
-                           dir = joinpath(DATA_DIR, "cypripedium"))
+function cypripedium_model(;
+        equivalence::Bool = true, integeronly::Bool = false,
+        dir = joinpath(DATA_DIR, "cypripedium")
+    )
     stages = Symbol.(readlines(joinpath(dir, "stages.txt")))
     k = length(stages)
     position = Dict(s => i for (i, s) in enumerate(stages))
@@ -288,27 +337,35 @@ function cypripedium_model(; equivalence::Bool = true, integeronly::Bool = false
     flowering = (:XSm, :Sm, :Md, :Lg, :XLg)
     function orchid(name, annual)
         used(i, j) = any(M[i, j] != 0 for M in annual)
-        entries(keep) = [(from => to) => 1.0 for (j, from) in enumerate(stages) for (i, to) in enumerate(stages)
-                         if used(i, j) && keep(from, to)]
+        entries(keep) = [
+            (from => to) => 1.0 for (j, from) in enumerate(stages) for (i, to) in enumerate(stages)
+                if used(i, j) && keep(from, to)
+        ]
         seed(from, to) = to === :SD && from in flowering
         protocorm(from, to) = to === :P1 && from in flowering
         # every element estimated from the field data is a transition; three kinds are told apart
-        life = ValuedProjectionNet(stages,
+        life = ValuedProjectionNet(
+            stages,
             :life_cycle => entries((from, to) -> !seed(from, to) && !protocorm(from, to)),
             :seed_production => [e.first => 0.5 for e in entries(seed)],
-            :protocorm_production => [e.first => 1.2 for e in entries(protocorm)])
+            :protocorm_production => [e.first => 1.2 for e in entries(protocorm)]
+        )
         # this year's estimate of each element
         this_year(ctx) = (from, to) -> annual[mod(ctx.env, length(annual)) + 1][position[to], position[from]]
-        plant = respond(life,
+        plant = respond(
+            life,
             :life_cycle => this_year, :seed_production => this_year, :protocorm_production => this_year,
             :seed_production => density_response(:density, MatrixProjectionModels.RickerDensity(0.0, 1.0)),
-            :protocorm_production => density_response(:density, MatrixProjectionModels.RickerDensity(0.0, 2.0)))
+            :protocorm_production => density_response(:density, MatrixProjectionModels.RickerDensity(0.0, 2.0))
+        )
         plant = births(plant, :seed_production, :protocorm_production)
         integeronly && (plant = after_step(plant, n -> floor.(n)))
         return species(name, plant; occupies = [:density => weights])
     end
-    com = community(orchid(:candidum, [mats[1][y] for y in 1:length(mats[1])]),
-                    orchid(:parviflorum, [mats[2][y] for y in 1:length(mats[2])]))
+    com = community(
+        orchid(:candidum, [mats[1][y] for y in 1:length(mats[1])]),
+        orchid(:parviflorum, [mats[2][y] for y in 1:length(mats[2])])
+    )
     n0 = [:candidum => [500.0; 100.0; 200.0; zeros(k - 3)], :parviflorum => [5000.0; 1000.0; 2000.0; zeros(k - 3)]]
     return (community = com, n0 = n0, envs = 0:99)
 end

@@ -22,8 +22,10 @@
 # (doi:10.5061/dryad.hqbzkh1n9, CC0), made by test/reference/R/run_waterfowl_reference.R (data/waterfowl).
 
 const _WATERFOWL_DIR = joinpath(DATA_DIR, "waterfowl")
-const _WATERFOWL_RATES = (:fecundity, :sw_hy_f, :sw_ahy_f, :sw_hy_m, :sw_ahy_m, :kappa_hy_f, :kappa_ahy_f,
-                          :kappa_hy_m, :kappa_ahy_m, :ss_f, :ss_m)
+const _WATERFOWL_RATES = (
+    :fecundity, :sw_hy_f, :sw_ahy_f, :sw_hy_m, :sw_ahy_m, :kappa_hy_f, :kappa_ahy_f,
+    :kappa_hy_m, :kappa_ahy_m, :ss_f, :ss_m,
+)
 
 function _waterfowl_table(file)
     lines = readlines(file)
@@ -51,29 +53,37 @@ function _waterfowl_parameters(dir)
     pcol(sp, name) = _waterfowl_number(prows[findfirst(r -> r[1] == String(sp), prows)][findfirst(==(name), ph)])
     bysp(name) = (canvasback = pcol(:canvasback, name), redhead = pcol(:redhead, name))
     acol(name) = findfirst(==(name), ah)
-    abundance(sp) = (rs = [r for r in arows if r[1] == String(sp)];
-                     (year = [parse(Int, r[2]) for r in rs],
-                      n = [_waterfowl_number(r[acol(c)]) for r in rs, c in (:sy_f, :asy_f, :sy_m, :asy_m)],
-                      total_q05 = [_waterfowl_number(r[acol(:total_q05)]) for r in rs],
-                      total_q95 = [_waterfowl_number(r[acol(:total_q95)]) for r in rs]))
+    abundance(sp) = (
+        rs = [r for r in arows if r[1] == String(sp)];
+        (
+            year = [parse(Int, r[2]) for r in rs],
+            n = [_waterfowl_number(r[acol(c)]) for r in rs, c in (:sy_f, :asy_f, :sy_m, :asy_m)],
+            total_q05 = [_waterfowl_number(r[acol(:total_q05)]) for r in rs],
+            total_q95 = [_waterfowl_number(r[acol(:total_q95)]) for r in rs],
+        )
+    )
     ccol(name) = [_waterfowl_number(r[findfirst(==(name), ch)]) for r in crows]
     ab = (canvasback = abundance(:canvasback), redhead = abundance(:redhead))
-    return (species = (:canvasback, :redhead),
-            years = 1961:2020,
-            rates = _waterfowl_rates(vh, vrows),
-            omega = bysp(:omega),
-            indirect_harvest = bysp(:indirect_harvest),
-            bp_ltre = bysp(:bp_ltre),
-            n0 = (canvasback = ab.canvasback.n[1, :], redhead = ab.redhead.n[1, :]),
-            abundance = ab,
-            covariates = (year = Int.(ccol(:year)),
-                          females = (canvasback = ccol(:density_canvasback), redhead = ccol(:density_redhead)),
-                          ratio = ccol(:ratio),
-                          bpop = (canvasback = ccol(:bpop_canvasback), redhead = ccol(:bpop_redhead))),
-            density_mean = bysp(:density_mean), density_sd = bysp(:density_sd),
-            ratio_mean = pcol(:canvasback, :ratio_mean), ratio_sd = pcol(:canvasback, :ratio_sd),
-            beta_density = (canvasback = -0.12, redhead = -0.09),
-            beta_ratio = (canvasback = 0.15, redhead = -0.16))
+    return (
+        species = (:canvasback, :redhead),
+        years = 1961:2020,
+        rates = _waterfowl_rates(vh, vrows),
+        omega = bysp(:omega),
+        indirect_harvest = bysp(:indirect_harvest),
+        bp_ltre = bysp(:bp_ltre),
+        n0 = (canvasback = ab.canvasback.n[1, :], redhead = ab.redhead.n[1, :]),
+        abundance = ab,
+        covariates = (
+            year = Int.(ccol(:year)),
+            females = (canvasback = ccol(:density_canvasback), redhead = ccol(:density_redhead)),
+            ratio = ccol(:ratio),
+            bpop = (canvasback = ccol(:bpop_canvasback), redhead = ccol(:bpop_redhead)),
+        ),
+        density_mean = bysp(:density_mean), density_sd = bysp(:density_sd),
+        ratio_mean = pcol(:canvasback, :ratio_mean), ratio_sd = pcol(:canvasback, :ratio_sd),
+        beta_density = (canvasback = -0.12, redhead = -0.09),
+        beta_ratio = (canvasback = 0.15, redhead = -0.16),
+    )
 end
 
 """
@@ -114,12 +124,18 @@ function waterfowl_environment(parameters = WATERFOWL_GIBSON_2025; years = 1961:
         throw(ArgumentError("the rates cover 1961 to 2020, so steps can start from 1961 to 2019"))
     return map(years) do y
         i = y - 1960
-        sp(r) = merge(NamedTuple{_WATERFOWL_RATES}(Tuple(getproperty(r, v)[i] for v in _WATERFOWL_RATES)),
-                      (ss_f_next = r.ss_f[i + 1], ss_m_next = r.ss_m[i + 1]))
+        sp(r) = merge(
+            NamedTuple{_WATERFOWL_RATES}(Tuple(getproperty(r, v)[i] for v in _WATERFOWL_RATES)),
+            (ss_f_next = r.ss_f[i + 1], ss_m_next = r.ss_m[i + 1])
+        )
         females(a) = a.n[i, 1] + a.n[i, 2]
-        (year = y, canvasback = sp(p.rates.canvasback), redhead = sp(p.rates.redhead),
-         reference = (canvasback_females = females(p.abundance.canvasback),
-                      redhead_females = females(p.abundance.redhead)))
+        (
+            year = y, canvasback = sp(p.rates.canvasback), redhead = sp(p.rates.redhead),
+            reference = (
+                canvasback_females = females(p.abundance.canvasback),
+                redhead_females = females(p.abundance.redhead),
+            ),
+        )
     end
 end
 
@@ -145,23 +161,35 @@ of the covariate, so the published fecundity is recovered when the projection fo
 occupies `<name>_females` and reads the other species' pool.
 """
 function waterfowl_duck(name::Symbol; omega::Real, indirect_harvest::Real, feedback = nothing)
-    life = ValuedProjectionNet([:sy_female, :asy_female, :sy_male, :asy_male],
+    life = ValuedProjectionNet(
+        [:sy_female, :asy_female, :sy_male, :asy_male],
         :female_recruitment => [(:sy_female => :sy_female) => 0.5 * omega, (:asy_female => :sy_female) => 0.5],
         :male_recruitment => [(:sy_female => :sy_male) => 0.5 * omega, (:asy_female => :sy_male) => 0.5],
         :female_survival => [(:sy_female => :asy_female) => 1.0, (:asy_female => :asy_female) => 1.0],
-        :male_survival => [(:sy_male => :asy_male) => 1.0, (:asy_male => :asy_male) => 1.0])
+        :male_survival => [(:sy_male => :asy_male) => 1.0, (:asy_male => :asy_male) => 1.0]
+    )
     r = indirect_harvest
     rates(ctx) = getproperty(ctx.env, name)
     fecundity(ctx) = rates(ctx).fecundity * _waterfowl_feedback(ctx, name, feedback)
-    net = respond(life,
-        :female_recruitment => ctx -> (e = rates(ctx);
-            fecundity(ctx) * e.sw_hy_f * (1 - e.kappa_hy_f) * sqrt(e.ss_f_next)),
-        :male_recruitment => ctx -> (e = rates(ctx);
-            fecundity(ctx) * e.sw_hy_m * (1 - e.kappa_hy_m) * sqrt(e.ss_m_next)),
-        :female_survival => ctx -> (e = rates(ctx);
-            sqrt(e.ss_f) * e.sw_ahy_f * (1 - e.kappa_ahy_f)^r * sqrt(e.ss_f_next)),
-        :male_survival => ctx -> (e = rates(ctx);
-            sqrt(e.ss_m) * e.sw_ahy_m * (1 - e.kappa_ahy_m)^r * sqrt(e.ss_m_next)))
+    net = respond(
+        life,
+        :female_recruitment => ctx -> (
+            e = rates(ctx);
+            fecundity(ctx) * e.sw_hy_f * (1 - e.kappa_hy_f) * sqrt(e.ss_f_next)
+        ),
+        :male_recruitment => ctx -> (
+            e = rates(ctx);
+            fecundity(ctx) * e.sw_hy_m * (1 - e.kappa_hy_m) * sqrt(e.ss_m_next)
+        ),
+        :female_survival => ctx -> (
+            e = rates(ctx);
+            sqrt(e.ss_f) * e.sw_ahy_f * (1 - e.kappa_ahy_f)^r * sqrt(e.ss_f_next)
+        ),
+        :male_survival => ctx -> (
+            e = rates(ctx);
+            sqrt(e.ss_m) * e.sw_ahy_m * (1 - e.kappa_ahy_m)^r * sqrt(e.ss_m_next)
+        )
+    )
     net = births(net, :female_recruitment, :male_recruitment)
     feedback === nothing && return species(name, net)
     own = Symbol(name, :_females)
@@ -174,7 +202,7 @@ function _waterfowl_feedback(ctx, name, f)
     ref = ctx.env.reference
     zN = (getproperty(ctx.pool, Symbol(name, :_females)) - getproperty(ref, Symbol(name, :_females))) / f.density_sd
     zR = (ctx.pool.canvasback_females / ctx.pool.redhead_females - ref.canvasback_females / ref.redhead_females) /
-         f.ratio_sd
+        f.ratio_sd
     return exp(f.beta_density * zN + f.beta_ratio * zR)
 end
 
@@ -194,9 +222,13 @@ Returns `(community, n0)`, `n0` the posterior-mean breeding numbers of 1961 (mil
 """
 function waterfowl_community(parameters = WATERFOWL_GIBSON_2025; feedback::Bool = false)
     p = parameters
-    duck(sp) = waterfowl_duck(sp; omega = getproperty(p.omega, sp), indirect_harvest = getproperty(p.indirect_harvest, sp),
-        feedback = feedback ? (beta_density = getproperty(p.beta_density, sp), beta_ratio = getproperty(p.beta_ratio, sp),
-                               density_sd = getproperty(p.density_sd, sp), ratio_sd = p.ratio_sd) : nothing)
+    duck(sp) = waterfowl_duck(
+        sp; omega = getproperty(p.omega, sp), indirect_harvest = getproperty(p.indirect_harvest, sp),
+        feedback = feedback ? (
+                beta_density = getproperty(p.beta_density, sp), beta_ratio = getproperty(p.beta_ratio, sp),
+                density_sd = getproperty(p.density_sd, sp), ratio_sd = p.ratio_sd,
+            ) : nothing
+    )
     com = community(duck(:canvasback), duck(:redhead))
     return (community = com, n0 = [:canvasback => p.n0.canvasback, :redhead => p.n0.redhead])
 end
@@ -225,29 +257,37 @@ function waterfowl_ltre(parameters = WATERFOWL_GIBSON_2025)
         prop = n[1:T, :] ./ tot[1:T]
         ms, msm = sum(r.ss_f) / T, sum(r.ss_m) / T
         adult_summer(ss, m) = [t == 1 ? m^(1 / 2) * ss[1]^(1 / 2) : ss[t - 1]^(1 / 2) * ss[t]^(1 / 2) for t in 1:T]
-        series = hcat(r.fecundity .* getproperty(p.bp_ltre, sp), r.fecundity,
-                      r.sw_hy_f, r.sw_ahy_f, r.ss_f .^ (1 / 2), adult_summer(r.ss_f, ms),
-                      1 .- r.kappa_hy_f, 1 .- r.kappa_ahy_f, prop[:, 1], prop[:, 2],
-                      r.sw_hy_m, r.sw_ahy_m, r.ss_m .^ (1 / 2), adult_summer(r.ss_m, msm),
-                      1 .- r.kappa_hy_m, 1 .- r.kappa_ahy_m, prop[:, 3], prop[:, 4])
+        series = hcat(
+            r.fecundity .* getproperty(p.bp_ltre, sp), r.fecundity,
+            r.sw_hy_f, r.sw_ahy_f, r.ss_f .^ (1 / 2), adult_summer(r.ss_f, ms),
+            1 .- r.kappa_hy_f, 1 .- r.kappa_ahy_f, prop[:, 1], prop[:, 2],
+            r.sw_hy_m, r.sw_ahy_m, r.ss_m .^ (1 / 2), adult_summer(r.ss_m, msm),
+            1 .- r.kappa_hy_m, 1 .- r.kappa_ahy_m, prop[:, 3], prop[:, 4]
+        )
         μ = vec(sum(series; dims = 1)) ./ T
         F1, F2, Jw, Aw, Js, As, Jh, Ah, nf1, nf2, Mjw, Maw, Mjs, Mas, Mjh, Mah, nm1, nm2 = μ
         psr = 0.5
         JF, JM, AF, AM = Jw * Jh * Js, Mjw * Mjh * Mjs, Aw * Ah * As, Maw * Mah * Mas
         Fn = F1 * nf1 + F2 * nf2
         Λ = psr * JF * Fn + (1 - psr) * JM * Fn + AF + AM
-        sens = [psr * JF * nf1 + (1 - psr) * JM * nf1, psr * JF * nf2 + (1 - psr) * JM * nf2,
-                psr * Fn * Jh * Js, As * Ah, psr * Fn * Jh * Jw, Aw * Ah, psr * Fn * Jw * Js, As * Aw,
-                (psr * F1 * JF + (1 - psr) * F1 * JM + AF) - Λ, (psr * F2 * JF + (1 - psr) * F2 * JM + AF) - Λ,
-                (1 - psr) * Fn * Mjh * Mjs, Mas * Mah, (1 - psr) * Fn * Mjh * Mjw, Maw * Mah,
-                (1 - psr) * Fn * Mjw * Mjs, Mas * Maw, AM - Λ, AM - Λ]
+        sens = [
+            psr * JF * nf1 + (1 - psr) * JM * nf1, psr * JF * nf2 + (1 - psr) * JM * nf2,
+            psr * Fn * Jh * Js, As * Ah, psr * Fn * Jh * Jw, Aw * Ah, psr * Fn * Jw * Js, As * Aw,
+            (psr * F1 * JF + (1 - psr) * F1 * JM + AF) - Λ, (psr * F2 * JF + (1 - psr) * F2 * JM + AF) - Λ,
+            (1 - psr) * Fn * Mjh * Mjs, Mas * Mah, (1 - psr) * Fn * Mjh * Mjw, Maw * Mah,
+            (1 - psr) * Fn * Mjw * Mjs, Mas * Maw, AM - Λ, AM - Λ,
+        ]
         dev = series .- μ'
         C = (dev' * dev) ./ (T - 1)
         contribution = [sum(C[l, m] * sens[l] * sens[m] for m in 1:18) for l in 1:18]
-        sp => (names = [:F1, :F2, :Sfj_w, :Sfa_w, :Sfj_s, :Sfa_s, :Sfj_h, :Sfa_h, :nf1, :nf2,
-                        :Smj_w, :Sma_w, :Smj_s, :Sma_s, :Smj_h, :Sma_h, :nm1, :nm2],
-               contribution = contribution, sensitivity = sens, total = sum(contribution),
-               lambda = (tot[T + 1] / tot[1])^(1 / T))
+        sp => (
+            names = [
+                :F1, :F2, :Sfj_w, :Sfa_w, :Sfj_s, :Sfa_s, :Sfj_h, :Sfa_h, :nf1, :nf2,
+                :Smj_w, :Sma_w, :Smj_s, :Sma_s, :Smj_h, :Sma_h, :nm1, :nm2,
+            ],
+            contribution = contribution, sensitivity = sens, total = sum(contribution),
+            lambda = (tot[T + 1] / tot[1])^(1 / T),
+        )
     end
     return (; out...)
 end

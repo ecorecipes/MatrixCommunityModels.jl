@@ -29,6 +29,8 @@ using MatrixCommunityModels
     include("test_management.jl")
     include("test_phase_d.jl")
     include("test_docstrings.jl")
+    include("test_aqua.jl")
+    include("test_jet.jl")
 end
 
 # the slow checks (test/long), only when asked: MCM_LONG_TESTS=true

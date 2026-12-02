@@ -26,8 +26,10 @@
 const SHA1 = "cb91e282e52f84ea47085431bed6aa6be4274c76"
 const WIDTH = 0.07
 const CELLS = 100
-const SAMPLED = Dict("Acr" => (x_max = 5.0, area = 20.0), "Poc" => (x_max = 1.0, area = 4.0),
-                     "Por" => (x_max = 1.0, area = 4.0))
+const SAMPLED = Dict(
+    "Acr" => (x_max = 5.0, area = 20.0), "Poc" => (x_max = 1.0, area = 4.0),
+    "Por" => (x_max = 1.0, area = 4.0)
+)
 
 function surface_area(taxon, l, w, h)
     taxon == "Poc" && return 4π * ((l + w + h) / 6)^2
@@ -85,7 +87,9 @@ if abspath(PROGRAM_FILE) == @__FILE__
     input = only(ARGS)
     digest = strip(read(`shasum -a 1 $input`, String))
     startswith(digest, SHA1) || @warn "SHA-1 of $input is not that of knb-lter-mcr.4009.5" digest
-    dropped = bin_colonies(input, joinpath(@__DIR__, "mcr_lter_observed_colonies.csv"),
-                           joinpath(@__DIR__, "mcr_lter_observed_transects.csv"))
+    dropped = bin_colonies(
+        input, joinpath(@__DIR__, "mcr_lter_observed_colonies.csv"),
+        joinpath(@__DIR__, "mcr_lter_observed_transects.csv")
+    )
     println("dropped $dropped Pocillopora and Porites outside the first metre of their transect")
 end

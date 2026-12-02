@@ -29,8 +29,10 @@ using Random
     end
     function outcome(ens)
         plants, weevils = abundance(ens, :platte_thistle), abundance(ens, :weevil)
-        return (median_plants = long_median(plants[:, end]), nine_in_ten_between = long_quantile.(Ref(plants[:, end]), [0.05, 0.95]),
-                thistle_lost = count(==(0), plants[:, end]), weevil_lost = count(==(0), weevils[:, end]))
+        return (
+            median_plants = long_median(plants[:, end]), nine_in_ten_between = long_quantile.(Ref(plants[:, end]), [0.05, 0.95]),
+            thistle_lost = count(==(0), plants[:, end]), weevil_lost = count(==(0), weevils[:, end]),
+        )
     end
     # 200 replicates over a century, drawn with MersenneTwister(1); the starting plants with MersenneTwister(14).
     # Seeded, so the vignette's values are exact on any platform that draws the same numbers.
@@ -38,16 +40,20 @@ using Random
     century = fill(nothing, 100)
     two = ensemble(pair, [whole(settled.n[1:100], rng); round(settled.n[101])], century; replicates = 200, rng = MersenneTwister(1))
     three = ensemble(trio, [whole(all3.n[1:100], rng); round.(all3.n[101:105])], century; replicates = 200, rng = MersenneTwister(1))
-    even = ensemble(community(platte_thistle(aggregated = false), weevil), [whole(alone.n, rng); 2.0], century;
-                    replicates = 200, rng = MersenneTwister(1))
+    even = ensemble(
+        community(platte_thistle(aggregated = false), weevil), [whole(alone.n, rng); 2.0], century;
+        replicates = 200, rng = MersenneTwister(1)
+    )
     for (label, ens, printed) in
-        (("thistle and weevil", two, (144.5, [96.0, 219.4], 0, 10)),
-         ("with the weed", three, (74.0, [38.95, 112.1], 1, 0)),
-         ("eggs spread evenly", even, (572.5, [0.0, 703.25], 24, 200)))
+        (
+            ("thistle and weevil", two, (144.5, [96.0, 219.4], 0, 10)),
+            ("with the weed", three, (74.0, [38.95, 112.1], 1, 0)),
+            ("eggs spread evenly", even, (572.5, [0.0, 703.25], 24, 200)),
+        )
         o = outcome(ens)
         println("thistles, ensemble, $label: ", o)
         @test o.median_plants == printed[1]
-        @test all(abs.(o.nine_in_ten_between .- printed[2]) .<= 1e-9)
+        @test all(abs.(o.nine_in_ten_between .- printed[2]) .<= 1.0e-9)
         @test (o.thistle_lost, o.weevil_lost) == printed[3:4]
     end
 end

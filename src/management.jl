@@ -78,8 +78,10 @@ struct ManagedCommunity{B, O}
     demographic::Bool
 end
 
-function ManagedCommunity(build; parameters = (;), action = (;), outcomes = _final_abundances,
-                          demographic::Bool = false)
+function ManagedCommunity(
+        build; parameters = (;), action = (;), outcomes = _final_abundances,
+        demographic::Bool = false
+    )
     return ManagedCommunity(build, _named(parameters, "parameters"), _action(action), outcomes, demographic)
 end
 
@@ -87,14 +89,18 @@ function ManagedCommunity(c::OpenCommunity, n0, envs; kwargs...)
     return ManagedCommunity(_EnvironmentParameters(c, n0, collect(Any, envs)); kwargs...)
 end
 
-function ManagedCommunity(m::ManagedCommunity; parameters = m.parameters, action = m.action, outcomes = m.outcomes,
-                          demographic::Bool = m.demographic)
+function ManagedCommunity(
+        m::ManagedCommunity; parameters = m.parameters, action = m.action, outcomes = m.outcomes,
+        demographic::Bool = m.demographic
+    )
     return ManagedCommunity(m.build; parameters, action, outcomes, demographic)
 end
 
 Base.show(io::IO, m::ManagedCommunity) =
-    print(io, "ManagedCommunity(", length(m.parameters), " parameters set; action ",
-          isempty(m.action) ? "none" : join(keys(m.action), ", "), m.demographic ? "; demographic" : "", ")")
+    print(
+    io, "ManagedCommunity(", length(m.parameters), " parameters set; action ",
+    isempty(m.action) ? "none" : join(keys(m.action), ", "), m.demographic ? "; demographic" : "", ")"
+)
 
 # the `build` of a community whose parameters are read from the environment
 struct _EnvironmentParameters
@@ -104,9 +110,12 @@ struct _EnvironmentParameters
 end
 function (b::_EnvironmentParameters)(θ::NamedTuple)
     isempty(θ) && return (community = b.community, n0 = b.n0, envs = b.envs)
-    all(env -> env isa NamedTuple, b.envs) || throw(ArgumentError(
-        "parameters $(keys(θ)) are merged into the environment of every step, which must then be a named tuple; " *
-        "give `ManagedCommunity` a `build` function instead"))
+    all(env -> env isa NamedTuple, b.envs) || throw(
+        ArgumentError(
+            "parameters $(keys(θ)) are merged into the environment of every step, which must then be a named tuple; " *
+                "give `ManagedCommunity` a `build` function instead"
+        )
+    )
     return (community = b.community, n0 = b.n0, envs = Any[merge(env, θ) for env in b.envs])
 end
 
@@ -126,7 +135,8 @@ function _action(a)
 end
 
 _final_abundances(run) = NamedTuple{Tuple(run.trajectory.community.names)}(
-    Tuple(sum(run.trajectory.u[end, run.trajectory.community.layout[sp]]) for sp in run.trajectory.community.names))
+    Tuple(sum(run.trajectory.u[end, run.trajectory.community.layout[sp]]) for sp in run.trajectory.community.names)
+)
 
 """
     ManagedTrajectory
@@ -145,8 +155,10 @@ struct ManagedTrajectory{M <: ManagedCommunity}
 end
 
 Base.show(io::IO, run::ManagedTrajectory) =
-    print(io, "ManagedTrajectory(", length(run.trajectory.t) - 1, " steps, ", size(run.trajectory.u, 2),
-          " states; removed ", sum(run.removed), ", added ", sum(run.added), ")")
+    print(
+    io, "ManagedTrajectory(", length(run.trajectory.t) - 1, " steps, ", size(run.trajectory.u, 2),
+    " states; removed ", sum(run.removed), ", added ", sum(run.added), ")"
+)
 
 # the parameters in force under an action: its `parameters` replace values, a function acting on the value in force
 function _acted_parameters(m::ManagedCommunity)
@@ -154,8 +166,11 @@ function _acted_parameters(m::ManagedCommunity)
     θ = m.parameters
     for (name, v) in pairs(m.action.parameters)
         if v isa Function
-            haskey(θ, name) || throw(ArgumentError(
-                "the action changes parameter :$name by a function, and the problem has no value for it"))
+            haskey(θ, name) || throw(
+                ArgumentError(
+                    "the action changes parameter :$name by a function, and the problem has no value for it"
+                )
+            )
             v = v(θ[name])
         end
         θ = merge(θ, NamedTuple{(name,)}((v,)))
@@ -166,8 +181,8 @@ end
 # the columns of the state that a target names: a species, or (species, stage or stages)
 function _target(c::OpenCommunity, target)
     sp, stages = target isa Symbol ? (target, nothing) :
-                 target isa Tuple{Symbol, Any} ? target :
-                 throw(ArgumentError("a target is a species or (species, stages), got $(repr(target))"))
+        target isa Tuple{Symbol, Any} ? target :
+        throw(ArgumentError("a target is a species or (species, stages), got $(repr(target))"))
     sp in c.names || throw(ArgumentError("the community has no species :$sp; it has $(c.names)"))
     block = c.layout[sp]
     stages === nothing && return collect(block)
@@ -195,10 +210,16 @@ function _check_interventions(removals, takes, adds, demographic)
             throw(ArgumentError("with demographic stochasticity `take` needs a whole number, got $k"))
     end
     for (idx, k) in adds
-        k isa Real || (k isa AbstractVector{<:Real} && length(k) == length(idx)) || throw(ArgumentError(
-            "`add` takes a number, or one number for each of the $(length(idx)) states of its target"))
-        k isa Real && length(idx) != 1 && throw(ArgumentError(
-            "the target of `add` has $(length(idx)) states: give one number for each"))
+        k isa Real || (k isa AbstractVector{<:Real} && length(k) == length(idx)) || throw(
+            ArgumentError(
+                "`add` takes a number, or one number for each of the $(length(idx)) states of its target"
+            )
+        )
+        k isa Real && length(idx) != 1 && throw(
+            ArgumentError(
+                "the target of `add` has $(length(idx)) states: give one number for each"
+            )
+        )
         all(>=(0), k) || throw(ArgumentError("`add` takes non-negative numbers, got $(repr(k))"))
         demographic && !all(isinteger, k) &&
             throw(ArgumentError("with demographic stochasticity `add` needs whole numbers, got $(repr(k))"))
@@ -439,7 +460,7 @@ function indicator_ports(mc::ManagedCommunity)
     if mc.outcomes === _final_abundances
         return IndicatorPort[
             IndicatorPort(sp, sp, snap -> snap isa ManagedTrajectory ? mc.outcomes(snap)[sp] : sum(snap.species_state))
-            for sp in c.names
+                for sp in c.names
         ]
     end
 
@@ -465,7 +486,7 @@ function indicator_ports(mc::ManagedCommunity)
         for k in keys(probe_out)
             sp = (k in c.names) ? k : :community
             measure = snap -> snap isa ManagedTrajectory ? mc.outcomes(snap)[k] :
-                              (k in c.names ? sum(snap.species_state) : sum(snap.state))
+                (k in c.names ? sum(snap.species_state) : sum(snap.state))
             push!(ports, IndicatorPort(k, sp, measure))
         end
         return ports
@@ -473,7 +494,7 @@ function indicator_ports(mc::ManagedCommunity)
 
     return IndicatorPort[
         IndicatorPort(sp, sp, snap -> sum(snap.species_state))
-        for sp in c.names
+            for sp in c.names
     ]
 end
 
@@ -498,11 +519,13 @@ function derivation_ledger(mc::ManagedCommunity; name::Symbol = :managed_communi
         :demographic => mc.demographic,
         :horizon => length(model.envs),
     )
-    ev = ResilienceCore.DerivationEvent(:intervene, name;
+    ev = ResilienceCore.DerivationEvent(
+        :intervene, name;
         inputs = Symbol[k for k in keys(mc.parameters)],
         witness = witness,
         verification = :checked_runtime,
-        note = "ManagedCommunity over $(length(c.names)) species ($(length(mports)) management port(s), $(length(iports)) indicator port(s), horizon=$(length(model.envs)))")
+        note = "ManagedCommunity over $(length(c.names)) species ($(length(mports)) management port(s), $(length(iports)) indicator port(s), horizon=$(length(model.envs)))"
+    )
     out = ResilienceCore.record_event(base_ledger, ev)
     meta = copy(out.metadata)
     meta[:type] = :ManagedCommunity
@@ -538,8 +561,11 @@ function _normalize_mcm_actions(actions, default_action::NamedTuple)
             return Pair{Symbol, Any}[Symbol(:action_, i) => x for (i, x) in enumerate(actions)]
         end
     else
-        throw(ArgumentError(
-            "actions must be nothing, a Vector of Pairs, a NamedTuple, a Dict, or a Vector of actions; got $(typeof(actions))"))
+        throw(
+            ArgumentError(
+                "actions must be nothing, a Vector of Pairs, a NamedTuple, a Dict, or a Vector of actions; got $(typeof(actions))"
+            )
+        )
     end
 end
 
@@ -574,10 +600,12 @@ returning a unified Bridge 5 decision rollout table matching
 When `mc.demographic = true`, `rng` is required and a common seed derived from `rng` is
 reused across actions for paired common-random-number comparisons.
 """
-function rollout_table(mc::ManagedCommunity, u0 = nothing;
-                       horizon::Integer = 5,
-                       actions = nothing,
-                       rng = nothing)
+function rollout_table(
+        mc::ManagedCommunity, u0 = nothing;
+        horizon::Integer = 5,
+        actions = nothing,
+        rng = nothing
+    )
     h = Int(horizon)
     h >= 1 || throw(ArgumentError("horizon must be >= 1, got $horizon"))
     mc.demographic && rng === nothing &&
@@ -601,11 +629,13 @@ function rollout_table(mc::ManagedCommunity, u0 = nothing;
     ind_vals = Any[]
 
     for (_, act) in parsed_actions
-        mc_act = ManagedCommunity(rollout_build;
-                                  parameters = mc.parameters,
-                                  action = act,
-                                  outcomes = mc.outcomes,
-                                  demographic = mc.demographic)
+        mc_act = ManagedCommunity(
+            rollout_build;
+            parameters = mc.parameters,
+            action = act,
+            outcomes = mc.outcomes,
+            demographic = mc.demographic
+        )
         step_rng = mc.demographic ? Random.Xoshiro(base_seed) : nothing
         run = project(mc_act; rng = step_rng)
         push!(traj_vals, run)
@@ -613,7 +643,8 @@ function rollout_table(mc::ManagedCommunity, u0 = nothing;
     end
 
     base_ledger = derivation_ledger(mc)
-    ev = ResilienceCore.DerivationEvent(:rollout, base_ledger.model_name;
+    ev = ResilienceCore.DerivationEvent(
+        :rollout, base_ledger.model_name;
         inputs = action_labels,
         witness = Dict{Symbol, Any}(
             :actions => action_labels,
@@ -623,7 +654,8 @@ function rollout_table(mc::ManagedCommunity, u0 = nothing;
             :custom_u0 => u0 !== nothing,
         ),
         verification = :checked_runtime,
-        note = "Finite-horizon ManagedCommunity rollout over $(length(action_labels)) action(s) for horizon=$h")
+        note = "Finite-horizon ManagedCommunity rollout over $(length(action_labels)) action(s) for horizon=$h"
+    )
     ledger = ResilienceCore.record_event(base_ledger, ev)
 
     key_tup = Tuple(action_labels)

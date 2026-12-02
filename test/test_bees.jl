@@ -47,7 +47,7 @@
         @test m[366] > 3 * mw[366]
         # without virus the mites do not harm the bees in this model
         alone = project(honeybee(), honeybee_state(honeybee()), 1:(365 * 2))
-        @test adults(sol) ≈ adults(alone) rtol = 1e-9
+        @test adults(sol) ≈ adults(alone) rtol = 1.0e-9
         # treatment removes phoretic mites
         t = community(honeybee(), varroa(treatment = d -> 270 <= d < 310 ? 0.115 : 0.0))
         @test abundance(project(t, honeybee_state(t; mites = 20), 1:365), :varroa)[end] < 0.05 * m[366]
@@ -61,10 +61,18 @@
         c, sick = run()
         @test :hive_infected in stage_names(c, :honeybee) && :phoretic_viral in stage_names(c, :varroa)
         @test :hive_carrier in stage_names(c, :honeybee)
-        @test Set(transition_names(system(c)[:honeybee])) ⊇ Set([:capping_healthy_to_infected, :hive_life_healthy_to_carrier,
-                                                                  :drone_larva_ageing_healthy_to_infected])
-        @test Set(transition_names(system(c)[:varroa])) ⊇ Set([:invading_clean_to_viral, :daughters_viral_to_clean,
-                                                                :leaving_drone_clean_to_viral])
+        @test Set(transition_names(system(c)[:honeybee])) ⊇ Set(
+            [
+                :capping_healthy_to_infected, :hive_life_healthy_to_carrier,
+                :drone_larva_ageing_healthy_to_infected,
+            ]
+        )
+        @test Set(transition_names(system(c)[:varroa])) ⊇ Set(
+            [
+                :invading_clean_to_viral, :daughters_viral_to_clean,
+                :leaving_drone_clean_to_viral,
+            ]
+        )
         @test :viral_phoretic in pool_names(c) && :infected_adults in pool_names(c)
         _, well = run(treatment = d -> 270 <= d < 310 ? 0.115 : 0.0)
         winter = 365 * 3 + 1
@@ -107,7 +115,7 @@
         # nest sites cap the number of colonies
         crowded = project(bb, honeybee_state(bb; queens = 3000), 1:365)
         nests = stage_total(crowded, :bumblebee, [:founding, :growing, :reproducing, :ending])
-        @test maximum(nests) <= 30 + 1e-9
+        @test maximum(nests) <= 30 + 1.0e-9
         @test :infected_worker in stage_names(bumblebee(virus = true), :bumblebee)
     end
 
@@ -115,10 +123,14 @@
         function joint(mode; hives, years = 4, virus = false, treatment = d -> 270 <= d < 310 ? 0.115 : 0.0, kw...)
             f = floral_competition(mode; hives = hives, kw...)
             fl = virus ? flower_transmission(hives = hives) : nothing
-            c = community(honeybee(virus = virus, forage = f, flowers = fl), varroa(virus = virus, treatment = treatment),
-                          bumblebee(virus = virus, forage = f, flowers = fl), f.species...)
-            return c, project(c, honeybee_state(c; mites = virus ? 100 : 0, viral = virus ? 0.1 : 0.0, queens = 100),
-                              1:(365 * years))
+            c = community(
+                honeybee(virus = virus, forage = f, flowers = fl), varroa(virus = virus, treatment = treatment),
+                bumblebee(virus = virus, forage = f, flowers = fl), f.species...
+            )
+            return c, project(
+                    c, honeybee_state(c; mites = virus ? 100 : 0, viral = virus ? 0.1 : 0.0, queens = 100),
+                    1:(365 * years)
+                )
         end
         queens(sol) = stage_total(sol, :bumblebee, :hibernating)[end]
         c, none = joint(:scramble; hives = 0)
@@ -145,7 +157,7 @@
         # about a tenth of bumblebee workers in midsummer, of the order found in field surveys
         day = 365 * 2 + 200
         @test 0.03 < stage_total(spill, :bumblebee, :infected_worker)[day] /
-                     stage_total(spill, :bumblebee, [:worker, :infected_worker])[day] < 0.2
+            stage_total(spill, :bumblebee, [:worker, :infected_worker])[day] < 0.2
         _, clean = joint(:scramble; hives = 0, virus = true)
         @test maximum(stage_total(clean, :bumblebee, :infected_worker)) == 0
     end

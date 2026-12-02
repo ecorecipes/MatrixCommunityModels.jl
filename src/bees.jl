@@ -59,17 +59,17 @@ const HONEYBEE_PARAMETERS = (
     forager_nursing = 0.2,        # nursing by a forager relative to a hive bee (BEEHAVE)
     egg_survival = 0.97,          # per day (HoPoMo)
     larva_survival = 0.99,        # per day, before cannibalism (HoPoMo)
-    cannibalism = (0.23, 0.30, 0.58, 0.06, 0.0),   # of larvae aged 1..5 d when unfed (HoPoMo)
+    cannibalism = (0.23, 0.3, 0.58, 0.06, 0.0),   # of larvae aged 1..5 d when unfed (HoPoMo)
     pupa_survival = 0.999,        # per day (HoPoMo)
     hive_mortality = 0.004,       # in-hive adults per day (BEEHAVE; Russell et al. 2013 use 0.007)
-    forager_mortality = 0.10,     # extra per day on a full flying day (Russell et al. 2013: 0.10 to 0.15)
+    forager_mortality = 0.1,     # extra per day on a full flying day (Russell et al. 2013: 0.10 to 0.15)
     brood_signal = 1000.0,        # larvae at which recruitment to foraging is half its maximum (proposed)
     recruit_min = 0.25,           # hive bee to forager, per day (Khoury et al. 2013)
     recruit_max = 0.25,           # additional recruitment when food is short (Khoury et al. 2013)
     inhibition = 0.75,            # social inhibition of recruitment by foragers (Khoury et al. 2011)
     food_half = 500.0,            # g of honey at which food shortage is half felt (Khoury et al. 2013)
     nectar_per_forager = 0.14,    # g honey per nectar forager per day at full forage; 0.1 per forager of any kind in
-                                  # Khoury et al. (2013) and Russell et al. (2013), raised so a healthy colony gains stores
+    # Khoury et al. (2013) and Russell et al. (2013), raised so a healthy colony gains stores
     pollen_per_forager = 0.12,    # g pollen per pollen forager per day: 15 mg x 10 trips x 0.8 (HoPoMo)
     honey_per_adult = 0.007,      # g per adult per day (Khoury et al. 2013)
     honey_per_larva = 0.0326,     # g per larva per day (Russell et al. 2013)
@@ -91,10 +91,11 @@ const HONEYBEE_PARAMETERS = (
     drone_brood = (3, 7, 14),     # days as egg, larva, pupa (Jay 1963; Winston 1987)
     drone_survival = (0.936, 0.956, 0.995),   # per day as egg, larva, pupa (Fukuda & Ohtani 1977)
     drone_mortality = 0.05,       # adult drones per day (Fukuda & Ohtani 1977)
-    honey_per_drone = 0.010,      # g per adult drone per day
+    honey_per_drone = 0.01,      # g per adult drone per day
     honey_per_drone_larva = 0.0192,   # g per drone larva per day
     pollen_per_drone = 0.002,     # g per adult drone per day (an estimate in BEEHAVE)
-    pollen_per_drone_larva = 0.050)   # g per drone larva per day (an estimate in BEEHAVE; never measured)
+    pollen_per_drone_larva = 0.05,
+)   # g per drone larva per day (an estimate in BEEHAVE; never measured)
 
 # Fractions of phoretic mites entering worker and drone brood cells in a day (Boot et al.
 # 1995 and Calis et al. 1999, as used by Martin 1998 and BEEHAVE): the rates are 0.56 and
@@ -111,7 +112,7 @@ end
 # A cell takes at most `most` mites (four in Martin 2001 and BEEHAVE); the rest stay on the bees. With
 # mites arriving at cells at random (Poisson, `mean` per cell), this is the fraction that gets in.
 function _admitted(mean, most = 4)
-    mean > 1e-9 || return 1.0
+    mean > 1.0e-9 || return 1.0
     q, inside, below = exp(-mean), 0.0, 0.0
     for k in 0:(most - 1)
         inside += k * q
@@ -125,8 +126,10 @@ end
 # capped, the adult worker bees and the phoretic mites
 function _entering(worker_cells, drone_cells, adult_bees, phoretic)
     w, d = _invasion(worker_cells, drone_cells, adult_bees)
-    return (worker_cells > 0 ? w * _admitted(w * phoretic / worker_cells) : 0.0,
-            drone_cells > 0 ? d * _admitted(d * phoretic / drone_cells) : 0.0)
+    return (
+        worker_cells > 0 ? w * _admitted(w * phoretic / worker_cells) : 0.0,
+        drone_cells > 0 ? d * _admitted(d * phoretic / drone_cells) : 0.0,
+    )
 end
 
 """
@@ -161,30 +164,40 @@ infected as an adult lives as long as a healthy one but passes the virus to mite
 
 `forage` is the result of [`floral_competition`](@ref), if the colony shares flowers.
 """
-function honeybee(; virus::Bool = false, drones::Bool = true, parameters = HONEYBEE_PARAMETERS, forage = nothing,
-                  flowers = nothing, oral_susceptibility::Real = 0.0, name::Symbol = :honeybee)
+function honeybee(;
+        virus::Bool = false, drones::Bool = true, parameters = HONEYBEE_PARAMETERS, forage = nothing,
+        flowers = nothing, oral_susceptibility::Real = 0.0, name::Symbol = :honeybee
+    )
     p = parameters
     stages = [:egg, :larva, :pupa, :hive, :forager]
     drones && append!(stages, [:drone_egg, :drone_larva, :drone_pupa, :drone])
-    life = ValuedProjectionNet(stages,
+    life = ValuedProjectionNet(
+        stages,
         :hatching => [(:egg => :larva) => p.egg_survival],
         :capping => [(:larva => :pupa) => p.larva_survival],
         :emerging => [(:pupa => :hive) => p.pupa_survival],
         :hive_life => [(:hive => :hive) => 1 - p.hive_mortality],
         :recruiting => [(:hive => :forager) => 1 - p.hive_mortality],
-        :foraging => [(:forager => :forager) => 1.0])
+        :foraging => [(:forager => :forager) => 1.0]
+    )
     durations = Pair{Symbol, Int}[:egg => 3, :larva => 5, :pupa => 12]
     ageing = Dict(:egg => p.egg_survival, :larva => p.larva_survival, :pupa => p.pupa_survival)
     if drones
         # the drones' life cycle is a module on its own stages, merged with the workers'
-        life = life ⊕ ValuedProjectionNet(stages,
+        life = life ⊕ ValuedProjectionNet(
+            stages,
             :drone_hatching => [(:drone_egg => :drone_larva) => p.drone_survival[1]],
             :drone_capping => [(:drone_larva => :drone_pupa) => p.drone_survival[2]],
             :drone_emerging => [(:drone_pupa => :drone) => p.drone_survival[3]],
-            :drone_life => [(:drone => :drone) => 1 - p.drone_mortality])
+            :drone_life => [(:drone => :drone) => 1 - p.drone_mortality]
+        )
         append!(durations, [:drone_egg => p.drone_brood[1], :drone_larva => p.drone_brood[2], :drone_pupa => p.drone_brood[3]])
-        merge!(ageing, Dict(:drone_egg => p.drone_survival[1], :drone_larva => p.drone_survival[2],
-                            :drone_pupa => p.drone_survival[3]))
+        merge!(
+            ageing, Dict(
+                :drone_egg => p.drone_survival[1], :drone_larva => p.drone_survival[2],
+                :drone_pupa => p.drone_survival[3]
+            )
+        )
     end
     bees = expand_stages(ResponsiveProjectionNet(life), durations...; ageing)
     met(kind) = forage === nothing ? (ctx -> 1.0) : getfield(forage.access, kind)
@@ -197,20 +210,22 @@ function honeybee(; virus::Bool = false, drones::Bool = true, parameters = HONEY
     brood(n) = n[:egg] + n[:larva] + n[:pupa] + (drones ? n[:drone_egg] + n[:drone_larva] + n[:drone_pupa] : 0.0)
     nursing(n) = p.brood_per_nurse * (n[:hive] + p.forager_nursing * n[:forager])
     honey_need(n) = p.honey_per_adult * adults(n) + p.honey_per_larva * n[:larva] +
-                    (drones ? p.honey_per_drone * n[:drone] + p.honey_per_drone_larva * n[:drone_larva] : 0.0)
+        (drones ? p.honey_per_drone * n[:drone] + p.honey_per_drone_larva * n[:drone_larva] : 0.0)
     pollen_need(n) = p.pollen_per_adult * adults(n) + p.pollen_per_larva * n[:larva] +
-                     (drones ? p.pollen_per_drone * n[:drone] + p.pollen_per_drone_larva * n[:drone_larva] : 0.0)
+        (drones ? p.pollen_per_drone * n[:drone] + p.pollen_per_drone_larva * n[:drone_larva] : 0.0)
     starving(ctx) = ctx.n[:honey] < p.starvation_honey
     failing(ctx) = adults(ctx.n) < p.critical_adults
-    pollen_reserve(n) = min(1.0, n[:pollen] / (p.pollen_reserve_days * pollen_need(n) + 1e-9))
+    pollen_reserve(n) = min(1.0, n[:pollen] / (p.pollen_reserve_days * pollen_need(n) + 1.0e-9))
     fed(ctx) = pollen_reserve(ctx.n) * min(1.0, nursing(ctx.n) / max(brood(ctx.n), 1.0))
     # more foragers collect pollen when the pollen store is low (proposed)
     pollen_share(n) = min(0.8, 0.05 + 3 * (1 - pollen_reserve(n)))
     nectar_demand(n, env) = p.nectar_per_forager * forage_index(day_of_year(env)) * (1 - pollen_share(n)) * n[:forager]
     pollen_demand(n, env) = p.pollen_per_forager * forage_index(day_of_year(env)) * pollen_share(n) * n[:forager]
     # adults die when the colony is too small to function or the stores cannot feed them
-    hardship(ctx) = max(0.0, 1 - (failing(ctx) ? p.failure_mortality : 0.0) -
-                             p.starvation_mortality * (1 - min(1.0, ctx.n[:honey] / max(honey_need(ctx.n), 1e-9))))
+    hardship(ctx) = max(
+        0.0, 1 - (failing(ctx) ? p.failure_mortality : 0.0) -
+            p.starvation_mortality * (1 - min(1.0, ctx.n[:honey] / max(honey_need(ctx.n), 1.0e-9)))
+    )
     # hive bee to forager (Khoury et al. 2013), on flying days while there is brood to rear
     function recruit(ctx)
         n = ctx.n
@@ -226,12 +241,14 @@ function honeybee(; virus::Bool = false, drones::Bool = true, parameters = HONEY
         return laid < 0.5 ? 0.0 : laid
     end
 
-    bees = respond(bees,
+    bees = respond(
+        bees,
         :larva_ageing => ctx -> starving(ctx) ? 0.0 : ((from, to) -> 1 - p.cannibalism[age(from)] * (1 - fed(ctx))),
         :capping => ctx -> starving(ctx) ? 0.0 : 1.0,
         :hive_life => ctx -> hardship(ctx) * (1 - recruit(ctx)),
         :recruiting => ctx -> hardship(ctx) * recruit(ctx),
-        :foraging => ctx -> hardship(ctx) * max(0.0, 1 - p.hive_mortality - p.forager_mortality * flight_index(day(ctx))))
+        :foraging => ctx -> hardship(ctx) * max(0.0, 1 - p.hive_mortality - p.forager_mortality * flight_index(day(ctx)))
+    )
     bees = inflow(bees, :egg1 => eggs)
 
     reads = Symbol[]
@@ -240,15 +257,20 @@ function honeybee(; virus::Bool = false, drones::Bool = true, parameters = HONEY
         :adult_bees => [:hive => 1.0, :forager => 1.0],
         :brood => [s => 1.0 for s in brood_stages],
         :capping => [last_larva => 1.0],
-        :emerging => [last_pupa => 1.0]]
+        :emerging => [last_pupa => 1.0],
+    ]
     if drones
         # unfed drone larvae are given up as readily as the most vulnerable worker larvae (proposed)
-        bees = respond(bees,
+        bees = respond(
+            bees,
             :drone_larva_ageing => ctx -> starving(ctx) ? 0.0 : 1 - maximum(p.cannibalism) * (1 - fed(ctx)),
             :drone_capping => ctx -> starving(ctx) ? 0.0 : 1.0,
-            :drone_life => hardship)
-        bees = inflow(bees, :drone_egg1 => ctx -> p.drone_season[1] <= day(ctx) <= p.drone_season[2] ?
-                                                  p.drone_eggs * eggs(ctx) : 0.0)
+            :drone_life => hardship
+        )
+        bees = inflow(
+            bees, :drone_egg1 => ctx -> p.drone_season[1] <= day(ctx) <= p.drone_season[2] ?
+                p.drone_eggs * eggs(ctx) : 0.0
+        )
         push!(occupies, :drone_capping => [drone_entry => 1.0], :drone_emerging => [last_drone_pupa => 1.0])
     end
 
@@ -256,8 +278,10 @@ function honeybee(; virus::Bool = false, drones::Bool = true, parameters = HONEY
         # three strata. Larvae cross to `infected` at capping; adults cross to `carrier` (matrices are [to, from])
         to_carrier = [1.0 0.0 0.0; 1.0 1.0 0.0; 0.0 0.0 1.0]
         to_infected = [1.0 0.0 0.0; 0.0 1.0 0.0; 1.0 0.0 1.0]
-        coupling = Dict{Symbol, Any}(:capping => to_infected, :hive_life => to_carrier, :recruiting => to_carrier,
-                                     :foraging => to_carrier)
+        coupling = Dict{Symbol, Any}(
+            :capping => to_infected, :hive_life => to_carrier, :recruiting => to_carrier,
+            :foraging => to_carrier
+        )
         drones && (coupling[:drone_larva_ageing] = to_infected)
         bees = stratify(bees, [:healthy, :carrier, :infected]; coupling)
         entering(ctx) = _entering(ctx.n[last_larva], drones ? ctx.n[drone_entry] : 0.0, adults(ctx.n), ctx.pool.phoretic)
@@ -281,7 +305,8 @@ function honeybee(; virus::Bool = false, drones::Bool = true, parameters = HONEY
         in_hive(ctx) = 1 - (1 - by_mite(ctx)) * (1 - by_mouth(ctx))
         faster = (1 - p.infected_mortality) / (1 - p.hive_mortality)
         flying(ctx) = p.forager_mortality * flight_index(day(ctx))
-        bees = respond(bees,
+        bees = respond(
+            bees,
             :capping_healthy => ctx -> 1 - at_capping(1, last_larva)(ctx),
             :capping_healthy_to_infected => at_capping(1, last_larva),
             :emerging_infected => ctx -> 1 - p.deformed,
@@ -291,17 +316,20 @@ function honeybee(; virus::Bool = false, drones::Bool = true, parameters = HONEY
             :foraging_healthy_to_carrier => by_mouth,
             :hive_life_infected => ctx -> faster,
             :recruiting_infected => ctx -> faster,
-            :foraging_infected => ctx -> max(0.0, 1 - p.infected_mortality - flying(ctx)) / max(1 - p.hive_mortality - flying(ctx), 1e-9))
+            :foraging_infected => ctx -> max(0.0, 1 - p.infected_mortality - flying(ctx)) / max(1 - p.hive_mortality - flying(ctx), 1.0e-9)
+        )
         if drones
             # drones infected as pupae die faster in the same proportion as workers (BEEHAVE); mites do not ride on drones
             sick_drone = min(1.0, p.infected_mortality * p.drone_mortality / p.hive_mortality)
             entered(stage) = startswith(String(stage), String(drone_entry))
-            bees = respond(bees,
+            bees = respond(
+                bees,
                 # only the larvae whose cells the mites are entering today can be infected
                 :drone_larva_ageing_healthy => ctx -> ((from, to) -> entered(from) ? 1 - at_capping(2, drone_entry)(ctx) : 1.0),
                 :drone_larva_ageing_healthy_to_infected => ctx -> ((from, to) -> entered(from) ? at_capping(2, drone_entry)(ctx) : 0.0),
                 :drone_emerging_infected => ctx -> 1 - p.deformed,
-                :drone_life_infected => ctx -> (1 - sick_drone) / (1 - p.drone_mortality))
+                :drone_life_infected => ctx -> (1 - sick_drone) / (1 - p.drone_mortality)
+            )
         end
         push!(occupies, :infected_adults => [:hive_infected => 1.0, :forager_infected => 1.0])
         # what a mite taking a new host needs to know: in-hive bees, how many carry the virus, and
@@ -312,14 +340,20 @@ function honeybee(; virus::Bool = false, drones::Bool = true, parameters = HONEY
         append!(reads, [:phoretic, :viral_phoretic, :viral_emerging])
     end
     # the stores: a module on two more "stages", merged into the colony
-    stores = ValuedProjectionNet(vcat(stage_names(bees), [:honey, :pollen]),
-        :honey_kept => [(:honey => :honey) => 1.0], :pollen_kept => [(:pollen => :pollen) => 1.0])
-    stores = respond(stores,
-        :honey_kept => ctx -> max(0.0, 1 - honey_need(ctx.n) / max(ctx.n[:honey], 1e-9)),
-        :pollen_kept => ctx -> max(0.0, 1 - pollen_need(ctx.n) / max(ctx.n[:pollen], 1e-9)))
-    stores = inflow(stores,
+    stores = ValuedProjectionNet(
+        vcat(stage_names(bees), [:honey, :pollen]),
+        :honey_kept => [(:honey => :honey) => 1.0], :pollen_kept => [(:pollen => :pollen) => 1.0]
+    )
+    stores = respond(
+        stores,
+        :honey_kept => ctx -> max(0.0, 1 - honey_need(ctx.n) / max(ctx.n[:honey], 1.0e-9)),
+        :pollen_kept => ctx -> max(0.0, 1 - pollen_need(ctx.n) / max(ctx.n[:pollen], 1.0e-9))
+    )
+    stores = inflow(
+        stores,
         :honey => ctx -> min(nectar_demand(ctx.n, ctx.env) * met(:hb_nectar)(ctx), max(0.0, p.max_honey - ctx.n[:honey])),
-        :pollen => ctx -> min(pollen_demand(ctx.n, ctx.env) * met(:hb_pollen)(ctx), max(0.0, p.max_pollen - ctx.n[:pollen])))
+        :pollen => ctx -> min(pollen_demand(ctx.n, ctx.env) * met(:hb_pollen)(ctx), max(0.0, p.max_pollen - ctx.n[:pollen]))
+    )
     bees = _add_stages(bees, :honey, :pollen) ⊕ stores
     if forage !== nothing
         push!(occupies, :hb_nectar => (n, env) -> forage.hives * forage.removal * nectar_demand(n, env))
@@ -328,8 +362,10 @@ function honeybee(; virus::Bool = false, drones::Bool = true, parameters = HONEY
     end
     if flowers !== nothing
         infected = virus ? :forager_infected : nothing
-        push!(occupies, :infectious_visits => (n, env) -> infected === nothing ? 0.0 :
-                                                          flowers.hives * flowers.honeybee_visits * n[infected])
+        push!(
+            occupies, :infectious_visits => (n, env) -> infected === nothing ? 0.0 :
+                flowers.hives * flowers.honeybee_visits * n[infected]
+        )
     end
     # a colony with less than one adult is dead: the bees go, the stores stay
     adult_idx = bees.groups[:hive] ∪ bees.groups[:forager]
@@ -347,14 +383,16 @@ no brood, stores in grams (the BEEHAVE default is 10,000 workers and 25 kg of ho
 `mites` phoretic mites of which a fraction `viral` carry virus, and `queens` hibernating
 bumblebee queens.
 """
-function honeybee_state(c::OpenCommunity; adults::Real = 10_000, honey::Real = 25_000, pollen::Real = 500,
-                        mites::Real = 0, viral::Real = 0.0, queens::Real = 0)
+function honeybee_state(
+        c::OpenCommunity; adults::Real = 10_000, honey::Real = 25_000, pollen::Real = 500,
+        mites::Real = 0, viral::Real = 0.0, queens::Real = 0
+    )
     n = zeros(length(c))
     function put!(sp, stage, value)
         sp in c.names || return
         groups = c.system[sp].groups
         haskey(groups, stage) || return
-        n[c.layout[sp][first(groups[stage])]] = value
+        return n[c.layout[sp][first(groups[stage])]] = value
     end
     put!(:honeybee, :hive, adults)                   # the first (healthy) hive class
     put!(:honeybee, :honey, honey)
@@ -379,13 +417,14 @@ against the parameter list and code of BEEHAVE (Becher et al. 2014), which cite 
 const VARROA_PARAMETERS = (
     offspring = 1.01,             # viable daughters per foundress per cycle in a worker cell (Martin 1994, 1998)
     drone_offspring = 2.91,       # the same in a drone cell (Martin 1998)
-    emergence_loss = 0.30,        # mites that fall and die when the bee emerges from a worker cell (Martin 1998)
-    drone_emergence_loss = 0.20,  # the same for a drone cell (Martin 1998)
+    emergence_loss = 0.3,        # mites that fall and die when the bee emerges from a worker cell (Martin 1998)
+    drone_emergence_loss = 0.2,  # the same for a drone cell (Martin 1998)
     # daughters per foundress, relative to a foundress alone, with one to four foundresses in a cell (Martin 1998, Table 4)
-    sharing = (1.0, 0.91, 0.86, 0.60),
+    sharing = (1.0, 0.91, 0.86, 0.6),
     drone_sharing = (1.0, 0.84, 0.65, 0.66),
     mortality_brood = 0.006,      # phoretic mites per day while the colony has brood (Martin 1998; Fries et al. 1994)
-    mortality_broodless = 0.002)  # phoretic mites per day while it has none (Martin 1998)
+    mortality_broodless = 0.002,
+)  # phoretic mites per day while it has none (Martin 1998)
 
 """
     varroa(; virus = false, drones = true, parameters = VARROA_PARAMETERS, treatment = day -> 0.0, name = :varroa)
@@ -413,32 +452,44 @@ and if it escaped infection they are clean.
 `pupal_death` and `brood_survival` (the chance that worker and drone brood survive the days
 a mite spends in the cell) repeat values of the honey bee model and default to them.
 """
-function varroa(; virus::Bool = false, drones::Bool = true, parameters = VARROA_PARAMETERS, treatment = day -> 0.0,
-                infection_per_cell = HONEYBEE_PARAMETERS.infection_per_cell,
-                pupal_death = HONEYBEE_PARAMETERS.deformed,
-                brood_survival = (HONEYBEE_PARAMETERS.pupa_survival^12,
-                                  HONEYBEE_PARAMETERS.drone_survival[2] * HONEYBEE_PARAMETERS.drone_survival[3]^14),
-                name::Symbol = :varroa)
+function varroa(;
+        virus::Bool = false, drones::Bool = true, parameters = VARROA_PARAMETERS, treatment = day -> 0.0,
+        infection_per_cell = HONEYBEE_PARAMETERS.infection_per_cell,
+        pupal_death = HONEYBEE_PARAMETERS.deformed,
+        brood_survival = (
+            HONEYBEE_PARAMETERS.pupa_survival^12,
+            HONEYBEE_PARAMETERS.drone_survival[2] * HONEYBEE_PARAMETERS.drone_survival[3]^14,
+        ),
+        name::Symbol = :varroa
+    )
     p = parameters
     # a foundress whose brood dies in the cell leaves it without daughters (BEEHAVE)
     worker_daughters, drone_daughters = p.offspring * brood_survival[1], p.drone_offspring * brood_survival[2]
     stages = drones ? [:phoretic, :cell, :drone_cell] : [:phoretic, :cell]
-    life = ValuedProjectionNet(stages,
+    life = ValuedProjectionNet(
+        stages,
         :waiting => [(:phoretic => :phoretic) => 1.0],
         :invading => [(:phoretic => :cell) => 1.0],
         :leaving => [(:cell => :phoretic) => 1 - p.emergence_loss],
-        :daughters => [(:cell => :phoretic) => worker_daughters * (1 - p.emergence_loss)])
+        :daughters => [(:cell => :phoretic) => worker_daughters * (1 - p.emergence_loss)]
+    )
     durations = Pair{Symbol, Int}[:cell => 12]
     # one entry per kind of cell: (invading, leaving, daughters, last day in the cell, cells capped, cells emerging, table)
     kinds = [(:invading, :leaving, :daughters, :cell12, :capping, :emerging, p.sharing)]
     if drones
-        life = life ⊕ ValuedProjectionNet(stages,
+        life = life ⊕ ValuedProjectionNet(
+            stages,
             :invading_drone => [(:phoretic => :drone_cell) => 1.0],
             :leaving_drone => [(:drone_cell => :phoretic) => 1 - p.drone_emergence_loss],
-            :daughters_drone => [(:drone_cell => :phoretic) => drone_daughters * (1 - p.drone_emergence_loss)])
+            :daughters_drone => [(:drone_cell => :phoretic) => drone_daughters * (1 - p.drone_emergence_loss)]
+        )
         push!(durations, :drone_cell => 15)
-        push!(kinds, (:invading_drone, :leaving_drone, :daughters_drone, :drone_cell15, :drone_capping, :drone_emerging,
-                      p.drone_sharing))
+        push!(
+            kinds, (
+                :invading_drone, :leaving_drone, :daughters_drone, :drone_cell15, :drone_capping, :drone_emerging,
+                p.drone_sharing,
+            )
+        )
     end
     mites = births(expand_stages(ResponsiveProjectionNet(life), durations...), (k[3] for k in kinds)...)
 
@@ -465,10 +516,12 @@ function varroa(; virus::Bool = false, drones::Bool = true, parameters = VARROA_
             return total + max(rest, 0.0) * table[end]
         end
     end
-    mites = respond(mites,
+    mites = respond(
+        mites,
         :waiting => ctx -> survive(ctx) * (1 - sum(invade(ctx))),
         (k[1] => (ctx -> survive(ctx) * invade(ctx)[i]) for (i, k) in enumerate(kinds))...,
-        (k[3] => shared(k[4], k[6], k[7]) for k in kinds)...)
+        (k[3] => shared(k[4], k[6], k[7]) for k in kinds)...
+    )
 
     occupies = Pair{Symbol, Any}[:phoretic => [:phoretic => 1.0]]
     reads = [:capping, :adult_bees, :emerging, :brood]
@@ -500,22 +553,28 @@ function varroa(; virus::Bool = false, drones::Bool = true, parameters = VARROA_
         mites = respond(mites, :waiting_clean => ctx -> 1 - on_adults(ctx), :waiting_clean_to_viral => on_adults)
         for (i, k) in enumerate(kinds)
             enter, leave, born = k[1], k[2], k[3]
-            mites = respond(mites,
+            mites = respond(
+                mites,
                 Symbol(enter, :_clean) => ctx -> 1 - in_cell(i, k[5])(ctx), Symbol(enter, :_clean_to_viral) => in_cell(i, k[5]),
                 Symbol(leave, :_clean) => ctx -> 1 - prevalence(ctx), Symbol(leave, :_clean_to_viral) => prevalence,
                 Symbol(born, :_clean) => ctx -> 1 - prevalence(ctx), Symbol(born, :_clean_to_viral) => prevalence,
                 Symbol(born, :_viral) => ctx -> viral_daughters + (1 - infection_per_cell) * prevalence(ctx),
-                Symbol(born, :_viral_to_clean) => ctx -> (1 - infection_per_cell) * (1 - prevalence(ctx)))
+                Symbol(born, :_viral_to_clean) => ctx -> (1 - infection_per_cell) * (1 - prevalence(ctx))
+            )
         end
         push!(occupies, :viral_phoretic => [:phoretic_viral => 1.0])
         # viral mites that will leave their cells today and look for a host (crowding in the cell is ignored here)
         leaving = [(Symbol(:cell12, :_viral), (1 - p.emergence_loss) * (1 + worker_daughters * viral_daughters))]
-        drones && push!(leaving, (Symbol(:drone_cell15, :_viral),
-                                  (1 - p.drone_emergence_loss) * (1 + drone_daughters * viral_daughters)))
+        drones && push!(
+            leaving, (
+                Symbol(:drone_cell15, :_viral),
+                (1 - p.drone_emergence_loss) * (1 + drone_daughters * viral_daughters),
+            )
+        )
         push!(occupies, :viral_emerging => [s => w for (s, w) in leaving])
         append!(reads, [:hive_bees, :infected_hive_bees, :host_turnover])
     end
-    mites = after_step(mites, n -> [x < 1e-6 ? 0.0 : x for x in n])
+    mites = after_step(mites, n -> [x < 1.0e-6 ? 0.0 : x for x in n])
     return species(name, mites; occupies, reads)
 end
 
@@ -540,7 +599,7 @@ const BUMBLEBEE_PARAMETERS = (
     first_workers = 8.0,          # workers in the first brood (Cresswell 2017: 8.25)
     queen_mortality = 0.0154,     # per day in the nest (Banks et al. 2017)
     eggs = 1.6,                   # eggs per colony per day = eggs x (workers per colony)^husbandry (after Cresswell 2017);
-                                  # calibrated to 76-86 workers, 19-25 new queens, 22-30 males per colony (Becher et al. 2018, Table 3)
+    # calibrated to 76-86 workers, 19-25 new queens, 22-30 males per colony (Becher et al. 2018, Table 3)
     husbandry = 0.54,             # (Cresswell 2017)
     worker_brood = (4, 9, 9),     # days as egg, larva, pupa (Banks et al. 2020)
     male_brood = (4, 11, 11),
@@ -558,16 +617,17 @@ const BUMBLEBEE_PARAMETERS = (
     forager_fraction = 0.5,       # of workers (Haeussler et al. 2017)
     queen_foraging = 3.0,         # nectar and pollen a founding queen collects, relative to a worker (crop volume, Bumble-BEEHAVE)
     nectar_per_forager = 0.31,    # g sugar per day: 0.6 ml at 1.5 mol/l sucrose, the top of the range for flowers in Bumble-BEEHAVE.
-                                  # Banks et al. (2020) give 0.6 ml per worker, not per forager: see nectar_per_worker
+    # Banks et al. (2020) give 0.6 ml per worker, not per forager: see nectar_per_worker
     pollen_per_forager = 0.11,    # g per day: 0.018 g load (Bumble-BEEHAVE) x 5.9 trips (Minahan & Brunet 2018)
     nectar_per_colony = 0.6,      # g sugar per day to incubate the brood (about 10 kJ per day, Bumble-BEEHAVE)
     nectar_per_worker = 0.077,    # g sugar per day (0.15 ml, Banks et al. 2017, not checked). Banks et al. (2020) use 0.35 ml with
-                                  # 0.6 ml collected per worker; that pair (0.18 here, and 0.62 per forager) gives nearly the same
-                                  # results, but 0.18 with the collection rate left at 0.31 starves every colony
+    # 0.6 ml collected per worker; that pair (0.18 here, and 0.62 per forager) gives nearly the same
+    # results, but 0.18 with the collection rate left at 0.31 starves every colony
     pollen_per_worker = 0.15,     # g to rear a worker or male (Bumble-BEEHAVE mass balance)
     pollen_per_gyne = 0.8,        # g to rear a gyne (Bumble-BEEHAVE mass balance)
     infected_hazard = 1.0,        # ratio of mortality of DWV-infected to healthy workers (evidence conflicting)
-    visits = 1000.0)              # flower visits per forager per day (proposed)
+    visits = 1000.0,
+)              # flower visits per forager per day (proposed)
 
 """
     bumblebee(; virus = false, parameters = BUMBLEBEE_PARAMETERS, forage = nothing,
@@ -594,13 +654,18 @@ probability given by `flowers` (from [`flower_transmission`](@ref)); they die
 
 `forage` is the result of [`floral_competition`](@ref), if the population shares flowers.
 """
-function bumblebee(; virus::Bool = false, parameters = BUMBLEBEE_PARAMETERS, forage = nothing,
-                   flowers = nothing, name::Symbol = :bumblebee)
+function bumblebee(;
+        virus::Bool = false, parameters = BUMBLEBEE_PARAMETERS, forage = nothing,
+        flowers = nothing, name::Symbol = :bumblebee
+    )
     p = parameters
     stay = 1 - p.queen_mortality
-    stages = [:hibernating, :searching, :founding, :growing, :reproducing, :ending,
-              :worker_brood, :worker, :male_brood, :male, :gyne_brood, :new_queen]
-    queens = ValuedProjectionNet(stages,
+    stages = [
+        :hibernating, :searching, :founding, :growing, :reproducing, :ending,
+        :worker_brood, :worker, :male_brood, :male, :gyne_brood, :new_queen,
+    ]
+    queens = ValuedProjectionNet(
+        stages,
         :dormancy => [(:hibernating => :hibernating) => 1.0],
         :waiting => [(:new_queen => :new_queen) => 1.0],
         :overwintering => [(:new_queen => :hibernating) => 1.0],
@@ -608,28 +673,43 @@ function bumblebee(; virus::Bool = false, parameters = BUMBLEBEE_PARAMETERS, for
         :searching => [(:searching => :searching) => 1 - p.nest_finding - p.search_mortality],
         :nesting => [(:searching => :founding) => p.nest_finding],
         :first_workers => [(:founding => :growing) => 1.0],
-        :colony_cycle => [(:growing => :growing) => stay * (1 - p.switch), (:growing => :reproducing) => stay * p.switch,
-                          (:reproducing => :reproducing) => stay * (1 - p.ending), (:reproducing => :ending) => stay * p.ending,
-                          (:ending => :ending) => stay])
-    rearing = ValuedProjectionNet(stages,
+        :colony_cycle => [
+            (:growing => :growing) => stay * (1 - p.switch), (:growing => :reproducing) => stay * p.switch,
+            (:reproducing => :reproducing) => stay * (1 - p.ending), (:reproducing => :ending) => stay * p.ending,
+            (:ending => :ending) => stay,
+        ]
+    )
+    rearing = ValuedProjectionNet(
+        stages,
         :first_brood => [(:founding => :worker) => p.first_workers],
         :worker_eggs => [(:growing => :worker_brood) => p.eggs],
-        :sexual_eggs => [(:reproducing => :gyne_brood) => p.gyne_fraction * p.eggs,
-                         (:reproducing => :male_brood) => (1 - p.gyne_fraction) * p.eggs],
-        :eclosion => [(:worker_brood => :worker) => p.brood_survival, (:male_brood => :male) => p.brood_survival,
-                      (:gyne_brood => :new_queen) => p.brood_survival * p.gyne_survival])
-    adults = ValuedProjectionNet(stages,
-        :worker_life => [(:worker => :worker) => 1.0], :male_life => [(:male => :male) => 1 - p.male_mortality])
+        :sexual_eggs => [
+            (:reproducing => :gyne_brood) => p.gyne_fraction * p.eggs,
+            (:reproducing => :male_brood) => (1 - p.gyne_fraction) * p.eggs,
+        ],
+        :eclosion => [
+            (:worker_brood => :worker) => p.brood_survival, (:male_brood => :male) => p.brood_survival,
+            (:gyne_brood => :new_queen) => p.brood_survival * p.gyne_survival,
+        ]
+    )
+    adults = ValuedProjectionNet(
+        stages,
+        :worker_life => [(:worker => :worker) => 1.0], :male_life => [(:male => :male) => 1 - p.male_mortality]
+    )
     colony = births(ResponsiveProjectionNet(queens ⊕ rearing ⊕ adults), :first_brood, :worker_eggs, :sexual_eggs)
     if virus
-        illness = ValuedProjectionNet(vcat(stages, :infected_worker),
+        illness = ValuedProjectionNet(
+            vcat(stages, :infected_worker),
             :infection => [(:worker => :infected_worker) => 1.0],
-            :infected_life => [(:infected_worker => :infected_worker) => 1.0])
+            :infected_life => [(:infected_worker => :infected_worker) => 1.0]
+        )
         colony = _add_stages(colony, :infected_worker) ⊕ illness
     end
     brood = (:worker_brood => p.worker_brood, :male_brood => p.male_brood, :gyne_brood => p.gyne_brood)
-    colony = expand_stages(colony, :founding => p.founding_days, (s => sum(d) for (s, d) in brood)...;
-                           ageing = Dict(s => p.brood_survival for (s, _) in brood))
+    colony = expand_stages(
+        colony, :founding => p.founding_days, (s => sum(d) for (s, d) in brood)...;
+        ageing = Dict(s => p.brood_survival for (s, _) in brood)
+    )
 
     day(ctx) = day_of_year(ctx.env)
     alive(ctx) = day(ctx) < p.season_end ? 1.0 : 0.0
@@ -643,8 +723,8 @@ function bumblebee(; virus::Bool = false, parameters = BUMBLEBEE_PARAMETERS, for
     pollen_demand(n, env) = p.pollen_per_forager * flying(env) * foragers(n)
     nectar_need(n) = p.nectar_per_colony * (colonies(n) + n[:founding]) + p.nectar_per_worker * workers(n)
     pollen_need(n) = p.pollen_per_worker / p.worker_brood[2] * larvae(n, :worker_brood, p.worker_brood) +
-                     p.pollen_per_worker / p.male_brood[2] * larvae(n, :male_brood, p.male_brood) +
-                     p.pollen_per_gyne / p.gyne_brood[2] * larvae(n, :gyne_brood, p.gyne_brood)
+        p.pollen_per_worker / p.male_brood[2] * larvae(n, :male_brood, p.male_brood) +
+        p.pollen_per_gyne / p.gyne_brood[2] * larvae(n, :gyne_brood, p.gyne_brood)
     met(kind) = forage === nothing ? (ctx -> 1.0) : getfield(forage.access, kind)
     ratio(intake, need) = need > 0 ? min(1.0, intake / need) : 1.0
     nectar_fed(ctx) = ratio(nectar_demand(ctx.n, ctx.env) * met(:bb_nectar)(ctx), nectar_need(ctx.n))
@@ -652,33 +732,41 @@ function bumblebee(; virus::Bool = false, parameters = BUMBLEBEE_PARAMETERS, for
     hunger(ctx) = 1 - min(nectar_fed(ctx), pollen_fed(ctx))
     # daily chance that a hibernating queen emerges (logistic approximation to a normal distribution of dates)
     emerge(ctx) = day(ctx) > p.last_emergence ? 0.0 :
-                  min(1.0, 1.702 / p.emergence_sd / (1 + exp(-1.702 * (day(ctx) - p.emergence_mean) / p.emergence_sd)))
+        min(1.0, 1.702 / p.emergence_sd / (1 + exp(-1.702 * (day(ctx) - p.emergence_mean) / p.emergence_sd)))
     hard_times(ctx) = 1 + p.shortage_mortality * (1 - nectar_fed(ctx))
     # a queen can only settle where there is a free nest site
     free_sites(ctx) = max(0.0, 1 - (colonies(ctx.n) + ctx.n[:founding]) / p.nest_sites)
     founding(ctx) = alive(ctx) * max(0.0, 1 - p.founding_mortality * hard_times(ctx))
     working(hazard) = ctx -> alive(ctx) * max(0.0, 1 - hazard * p.worker_mortality * hard_times(ctx))
-    husbandry(ctx) = max(workers(ctx.n) / max(colonies(ctx.n), 1e-9), 1.0)^p.husbandry
+    husbandry(ctx) = max(workers(ctx.n) / max(colonies(ctx.n), 1.0e-9), 1.0)^p.husbandry
     caught(ctx) = (virus && flowers !== nothing) ? flowers.infection(ctx) : 0.0
     # unfed larvae die; gyne larvae, which need most, die first
-    rationing(sensitivity) = ctx -> ((from, to) -> alive(ctx) *
-        (is_larva[from] ? max(0.0, 1 - min(1.0, sensitivity * p.starvation * hunger(ctx))) : 1.0))
+    rationing(sensitivity) = ctx -> (
+        (from, to) -> alive(ctx) *
+            (is_larva[from] ? max(0.0, 1 - min(1.0, sensitivity * p.starvation * hunger(ctx))) : 1.0)
+    )
 
-    colony = respond(colony,
+    colony = respond(
+        colony,
         :dormancy => ctx -> 1 - emerge(ctx), :emergence => emerge,
         # this year's new queens stay dormant until the season ends, then join the hibernating queens
         :waiting => alive, :overwintering => ctx -> 1 - alive(ctx),
         # a queen that finds no free site keeps searching
         :searching => ctx -> alive(ctx) * (1 - p.search_mortality - p.nest_finding * free_sites(ctx)) /
-                             (1 - p.search_mortality - p.nest_finding),
+            (1 - p.search_mortality - p.nest_finding),
         :nesting => ctx -> alive(ctx) * free_sites(ctx), :colony_cycle => alive, :male_life => alive, :eclosion => alive,
         :founding_ageing => founding, :first_workers => founding, :first_brood => founding,
         :worker_eggs => husbandry, :sexual_eggs => husbandry,
         :worker_brood_ageing => rationing(1.0), :male_brood_ageing => rationing(1.0),
         :gyne_brood_ageing => rationing(p.gyne_sensitivity),
-        :worker_life => ctx -> working(1.0)(ctx) * (1 - caught(ctx)))
-    virus && (colony = respond(colony, :infection => ctx -> working(1.0)(ctx) * caught(ctx),
-                               :infected_life => working(p.infected_hazard)))
+        :worker_life => ctx -> working(1.0)(ctx) * (1 - caught(ctx))
+    )
+    virus && (
+        colony = respond(
+            colony, :infection => ctx -> working(1.0)(ctx) * caught(ctx),
+            :infected_life => working(p.infected_hazard)
+        )
+    )
 
     occupies = Pair{Symbol, Any}[]
     reads = Symbol[]
@@ -687,18 +775,24 @@ function bumblebee(; virus::Bool = false, parameters = BUMBLEBEE_PARAMETERS, for
         append!(reads, forage.pools)
     end
     if flowers !== nothing
-        push!(occupies, :infectious_visits => (n, env) -> virus ?
-              flowers.bumblebee_deposit * p.visits * p.forager_fraction * n[:infected_worker] : 0.0)
+        push!(
+            occupies, :infectious_visits => (n, env) -> virus ?
+                flowers.bumblebee_deposit * p.visits * p.forager_fraction * n[:infected_worker] : 0.0
+        )
     end
     return species(name, colony; occupies, reads = unique(reads))
 end
 
 # A responsive net with more (empty) stages at the end, so that a module using them can be merged in.
 function _add_stages(net::ResponsiveProjectionNet, stages::Symbol...)
-    base = ValuedProjectionNet(vcat(stage_names(net), collect(stages)),
-        (t => net.base.transition_values[t] for t in transition_names(net))...)
-    return ResponsiveProjectionNet(base; responses = net.responses, inflows = net.inflows, after = net.after,
-                                   fecundity = net.fecundity, groups = copy(net.groups), meshes = meshes(net))
+    base = ValuedProjectionNet(
+        vcat(stage_names(net), collect(stages)),
+        (t => net.base.transition_values[t] for t in transition_names(net))...
+    )
+    return ResponsiveProjectionNet(
+        base; responses = net.responses, inflows = net.inflows, after = net.after,
+        fecundity = net.fecundity, groups = copy(net.groups), meshes = meshes(net)
+    )
 end
 
 # ---------------------------------------------------------------- shared flowers
@@ -743,9 +837,11 @@ Each species reports its demand to the pools `hb_nectar`, `hb_pollen`, `bb_necta
 
 Pass the result as `forage` to [`honeybee`](@ref) and [`bumblebee`](@ref), and add its `species` (the flowers, if any) to the community.
 """
-function floral_competition(mode::Symbol = :scramble; nectar = floral_supply(3000.0), pollen = floral_supply(3000.0),
-                            hives::Real = 1, removal::Real = 1, overlap::Real = 0.5, honeybee_share::Real = 0.5,
-                            refuge::Real = 0.2, carryover::Real = 0.5)
+function floral_competition(
+        mode::Symbol = :scramble; nectar = floral_supply(3000.0), pollen = floral_supply(3000.0),
+        hives::Real = 1, removal::Real = 1, overlap::Real = 0.5, honeybee_share::Real = 0.5,
+        refuge::Real = 0.2, carryover::Real = 0.5
+    )
     mode in (:scramble, :standing_crop, :partitioned, :preemptive) || throw(ArgumentError("unknown mode :$mode"))
     frac(have, want) = want > 0 ? min(1.0, max(have, 0.0) / want) : 1.0
     # fractions of honey bee and bumblebee demand met, given both demands and what is on offer
@@ -766,22 +862,36 @@ function floral_competition(mode::Symbol = :scramble; nectar = floral_supply(300
     offer(ctx, supply, stock) = mode === :standing_crop ? getproperty(ctx.pool, stock) : supply(day_of_year(ctx.env))
     nectar_met(ctx) = met(ctx.pool.hb_nectar, ctx.pool.bb_nectar, offer(ctx, nectar, :nectar_stock))
     pollen_met(ctx) = met(ctx.pool.hb_pollen, ctx.pool.bb_pollen, offer(ctx, pollen, :pollen_stock))
-    access = (hb_nectar = ctx -> nectar_met(ctx)[1], bb_nectar = ctx -> nectar_met(ctx)[2],
-              hb_pollen = ctx -> pollen_met(ctx)[1], bb_pollen = ctx -> pollen_met(ctx)[2])
+    access = (
+        hb_nectar = ctx -> nectar_met(ctx)[1], bb_nectar = ctx -> nectar_met(ctx)[2],
+        hb_pollen = ctx -> pollen_met(ctx)[1], bb_pollen = ctx -> pollen_met(ctx)[2],
+    )
     pools = [:hb_nectar, :hb_pollen, :bb_nectar, :bb_pollen]
     extra = OpenCommunity[]
     if mode === :standing_crop
         append!(pools, [:nectar_stock, :pollen_stock])
-        left(stock, dh, db) = ctx -> carryover * max(0.0, 1 - (getproperty(ctx.pool, dh) + getproperty(ctx.pool, db)) /
-                                                           max(getproperty(ctx.pool, stock), 1e-9))
-        flowers = ValuedProjectionNet([:nectar, :pollen],
-            :nectar_left => [(:nectar => :nectar) => 1.0], :pollen_left => [(:pollen => :pollen) => 1.0])
-        flowers = respond(flowers, :nectar_left => left(:nectar_stock, :hb_nectar, :bb_nectar),
-                          :pollen_left => left(:pollen_stock, :hb_pollen, :bb_pollen))
-        flowers = inflow(flowers, :nectar => ctx -> (1 - carryover) * nectar(day_of_year(ctx.env)),
-                         :pollen => ctx -> (1 - carryover) * pollen(day_of_year(ctx.env)))
-        push!(extra, species(:flowers, flowers; occupies = [:nectar_stock => [:nectar => 1.0], :pollen_stock => [:pollen => 1.0]],
-                             reads = [:hb_nectar, :hb_pollen, :bb_nectar, :bb_pollen]))
+        left(stock, dh, db) = ctx -> carryover * max(
+            0.0, 1 - (getproperty(ctx.pool, dh) + getproperty(ctx.pool, db)) /
+                max(getproperty(ctx.pool, stock), 1.0e-9)
+        )
+        flowers = ValuedProjectionNet(
+            [:nectar, :pollen],
+            :nectar_left => [(:nectar => :nectar) => 1.0], :pollen_left => [(:pollen => :pollen) => 1.0]
+        )
+        flowers = respond(
+            flowers, :nectar_left => left(:nectar_stock, :hb_nectar, :bb_nectar),
+            :pollen_left => left(:pollen_stock, :hb_pollen, :bb_pollen)
+        )
+        flowers = inflow(
+            flowers, :nectar => ctx -> (1 - carryover) * nectar(day_of_year(ctx.env)),
+            :pollen => ctx -> (1 - carryover) * pollen(day_of_year(ctx.env))
+        )
+        push!(
+            extra, species(
+                :flowers, flowers; occupies = [:nectar_stock => [:nectar => 1.0], :pollen_stock => [:pollen => 1.0]],
+                reads = [:hb_nectar, :hb_pollen, :bb_nectar, :bb_pollen]
+            )
+        )
     end
     return (mode = mode, hives = hives, removal = removal, access = access, pools = pools, species = extra)
 end
@@ -806,12 +916,16 @@ virus beside an untreated colony, as in field surveys (Fürst et al. 2014; Alger
 
 Pass the result as `flowers` to [`honeybee`](@ref) and [`bumblebee`](@ref).
 """
-function flower_transmission(; flowers = floral_supply(5.0e6), hives::Real = 1, honeybee_visits::Real = 500,
-                             deposit::Real = 0.02, bumblebee_deposit::Real = 0.0, acquisition::Real = 1.0)
+function flower_transmission(;
+        flowers = floral_supply(5.0e6), hives::Real = 1, honeybee_visits::Real = 500,
+        deposit::Real = 0.02, bumblebee_deposit::Real = 0.0, acquisition::Real = 1.0
+    )
     function contamination(ctx)
         f = flowers(day_of_year(ctx.env))
         return f > 0 ? 1 - exp(-deposit * ctx.pool.infectious_visits / f) : 0.0
     end
-    return (hives = hives, honeybee_visits = honeybee_visits, bumblebee_deposit = bumblebee_deposit,
-            contamination = contamination, infection = ctx -> 1 - exp(-acquisition * contamination(ctx)))
+    return (
+        hives = hives, honeybee_visits = honeybee_visits, bumblebee_deposit = bumblebee_deposit,
+        contamination = contamination, infection = ctx -> 1 - exp(-acquisition * contamination(ctx)),
+    )
 end

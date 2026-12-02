@@ -30,7 +30,8 @@ const TRIBOLIUM_EDMUNDS_2003 = (
     mu_a = (0.02, 0.02),         # adult mortality per two weeks
     c_el = [0.01 0.01; 0.01 0.01],
     c_ea = [0.01 0.01; 0.01 0.01],
-    c_pa = [0.01 0.008; 0.005 0.012])   # cpa, cpA; cPa, cPA
+    c_pa = [0.01 0.008; 0.005 0.012],
+)   # cpa, cpA; cPa, cPA
 
 """
     TRIBOLIUM_DESHARNAIS_2005
@@ -48,7 +49,8 @@ const TRIBOLIUM_DESHARNAIS_2005 = (
     mu_a = (0.14, 0.14),
     c_el = [0.012 0.01; 0.062 0.003],
     c_ea = [0.006 0.011; 0.007 0.015],
-    c_pa = [0.064 0.017; 0.03 0.01])
+    c_pa = [0.064 0.017; 0.03 0.01],
+)
 
 """
     flour_beetle(name; b, mu_l, mu_a, eats = [])
@@ -65,15 +67,19 @@ species and of others, what it eats: `eats` lists `victim => (larvae_eggs = ...,
 adults). Include `name` itself for cannibalism. Rates are used as given (divide by the habitat size first).
 """
 function flour_beetle(name::Symbol; b::Real, mu_l::Real, mu_a::Real, eats = Pair{Symbol, Any}[])
-    life = ValuedProjectionNet([:L, :P, :A],
+    life = ValuedProjectionNet(
+        [:L, :P, :A],
         :recruitment => [(:A => :L) => Float64(b)],
         :larval_survival => [(:L => :P) => 1 - mu_l],
         :emergence => [(:P => :A) => 1.0],
-        :adult_survival => [(:A => :A) => 1 - mu_a])
+        :adult_survival => [(:A => :A) => 1 - mu_a]
+    )
     eggs, pupae = Symbol(name, :_eggs), Symbol(name, :_pupae)
-    net = respond(life,
+    net = respond(
+        life,
         :recruitment => ctx -> exp(-getproperty(ctx.pool, eggs)),
-        :emergence => ctx -> exp(-getproperty(ctx.pool, pupae)))
+        :emergence => ctx -> exp(-getproperty(ctx.pool, pupae))
+    )
     net = births(net, :recruitment)
     occupies = Pair{Symbol, Any}[]
     for (victim, c) in eats
@@ -96,8 +102,14 @@ pools `<species>_eggs` and `<species>_pupae`. `parameters` is a set such as [`TR
 function flour_beetle_competition(parameters = TRIBOLIUM_EDMUNDS_2003)
     p = parameters
     names = p.species
-    beetle(j) = flour_beetle(names[j]; b = p.b[j], mu_l = p.mu_l[j], mu_a = p.mu_a[j],
-        eats = [names[i] => (larvae_eggs = p.c_el[i, j] / p.V, adults_eggs = p.c_ea[i, j] / p.V,
-                             adults_pupae = p.c_pa[i, j] / p.V) for i in 1:2])
+    beetle(j) = flour_beetle(
+        names[j]; b = p.b[j], mu_l = p.mu_l[j], mu_a = p.mu_a[j],
+        eats = [
+            names[i] => (
+                larvae_eggs = p.c_el[i, j] / p.V, adults_eggs = p.c_ea[i, j] / p.V,
+                adults_pupae = p.c_pa[i, j] / p.V,
+            ) for i in 1:2
+        ]
+    )
     return community(beetle(1), beetle(2))
 end

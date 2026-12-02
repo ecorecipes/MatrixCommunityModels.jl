@@ -22,7 +22,8 @@ initial juvenile and adult prey and juvenile and adult predators.
 const BARRAQUAND_GIMENEZ_2019 = (
     alpha = (0.5, -0.01, 0.5, -0.025, 0.0, 0.004, 2.0, -0.005),
     adult_survival = (prey = 0.6, predator = 0.7),
-    n0 = (prey = [100.0, 100.0], predator = [20.0, 20.0]))
+    n0 = (prey = [100.0, 100.0], predator = [20.0, 20.0]),
+)
 
 """
     BARRAQUAND_GIMENEZ_2019_SET2
@@ -31,8 +32,10 @@ The second parameter set of Barraquand & Gimenez (2019, Appendices A and B): as
 [`BARRAQUAND_GIMENEZ_2019`](@ref) but `α5 = 0.5`, `α6 = 0.01` and `α7 = 1.5`, a stronger coupling of predator
 and prey.
 """
-const BARRAQUAND_GIMENEZ_2019_SET2 = merge(BARRAQUAND_GIMENEZ_2019,
-    (alpha = (0.5, -0.01, 0.5, -0.025, 0.5, 0.01, 1.5, -0.005),))
+const BARRAQUAND_GIMENEZ_2019_SET2 = merge(
+    BARRAQUAND_GIMENEZ_2019,
+    (alpha = (0.5, -0.01, 0.5, -0.025, 0.5, 0.01, 1.5, -0.005),)
+)
 
 """
     predator_prey(parameters = BARRAQUAND_GIMENEZ_2019)
@@ -51,21 +54,32 @@ recruitment of the paper's stochastic model.
 function predator_prey(parameters = BARRAQUAND_GIMENEZ_2019)
     α = parameters.alpha
     φ = parameters.adult_survival
-    stage(φA) = ValuedProjectionNet([:juvenile, :adult],
+    stage(φA) = ValuedProjectionNet(
+        [:juvenile, :adult],
         :reproduction => [(:adult => :juvenile) => 0.5],
         :maturation => [(:juvenile => :adult) => φA],
-        :adult_survival => [(:adult => :adult) => φA])
-    prey = respond(stage(φ.prey),
+        :adult_survival => [(:adult => :adult) => φA]
+    )
+    prey = respond(
+        stage(φ.prey),
         :reproduction => ctx -> exp(α[7] + α[8] * ctx.n[:adult]),                        # crowded adults breed less
-        :reproduction => ctx -> _logit_survival(α[3], α[4], ctx.pool.adult_predators))    # newborns are eaten
-    predator = respond(stage(φ.predator),
+        :reproduction => ctx -> _logit_survival(α[3], α[4], ctx.pool.adult_predators)
+    )    # newborns are eaten
+    predator = respond(
+        stage(φ.predator),
         :reproduction => ctx -> exp(α[5] + α[6] * ctx.pool.juvenile_prey),                # food for the young
-        :reproduction => ctx -> _logit_survival(α[1], α[2], ctx.n[:adult]))               # crowded newborns die
+        :reproduction => ctx -> _logit_survival(α[1], α[2], ctx.n[:adult])
+    )               # crowded newborns die
     com = community(
-        species(:prey, births(prey, :reproduction); occupies = [:juvenile_prey => [:juvenile => 1.0]],
-                reads = [:adult_predators]),
-        species(:predator, births(predator, :reproduction); occupies = [:adult_predators => [:adult => 1.0]],
-                reads = [:juvenile_prey]))
+        species(
+            :prey, births(prey, :reproduction); occupies = [:juvenile_prey => [:juvenile => 1.0]],
+            reads = [:adult_predators]
+        ),
+        species(
+            :predator, births(predator, :reproduction); occupies = [:adult_predators => [:adult => 1.0]],
+            reads = [:juvenile_prey]
+        )
+    )
     n0 = [:prey => parameters.n0.prey, :predator => parameters.n0.predator]
     return (community = com, n0 = n0)
 end

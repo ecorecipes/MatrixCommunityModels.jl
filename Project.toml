@@ -29,22 +29,26 @@ ResilienceCore = {url = "https://github.com/ecorecipes/ResilienceCore.jl"}
 StructuredPopulationCore = {url = "https://github.com/ecorecipes/ProjectionModels.jl"}
 
 [compat]
+Aqua = "0.8"
 CategoricalPopulationDynamics = "0.1.7"
 Catlab = "0.17"
 DecisionAnalysis = "0.1"
 Graphs = "1"
 IntegralProjectionModels = "0.2"
+JET = "0.11, 0.12, 0.13"
 LinearAlgebra = "1"
 MatrixProjectionModels = "0.2"
 Random = "1"
 ResilienceCore = "0.1"
-StructuredPopulationCore = "0.1.4"
+StructuredPopulationCore = "0.1.5"
 Test = "1"
 julia = "1.13"
 
 [extras]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
 Graphs = "86223c79-3864-5bf0-83f7-82e725a168b6"
+JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Graphs", "Test"]
+test = ["Aqua", "Graphs", "JET", "Test"]

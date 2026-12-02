@@ -176,8 +176,10 @@ function _kernel_block(kernel, to::ContinuousStage, from::ContinuousStage, rule:
     elseif rule === :simpson
         edges = StructuredPopulationCore.bounds(to.domain)
         @inbounds for j in eachindex(zs), i in eachindex(zt)
-            A[i, j] = h * (kernel(edges[i], zs[j]) + 4 * kernel(zt[i], zs[j]) +
-                           kernel(edges[i + 1], zs[j])) / 6
+            A[i, j] = h * (
+                kernel(edges[i], zs[j]) + 4 * kernel(zt[i], zs[j]) +
+                    kernel(edges[i + 1], zs[j])
+            ) / 6
         end
     else
         throw(ArgumentError("unknown quadrature rule :$rule; expected :midpoint, :trapezoidal, or :simpson"))
@@ -195,8 +197,12 @@ function _kernel_block(kernel, to::ContinuousStage, from::Symbol, rule::Symbol)
         return reshape(Float64[h * (kernel(edges[i]) + kernel(edges[i + 1])) / 2 for i in eachindex(zt)], :, 1)
     elseif rule === :simpson
         edges = StructuredPopulationCore.bounds(to.domain)
-        return reshape(Float64[h * (kernel(edges[i]) + 4 * kernel(zt[i]) + kernel(edges[i + 1])) / 6
-                               for i in eachindex(zt)], :, 1)
+        return reshape(
+            Float64[
+                h * (kernel(edges[i]) + 4 * kernel(zt[i]) + kernel(edges[i + 1])) / 6
+                    for i in eachindex(zt)
+            ], :, 1
+        )
     else
         throw(ArgumentError("unknown quadrature rule :$rule; expected :midpoint, :trapezoidal, or :simpson"))
     end
@@ -216,17 +222,27 @@ end
 const _SubKernel = Union{IntegralProjectionModels.PKernel, IntegralProjectionModels.FKernel}
 
 function _kernel_block(kernel::_SubKernel, to::ContinuousStage, from::ContinuousStage, rule::Symbol)
-    rule === :midpoint || throw(ArgumentError("a $(nameof(typeof(kernel))) of IntegralProjectionModels.jl is " *
-        "discretised by the midpoint rule; it cannot be used with rule = :$rule"))
+    rule === :midpoint || throw(
+        ArgumentError(
+            "a $(nameof(typeof(kernel))) of IntegralProjectionModels.jl is " *
+                "discretised by the midpoint rule; it cannot be used with rule = :$rule"
+        )
+    )
     d = kernel.domain
     same(a) = (Float64(d.lower), Float64(d.upper), d.n_meshpoints) == (a.domain.lower, a.domain.upper, a.domain.n_meshpoints)
-    same(to) && same(from) || throw(ArgumentError("the $(nameof(typeof(kernel))) from :$(from.name) to :$(to.name) " *
-        "is on the domain $(d.lower) to $(d.upper) with $(d.n_meshpoints) cells, which is not the mesh of both stages"))
+    same(to) && same(from) || throw(
+        ArgumentError(
+            "the $(nameof(typeof(kernel))) from :$(from.name) to :$(to.name) " *
+                "is on the domain $(d.lower) to $(d.upper) with $(d.n_meshpoints) cells, which is not the mesh of both stages"
+        )
+    )
     return Matrix{Float64}(IntegralProjectionModels.materialize(kernel))
 end
 # elsewhere it is an error: such a kernel goes between two continuous stages
-_subkernel_error(kernel, to, from) = _kernel_error(to, from,
-    "a function or a number: a $(nameof(typeof(kernel))) of IntegralProjectionModels.jl goes between two continuous stages")
+_subkernel_error(kernel, to, from) = _kernel_error(
+    to, from,
+    "a function or a number: a $(nameof(typeof(kernel))) of IntegralProjectionModels.jl goes between two continuous stages"
+)
 _kernel_block(kernel::_SubKernel, to::ContinuousStage, from::Symbol, ::Symbol) = _subkernel_error(kernel, to, from)
 _kernel_block(kernel::_SubKernel, to::Symbol, from::ContinuousStage, ::Symbol) = _subkernel_error(kernel, to, from)
 _kernel_block(kernel::_SubKernel, to::Symbol, from::Symbol, ::Symbol) = _subkernel_error(kernel, to, from)
@@ -410,7 +426,7 @@ _kernel_source(kernel::TabulatedKernel, to, from, rule) =
     _KernelTables(kernel, to, from, rule, Union{Nothing, _Envelope}[nothing for _ in kernel.grid], ReentrantLock())
 
 function _table(t::_KernelTables, i::Int)
-    lock(t.lock) do
+    return lock(t.lock) do
         table = t.tables[i]
         if table === nothing
             table = _Envelope(_kernel_block(t.kernel.g(t.kernel.grid[i]), t.to, t.from, t.rule))
@@ -428,8 +444,12 @@ function _block(t::_KernelTables, ctx)
     isnan(x) && throw(DomainError(x, "the pool :$(kernel.pool) of a tabulated kernel is not a number"))
     if x < first(grid) || x > last(grid)
         kernel.outside === :exact && return _kernel_block(kernel.g(x), t.to, t.from, t.rule)
-        kernel.outside === :error && throw(DomainError(x, "the pool :$(kernel.pool) is outside the grid of a " *
-            "tabulated kernel, $(first(grid)) to $(last(grid)); widen the grid, or pass `outside = :clamp` or `:exact`"))
+        kernel.outside === :error && throw(
+            DomainError(
+                x, "the pool :$(kernel.pool) is outside the grid of a " *
+                    "tabulated kernel, $(first(grid)) to $(last(grid)); widen the grid, or pass `outside = :clamp` or `:exact`"
+            )
+        )
         x = clamp(x, first(grid), last(grid))
     end
     i = searchsortedlast(grid, x)                  # grid[i] <= x < grid[i + 1]
@@ -526,9 +546,13 @@ function _check_other_stratum(stage::ContinuousStage, stratum::Symbol, from)
         end
     end
     cell === nothing && return nothing
-    throw(ArgumentError("by_trait(:$(stage.name); stratum = :$stratum) met an entry leaving :$from, a cell of " *
-        ":$(stage.name) that is not in stratum :$stratum (expected :$(stratum_stage(cell, stratum))); attach it " *
-        "to a transition that leaves stratum :$stratum, after `stratify`, or check the stratum's name"))
+    throw(
+        ArgumentError(
+            "by_trait(:$(stage.name); stratum = :$stratum) met an entry leaving :$from, a cell of " *
+                ":$(stage.name) that is not in stratum :$stratum (expected :$(stratum_stage(cell, stratum))); attach it " *
+                "to a transition that leaves stratum :$stratum, after `stratify`, or check the stratum's name"
+        )
+    )
 end
 
 """

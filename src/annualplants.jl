@@ -20,7 +20,8 @@ const _ANNUAL_PLANT_NAMES = Dict(
     "ERBO" => "Erodium botrys", "ERCI" => "Erodium cicutarium", "EUPE" => "Euphorbia peplus",
     "GECA" => "Geranium carolinianum", "HECO" => "Hemizonia congesta", "LACA" => "Lasthenia californica",
     "LOPU" => "Lotus purshianus", "LOWR" => "Lotus wrangelianus", "MEPO" => "Medicago polymorpha",
-    "NAAT" => "Navarretia atractyloides", "PLER" => "Plantago erecta", "SACA" => "Salvia columbariae")
+    "NAAT" => "Navarretia atractyloides", "PLER" => "Plantago erecta", "SACA" => "Salvia columbariae"
+)
 
 function _annual_plant_parameters(dir)
     table(file) = [split(l, ",") for l in readlines(joinpath(dir, file)) if !isempty(l)]
@@ -35,14 +36,16 @@ function _annual_plant_parameters(dir)
     alpha = permutedims(reduce(hcat, [num.(r[2:end]) for r in alpha_rows[2:end]]))
     common = table("godoy2014_appendix_s2_table2.csv")
     [String(r[1]) for r in common[2:end]] == codes || error("Table 2 rows do not match the species")
-    return (codes = Tuple(Symbol(lowercase(c)) for c in codes),
-            names = Tuple(_ANNUAL_PLANT_NAMES[c] for c in codes),
-            lambda = [num(r[col("lambda")]) for r in vital[2:end]],
-            g = [num(r[col("g")]) for r in vital[2:end]],
-            s = [num(r[col("s")]) for r in vital[2:end]],
-            alpha = alpha,
-            effect = [num(r[2]) for r in common[2:end]],
-            response = [num(r[4]) for r in common[2:end]])
+    return (
+        codes = Tuple(Symbol(lowercase(c)) for c in codes),
+        names = Tuple(_ANNUAL_PLANT_NAMES[c] for c in codes),
+        lambda = [num(r[col("lambda")]) for r in vital[2:end]],
+        g = [num(r[col("g")]) for r in vital[2:end]],
+        s = [num(r[col("s")]) for r in vital[2:end]],
+        alpha = alpha,
+        effect = [num(r[2]) for r in common[2:end]],
+        response = [num(r[4]) for r in common[2:end]],
+    )
 end
 
 """
@@ -114,9 +117,11 @@ two stages, and a state with `N` seeds is `[(1 - g) N, g N]` (see [`annual_plant
 """
 function annual_plant(name::Symbol; g::Real, s::Real, lambda::Real, alpha = Pair{Symbol, Float64}[])
     (0 <= g <= 1 && 0 <= s <= 1) || throw(ArgumentError("g and s must lie in [0, 1]"))
-    life = ValuedProjectionNet([:seeds, :plants],
+    life = ValuedProjectionNet(
+        [:seeds, :plants],
         :seed_survival => [(:seeds => :seeds) => s * (1 - g), (:seeds => :plants) => s * g],
-        :seed_production => [(:plants => :seeds) => lambda * (1 - g), (:plants => :plants) => lambda * g])
+        :seed_production => [(:plants => :seeds) => lambda * (1 - g), (:plants => :plants) => lambda * g]
+    )
     own = Symbol(name, :_crowding)
     net = births(respond(life, :seed_production => ctx -> 1 / (1 + getproperty(ctx.pool, own))), :seed_production)
     occupies = Pair{Symbol, Any}[Symbol(target, :_crowding) => [:plants => Float64(a)] for (target, a) in alpha]
@@ -194,9 +199,11 @@ function annual_plant_pairs(p = ANNUAL_PLANTS_GODOY_2014; fill::Bool = true)
         ri, rj = invade(i, j), invade(j, i)
         outcome = ri > 1 && rj > 1 ? :coexistence : ri > 1 || rj > 1 ? :exclusion : :priority_effect
         winner = outcome === :exclusion ? (ri > 1 ? p.codes[i] : p.codes[j]) : nothing
-        (i = p.codes[i], j = p.codes[j], rho = rho, niche_difference = 1 - rho, fitness_ratio = ratio,
-         invasion_i = ri, invasion_j = rj, outcome = outcome, winner = winner,
-         filled = count(isnan, (p.alpha[i, i], p.alpha[j, j], p.alpha[i, j], p.alpha[j, i])))
+        (
+            i = p.codes[i], j = p.codes[j], rho = rho, niche_difference = 1 - rho, fitness_ratio = ratio,
+            invasion_i = ri, invasion_j = rj, outcome = outcome, winner = winner,
+            filled = count(isnan, (p.alpha[i, i], p.alpha[j, j], p.alpha[i, j], p.alpha[j, i])),
+        )
     end
     return pairs
 end

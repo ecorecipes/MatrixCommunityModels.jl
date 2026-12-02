@@ -11,17 +11,22 @@
 # The parameters are read from data/grasslands, written out from the authors' repository; see
 # data/grasslands/LICENSE.txt.
 
-const _GRASSLAND_SITES = (arizona = "Arizona", idaho = "Idaho", kansas = "Kansas", montana = "Montana",
-                          newmexico = "NewMexico")
+const _GRASSLAND_SITES = (
+    arizona = "Arizona", idaho = "Idaho", kansas = "Kansas", montana = "Montana",
+    newmexico = "NewMexico",
+)
 const _GRASSLAND_SPECIES_NAMES = Dict(
     "ARTR" => "Artemisia tripartita", "BOCU" => "Bouteloua curtipendula", "BOER" => "Bouteloua eriopoda",
     "BOGR" => "Bouteloua gracilis", "BOHI" => "Bouteloua hirsuta", "BORO" => "Bouteloua rothrockii",
     "HECO" => "Hesperostipa comata", "PASM" => "Pascopyrum smithii", "POSE" => "Poa secunda",
-    "PSSP" => "Pseudoroegneria spicata", "SCSC" => "Schizachyrium scoparium", "SPFL" => "Sporobolus flexuosus")
+    "PSSP" => "Pseudoroegneria spicata", "SCSC" => "Schizachyrium scoparium", "SPFL" => "Sporobolus flexuosus"
+)
 
 function _grassland_parameters(dir)
-    read_table(file) = (lines = [split(l, ","; keepempty = true) for l in readlines(joinpath(dir, file))];
-                        (lines[1], lines[2:end]))
+    read_table(file) = (
+        lines = [split(l, ","; keepempty = true) for l in readlines(joinpath(dir, file))];
+        (lines[1], lines[2:end])
+    )
     sh, srows = read_table("species.csv")
     yh, yrows = read_table("years.csv")
     function site_parameters(site)
@@ -33,19 +38,27 @@ function _grassland_parameters(dir)
             ys = [y for y in yrows if y[1] == site && y[2] == r[2]]
             sort!(ys; by = y -> parse(Int, y[3]))
             yearly(name) = [parse(Float64, y[findfirst(==(name), yh)]) for y in ys]
-            growth = (intercept = x("growth_intercept"), slope = x("growth_slope"), crowding = v("growth_crowding_"),
-                      alpha = v("growth_alpha_"), sigma_a = x("growth_sigma_a"), sigma_b = x("growth_sigma_b"),
-                      intercept_year = yearly("growth_intercept"), slope_year = yearly("growth_slope"))
-            survival = (intercept = x("survival_intercept"), slope = x("survival_slope"), crowding = v("survival_crowding_"),
-                        alpha = v("survival_alpha_"), intercept_year = yearly("survival_intercept"),
-                        slope_year = yearly("survival_slope"))
-            recruitment = (intercept = x("recruitment_intercept"), intercept_year = yearly("recruitment_intercept"),
-                           crowding = v("recruitment_crowding_"), size_mean = x("recruit_size_mean"),
-                           size_variance = x("recruit_size_variance"))
+            growth = (
+                intercept = x("growth_intercept"), slope = x("growth_slope"), crowding = v("growth_crowding_"),
+                alpha = v("growth_alpha_"), sigma_a = x("growth_sigma_a"), sigma_b = x("growth_sigma_b"),
+                intercept_year = yearly("growth_intercept"), slope_year = yearly("growth_slope"),
+            )
+            survival = (
+                intercept = x("survival_intercept"), slope = x("survival_slope"), crowding = v("survival_crowding_"),
+                alpha = v("survival_alpha_"), intercept_year = yearly("survival_intercept"),
+                slope_year = yearly("survival_slope"),
+            )
+            recruitment = (
+                intercept = x("recruitment_intercept"), intercept_year = yearly("recruitment_intercept"),
+                crowding = v("recruitment_crowding_"), size_mean = x("recruit_size_mean"),
+                size_variance = x("recruit_size_variance"),
+            )
             code = String(r[2])
-            return (name = _GRASSLAND_SPECIES_NAMES[code], code = code, largest = x("largest"),
-                    cells = parse(Int, r[findfirst(==("cells"), sh)]), growth = growth, survival = survival,
-                    recruitment = recruitment)
+            return (
+                name = _GRASSLAND_SPECIES_NAMES[code], code = code, largest = x("largest"),
+                cells = parse(Int, r[findfirst(==("cells"), sh)]), growth = growth, survival = survival,
+                recruitment = recruitment,
+            )
         end
         kinds = Tuple(Symbol(lowercase(r[2])) for r in rows)
         return NamedTuple{kinds}(Tuple(one(r) for r in rows))
@@ -106,8 +119,10 @@ The species of a grassland `site` composed through their cover pools. With
 `interactions = false` each species responds to its own species alone, as in the "no
 competition" simulations of Tredennick et al. (2017).
 """
-function grassland_community(site::Symbol; kinds = keys(_grassland_site(site)), niche_differences = true,
-                             interactions::Bool = true)
+function grassland_community(
+        site::Symbol; kinds = keys(_grassland_site(site)), niche_differences = true,
+        interactions::Bool = true
+    )
     return sagebrush_community(; parameters = _grassland_site(site), kinds, niche_differences, interactions)
 end
 

@@ -19,7 +19,7 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
         @test CORAL_PARAMETERS.lter1.pocillopora.recruitment.intercept == 2.688
         @test CORAL_PARAMETERS.lter4.porites.survival.intercept == -1.417
         @test CORAL_PARAMETERS.lter5.acropora.growth.sd == 0.199
-        @test all(CORAL_PARAMETERS[r].acropora.recruitment.slope == 0.040 for r in keys(CORAL_PARAMETERS))
+        @test all(CORAL_PARAMETERS[r].acropora.recruitment.slope == 0.04 for r in keys(CORAL_PARAMETERS))
         @test CORAL_PARAMETERS.lter2.pocillopora.recruitment.crowding === :assemblage_log_size
         stage = coral_stage()
         @test length(stage) == 100 && step_size(stage) ≈ 0.07 && meshpoints(stage)[1] ≈ 0.035
@@ -43,7 +43,7 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
             end
             worst = max(worst, abs(K[parse(Int, r[3]), parse(Int, r[4])] - number(r[5])))
         end
-        @test worst < 5e-14                 # achieved 3.6e-16 (2026-11-17)
+        @test worst < 5.0e-14                 # achieved 3.6e-16 (2026-11-17)
         rows = coral_reference("coral_runs.csv")
         for reading in (:calibrated, :as_written), (code, reef) in reefs
             c = coral_community(reef; reading)
@@ -54,10 +54,14 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
                 p = pool_totals(c, sol.u[parse(Int, r[3]) + 1, :], nothing)
                 k = codes[r[4]]
                 theirs = number(r[5])
-                theirs > 0 && (worst = max(worst, abs(getproperty(p, Symbol(k, :_colonies)) / theirs - 1),
-                                           abs(getproperty(p, Symbol(k, :_log_size)) / number(r[6]) - 1)))
+                theirs > 0 && (
+                    worst = max(
+                        worst, abs(getproperty(p, Symbol(k, :_colonies)) / theirs - 1),
+                        abs(getproperty(p, Symbol(k, :_log_size)) / number(r[6]) - 1)
+                    )
+                )
             end
-            @test worst < 1e-12             # achieved 7.5e-15 (2026-11-17), 40 years
+            @test worst < 1.0e-12             # achieved 7.5e-15 (2026-11-17), 40 years
             # in these runs from empty reef, Acropora recruitment does not reach the cap of 348 within 40 years
             if reading === :calibrated
                 most = maximum(coral_recruits(:acropora, pool_totals(c, n, nothing).acropora_colonies; reef, reading) for n in eachrow(sol.u))
@@ -70,7 +74,7 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
         sol = project(c, zeros(length(c)), fill(nothing, 4))
         for k in taxa
             theirs = [number(r[6]) for r in states if r[1] == "calibrated" && r[2] == "1" && r[3] == "4" && codes[r[4]] == k]
-            @test sol[k][end, :] ≈ theirs rtol = 1e-13   # achieved 7.1e-16 (2026-11-17)
+            @test sol[k][end, :] ≈ theirs rtol = 1.0e-13   # achieved 7.1e-16 (2026-11-17)
         end
     end
 
@@ -105,14 +109,22 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
     @testset "elasticities (Table S2, LTER 1)" begin
         # The elasticity of the ratio of summed log size in 2013 (step 4) to that in 2010 (step 1) to each parameter,
         # by central differences, as in vignette 19. Table S2 of the paper, LTER 1:
-        table_s2 = [0.24 0.31 0.11; 0.02 0.05 0.19; 0.82 0.78 0.82; 0.24 0.79 0.57; 0.00 0.00 0.00;
-                    0.44 1.56 0.02; 0.29 0.28 0.01; 0.78 0.99 0.61; 0.02 0.01 0.02]
-        items = [(:survival, :intercept), (:survival, :slope), (:growth, :intercept), (:growth, :slope), (:growth, :sd),
-                 (:recruitment, :intercept), (:recruitment, :slope), (:recruit_size, :mean), (:recruit_size, :sd)]
+        table_s2 = [
+            0.24 0.31 0.11; 0.02 0.05 0.19; 0.82 0.78 0.82; 0.24 0.79 0.57; 0.0 0.0 0.0;
+            0.44 1.56 0.02; 0.29 0.28 0.01; 0.78 0.99 0.61; 0.02 0.01 0.02
+        ]
+        items = [
+            (:survival, :intercept), (:survival, :slope), (:growth, :intercept), (:growth, :slope), (:growth, :sd),
+            (:recruitment, :intercept), (:recruitment, :slope), (:recruit_size, :mean), (:recruit_size, :sd),
+        ]
         P = CORAL_PARAMETERS
         function surface_ratio(taxon, field, which, factor)
-            sizes = NamedTuple{taxa}(Tuple(t === taxon && field === :recruit_size ?
-                (which === :mean ? (0.6 * factor, 0.2) : (0.6, 0.2 * factor)) : (0.6, 0.2) for t in taxa))
+            sizes = NamedTuple{taxa}(
+                Tuple(
+                    t === taxon && field === :recruit_size ?
+                        (which === :mean ? (0.6 * factor, 0.2) : (0.6, 0.2 * factor)) : (0.6, 0.2) for t in taxa
+                )
+            )
             pars = P
             if field !== :recruit_size
                 p = P.lter1[taxon]
@@ -124,12 +136,14 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
             s(n) = getproperty(pool_totals(c, n, nothing), Symbol(taxon, :_log_size))
             return s(u[end, :]) / s(u[2, :])
         end
-        elasticity(t, f, w) = abs((surface_ratio(t, f, w, 1 + 1e-4) - surface_ratio(t, f, w, 1 - 1e-4)) / (2e-4 * surface_ratio(t, f, w, 1.0)))
+        elasticity(t, f, w) = abs((surface_ratio(t, f, w, 1 + 1.0e-4) - surface_ratio(t, f, w, 1 - 1.0e-4)) / (2.0e-4 * surface_ratio(t, f, w, 1.0)))
         E = [elasticity(t, f, w) for (f, w) in items, t in taxa]
         # as vignette 19 prints them, to two decimals
-        printed = [0.25 0.28 0.11; 0.02 0.04 0.19; 0.87 0.76 0.82; 0.26 0.68 0.57; 0.00 0.00 0.00;
-                   0.09 0.48 0.01; 0.04 0.08 0.00; 0.83 0.78 0.61; 0.01 0.01 0.02]
-        @test maximum(abs.(E .- printed)) <= 0.005 + 1e-9
+        printed = [
+            0.25 0.28 0.11; 0.02 0.04 0.19; 0.87 0.76 0.82; 0.26 0.68 0.57; 0.0 0.0 0.0;
+            0.09 0.48 0.01; 0.04 0.08 0.0; 0.83 0.78 0.61; 0.01 0.01 0.02
+        ]
+        @test maximum(abs.(E .- printed)) <= 0.005 + 1.0e-9
         # survival, growth and the size of recruits within 0.05 of Table S2 (largest difference 0.049), except for
         # Pocillopora's growth slope and recruit mean size (0.68 against 0.79, 0.78 against 0.99)
         close = trues(9, 3)
@@ -144,16 +158,18 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
     @testset "from the observed assemblages (Fig. 4, Tables S3 and S4)" begin
         # The colonies mapped by the MCR LTER on the fore reefs in 2013 and 2015 (data/corals/mcr_lter_observed_colonies.csv,
         # from EDI knb-lter-mcr.4009.5), as colonies per 10 m²: Acropora mapped over 20 m², the other two over 4 m².
-        counts = Dict((:lter1, 2013) => [41, 289, 132], (:lter2, 2013) => [29, 189, 42], (:lter4, 2013) => [19, 87, 15],
-                      (:lter5, 2013) => [14, 73, 22], (:lter1, 2015) => [50, 215, 103], (:lter2, 2015) => [32, 128, 38],
-                      (:lter4, 2015) => [41, 70, 7], (:lter5, 2015) => [48, 87, 23])
+        counts = Dict(
+            (:lter1, 2013) => [41, 289, 132], (:lter2, 2013) => [29, 189, 42], (:lter4, 2013) => [19, 87, 15],
+            (:lter5, 2013) => [14, 73, 22], (:lter1, 2015) => [50, 215, 103], (:lter2, 2015) => [32, 128, 38],
+            (:lter4, 2015) => [41, 70, 7], (:lter5, 2015) => [48, 87, 23]
+        )
         for ((reef, year), n) in counts
             s = coral_observed_state(reef, year)
             @test first.(s) == collect(taxa) && all(length(last(p)) == 100 && all(>=(0), last(p)) for p in s)
-            @test sum.(last.(s)) ≈ n .* [0.5, 2.5, 2.5] rtol = 1e-14
+            @test sum.(last.(s)) ≈ n .* [0.5, 2.5, 2.5] rtol = 1.0e-14
         end
         s = coral_observed_state(:lter1, 2013)
-        last(s[1])[1] = 1e6
+        last(s[1])[1] = 1.0e6
         @test last(coral_observed_state(:lter1, 2013)[1])[1] == 0           # a copy
         @test_throws ArgumentError coral_observed_state(:lter1, 2014)
         @test_throws ArgumentError coral_observed_state(:lter3, 2013)
@@ -185,19 +201,27 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
                         (r[1] == String(reading) && r[2] == code && parse(Int, r[3]) == start) || continue
                         p = pool_totals(c, u[parse(Int, r[4]) + 1, :], nothing)
                         k = codes[r[5]]
-                        worst = max(worst, abs(getproperty(p, Symbol(k, :_colonies)) / number(r[6]) - 1),
-                                    abs(getproperty(p, Symbol(k, :_log_size)) / number(r[7]) - 1))
+                        worst = max(
+                            worst, abs(getproperty(p, Symbol(k, :_colonies)) / number(r[6]) - 1),
+                            abs(getproperty(p, Symbol(k, :_log_size)) / number(r[7]) - 1)
+                        )
                     end
                     if start == 2013
                         d15 = max(d15, maximum(abs.(shares(c, u[end, :]) .- fig4pred[reef])))
                     else
                         d20[reef] = shares(c, u[end, :]) .- fig4proj[reef]
-                        most = max(most, maximum(coral_recruits(:acropora, pool_totals(c, n, nothing).acropora_colonies;
-                                                                reef, reading, cap = Inf) for n in eachrow(u)))
+                        most = max(
+                            most, maximum(
+                                coral_recruits(
+                                    :acropora, pool_totals(c, n, nothing).acropora_colonies;
+                                    reef, reading, cap = Inf
+                                ) for n in eachrow(u)
+                            )
+                        )
                     end
                 end
             end
-            @test worst < 2e-13             # against the R reference; achieved 1.6e-15 and 1.8e-15 (2026-11-18)
+            @test worst < 2.0e-13             # against the R reference; achieved 1.6e-15 and 1.8e-15 (2026-11-18)
             # Acropora recruitment stays below the cap of 348 everywhere until 2020 (the paper: reached on the north shore)
             @test most < CORAL_RECRUITMENT_CAP
             if reading === :as_written
@@ -213,8 +237,10 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
         end
 
         # Elasticities of the summed log size of 2015 (Table S3) and of 2020 (Table S4) to each parameter, LTER 1, as written
-        items = [(:survival, :intercept), (:survival, :slope), (:growth, :intercept), (:growth, :slope), (:growth, :sd),
-                 (:recruitment, :intercept), (:recruitment, :slope), (:recruit_size, :mean), (:recruit_size, :sd)]
+        items = [
+            (:survival, :intercept), (:survival, :slope), (:growth, :intercept), (:growth, :slope), (:growth, :sd),
+            (:recruitment, :intercept), (:recruitment, :slope), (:recruit_size, :mean), (:recruit_size, :sd),
+        ]
         P = CORAL_PARAMETERS
         function final_size(taxon, field, which, factor, start, steps)
             sizes = size4
@@ -232,20 +258,30 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
             u = project(c, coral_observed_state(:lter1, start), fill(nothing, steps)).u
             return getproperty(pool_totals(c, u[end, :], nothing), Symbol(taxon, :_log_size))
         end
-        elasticity(t, f, w, start, steps) = abs((final_size(t, f, w, 1 + 1e-4, start, steps) - final_size(t, f, w, 1 - 1e-4, start, steps)) /
-                                                (2e-4 * final_size(t, f, w, 1.0, start, steps)))
-        table_s3 = [0.17 0.22 0.03; 0.03 0.06 0.10; 0.68 0.67 0.74; 0.29 0.98 0.83; 0.00 0.00 0.00;
-                    0.82 0.05 0.05; 0.53 0.03 0.03; 0.28 0.00 0.02; 0.00 0.00 0.00]
-        table_s4 = [0.50 0.41 0.04; 0.08 0.15 0.14; 0.49 0.91 0.97; 0.17 2.08 1.45; 0.00 0.00 0.00;
-                    3.70 0.13 0.16; 4.35 0.10 0.08; 0.58 0.00 0.03; 0.03 0.00 0.00]
+        elasticity(t, f, w, start, steps) = abs(
+            (final_size(t, f, w, 1 + 1.0e-4, start, steps) - final_size(t, f, w, 1 - 1.0e-4, start, steps)) /
+                (2.0e-4 * final_size(t, f, w, 1.0, start, steps))
+        )
+        table_s3 = [
+            0.17 0.22 0.03; 0.03 0.06 0.1; 0.68 0.67 0.74; 0.29 0.98 0.83; 0.0 0.0 0.0;
+            0.82 0.05 0.05; 0.53 0.03 0.03; 0.28 0.0 0.02; 0.0 0.0 0.0
+        ]
+        table_s4 = [
+            0.5 0.41 0.04; 0.08 0.15 0.14; 0.49 0.91 0.97; 0.17 2.08 1.45; 0.0 0.0 0.0;
+            3.7 0.13 0.16; 4.35 0.1 0.08; 0.58 0.0 0.03; 0.03 0.0 0.0
+        ]
         E3 = [elasticity(t, f, w, 2013, 2) for (f, w) in items, t in taxa]
         E4 = [elasticity(t, f, w, 2015, 5) for (f, w) in items, t in taxa]
         # as vignette 19 prints them, to two decimals
-        printed3 = [0.18 0.23 0.03; 0.03 0.06 0.11; 0.76 0.67 0.75; 0.34 0.98 0.83; 0.00 0.00 0.00;
-                    0.33 0.00 0.02; 0.31 0.00 0.02; 0.18 0.00 0.01; 0.00 0.00 0.00]
-        printed4 = [0.70 0.42 0.03; 0.12 0.16 0.13; 0.76 0.93 0.98; 0.33 2.13 1.48; 0.00 0.00 0.00;
-                    1.96 0.00 0.06; 3.19 0.00 0.05; 0.34 0.00 0.02; 0.02 0.00 0.00]
-        @test maximum(abs.(E3 .- printed3)) <= 0.005 + 1e-9 && maximum(abs.(E4 .- printed4)) <= 0.005 + 1e-9
+        printed3 = [
+            0.18 0.23 0.03; 0.03 0.06 0.11; 0.76 0.67 0.75; 0.34 0.98 0.83; 0.0 0.0 0.0;
+            0.33 0.0 0.02; 0.31 0.0 0.02; 0.18 0.0 0.01; 0.0 0.0 0.0
+        ]
+        printed4 = [
+            0.7 0.42 0.03; 0.12 0.16 0.13; 0.76 0.93 0.98; 0.33 2.13 1.48; 0.0 0.0 0.0;
+            1.96 0.0 0.06; 3.19 0.0 0.05; 0.34 0.0 0.02; 0.02 0.0 0.0
+        ]
+        @test maximum(abs.(E3 .- printed3)) <= 0.005 + 1.0e-9 && maximum(abs.(E4 .- printed4)) <= 0.005 + 1.0e-9
         rest = [1, 2, 3, 4, 5, 8, 9]                                    # all but the intercept and slope of recruitment
         # Table S3: survival, growth and recruit size within 0.11 (0.10, Acropora recruit mean size 0.18 against 0.28)
         @test maximum(abs.(E3 .- table_s3)[rest, :]) < 0.11
@@ -278,7 +314,7 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
         # (t, 3 degrees of freedom) 375 to 700, against about 375 to 695 on Fig. S5a
         o = coral_observed_transects(:lter1, 2015).pocillopora
         @test avg(o.colonies) == 537.5 && abs(se(o.colonies) - 51.2) <= 0.05 &&            # 51.17
-              abs(avg(o.log_size) - 1264.2) <= 0.05 && abs(se(o.log_size) - 129.0) <= 0.05  # 1264.17, 128.97
+            abs(avg(o.log_size) - 1264.2) <= 0.05 && abs(se(o.log_size) - 129.0) <= 0.05  # 1264.17, 128.97
         @test abs(avg(o.colonies) - 3.182446 * se(o.colonies) - 375) < 1 && abs(avg(o.colonies) + 3.182446 * se(o.colonies) - 700) < 1
 
         # z-scores (predicted - observed mean) / standard error, Acr Poc Por by reef (rows LTER 1, 2, 4, 5): printed on
@@ -286,13 +322,17 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
         reefs4 = (:lter1, :lter2, :lter4, :lter5)
         s5a = [4.9 2.6 1.8; 6.5 1.9 -0.4; -0.9 0.2 0.7; -4.7 -1.2 -1.2]
         s5b = [2.3 4.1 3.3; 3.1 2.7 0.0; -1.1 2.2 1.9; -4.3 -0.2 -0.9]
-        printed = Dict((:as_written, :colonies) => [1.9 2.3 1.6; 3.2 1.3 -0.4; -1.1 -0.2 0.2; -4.3 -1.9 -0.8],
-                       (:as_written, :log_size) => [0.2 4.0 3.4; 2.0 2.3 0.0; -1.3 2.6 0.9; -4.1 -0.6 -0.6],
-                       (:calibrated, :colonies) => [0.7 5.2 1.5; 1.8 3.3 -0.4; -1.3 0.8 -0.2; -4.8 -0.9 -0.9],
-                       (:calibrated, :log_size) => [-0.6 5.2 3.4; 1.1 3.3 0.0; -1.5 3.2 0.8; -4.4 -0.1 -0.6])
-        s6 = [0.07 0.58 0.25 0.21; 0.05 0.43 0.19 0.26; 0.35 0.22 0.50 0.68; 0.18 0.15 0.27 0.16]
-        printed_D = Dict(:as_written => [0.22 0.50 0.29 0.26; 0.24 0.28 0.26 0.24; 0.54 0.17 0.61 0.51; 0.36 0.09 0.45 0.21],
-                         :calibrated => [0.16 0.47 0.17 0.27; 0.14 0.25 0.14 0.25; 0.45 0.15 0.49 0.55; 0.21 0.19 0.24 0.22])
+        printed = Dict(
+            (:as_written, :colonies) => [1.9 2.3 1.6; 3.2 1.3 -0.4; -1.1 -0.2 0.2; -4.3 -1.9 -0.8],
+            (:as_written, :log_size) => [0.2 4.0 3.4; 2.0 2.3 0.0; -1.3 2.6 0.9; -4.1 -0.6 -0.6],
+            (:calibrated, :colonies) => [0.7 5.2 1.5; 1.8 3.3 -0.4; -1.3 0.8 -0.2; -4.8 -0.9 -0.9],
+            (:calibrated, :log_size) => [-0.6 5.2 3.4; 1.1 3.3 0.0; -1.5 3.2 0.8; -4.4 -0.1 -0.6]
+        )
+        s6 = [0.07 0.58 0.25 0.21; 0.05 0.43 0.19 0.26; 0.35 0.22 0.5 0.68; 0.18 0.15 0.27 0.16]
+        printed_D = Dict(
+            :as_written => [0.22 0.5 0.29 0.26; 0.24 0.28 0.26 0.24; 0.54 0.17 0.61 0.51; 0.36 0.09 0.45 0.21],
+            :calibrated => [0.16 0.47 0.17 0.27; 0.14 0.25 0.14 0.25; 0.45 0.15 0.49 0.55; 0.21 0.19 0.24 0.22]
+        )
         ks(a, b) = maximum(abs.(cumsum(a) ./ sum(a) .- cumsum(b) ./ sum(b)))
         zmesh = meshpoints(coral_stage())
         mean_z(w) = sum(w .* zmesh) / sum(w)
@@ -319,9 +359,9 @@ coral_reference(file) = [split(l, ",") for l in readlines(joinpath(@__DIR__, "re
                 shift_seen[i, :] = [mean_z(b) - mean_z(a) for (a, b) in zip(g13, g15)]
             end
             for w in (:colonies, :log_size)
-                @test maximum(abs.(Z[w] .- printed[(reading, w)])) <= 0.05 + 1e-9
+                @test maximum(abs.(Z[w] .- printed[(reading, w)])) <= 0.05 + 1.0e-9
             end
-            @test maximum(abs.(D .- printed_D[reading])) <= 0.005 + 1e-9
+            @test maximum(abs.(D .- printed_D[reading])) <= 0.005 + 1.0e-9
             gap = max(maximum(abs.(Z[:colonies] .- s5a)), maximum(abs.(Z[:log_size] .- s5b)))
             inside = count(<=(3.182446), abs.([Z[:colonies]; Z[:log_size]]))
             # the three worst fits of the genera in Fig. S6 (LTER 1 Acropora, LTER 4 Pocillopora and Porites) are the

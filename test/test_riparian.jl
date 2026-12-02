@@ -18,9 +18,11 @@ end
         ref = riparian_reference(file)
         sol = project(m.community, m.n0, m.envs[ref.y[1:249]])
         err = maximum(abs.(sol.u .- ref.N) ./ max.(abs.(ref.N), 1.0))
-        println("riparian $file: max scaled difference from R = ", err,
-                "; identical entries = ", count(sol.u .== ref.N), " of ", length(ref.N))
-        @test err < 1e-12
+        println(
+            "riparian $file: max scaled difference from R = ", err,
+            "; identical entries = ", count(sol.u .== ref.N), " of ", length(ref.N)
+        )
+        @test err < 1.0e-12
     end
 
     @testset "corrected variant" begin

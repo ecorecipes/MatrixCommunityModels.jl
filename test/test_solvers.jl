@@ -26,19 +26,27 @@ using Random
 
     @testset "routing" begin
         plant = ContinuousStage(:plant, 0.0, 10.0, 20)
-        life = kernel_net(plant, :growing => (y, x) -> 0.7 * exp(-(y - x - 0.5)^2 / 2) / sqrt(2pi),
-                          :seeding => (y, x) -> 0.05x * exp(-(y - 1)^2 / 0.5) / sqrt(0.5pi))
+        life = kernel_net(
+            plant, :growing => (y, x) -> 0.7 * exp(-(y - x - 0.5)^2 / 2) / sqrt(2pi),
+            :seeding => (y, x) -> 0.05x * exp(-(y - 1)^2 / 0.5) / sqrt(0.5pi)
+        )
         @test length(meshes(life)) == 1 && only(meshes(life)).cells == stage_names(plant)
-        crowded = species(:plant, births(respond(life, :seeding => ctx -> max(0.0, 1 - ctx.pool.space / 500)), :seeding);
-                          occupies = [:space => trait_weights(plant, z -> 0.1z^2)])
+        crowded = species(
+            :plant, births(respond(life, :seeding => ctx -> max(0.0, 1 - ctx.pool.space / 500)), :seeding);
+            occupies = [:space => trait_weights(plant, z -> 0.1z^2)]
+        )
         @test !isempty(meshes(system(crowded)[:plant]))
         @test MatrixCommunityModels._continuous(crowded)
         @test_throws ArgumentError project(crowded, fill(1.0, 20), fill(nothing, 2); solver = :fast)
         # a matrix species with it is a component of discrete classes
-        shrub_life = ValuedProjectionNet([:seedling, :adult], :maturing => [(:seedling => :adult) => 0.3],
-                                         :persisting => [(:adult => :adult) => 0.9], :seeding => [(:adult => :seedling) => 2.0])
-        shrub = species(:shrub, births(respond(shrub_life, :seeding => ctx -> max(0.0, 1 - ctx.pool.space / 500)), :seeding);
-                        occupies = [:space => [0.1, 1.0]])
+        shrub_life = ValuedProjectionNet(
+            [:seedling, :adult], :maturing => [(:seedling => :adult) => 0.3],
+            :persisting => [(:adult => :adult) => 0.9], :seeding => [(:adult => :seedling) => 2.0]
+        )
+        shrub = species(
+            :shrub, births(respond(shrub_life, :seeding => ctx -> max(0.0, 1 - ctx.pool.space / 500)), :seeding);
+            occupies = [:space => [0.1, 1.0]]
+        )
         com = community(crowded, shrub)
         layout = CPD.state_layout(system(com)[:shrub])
         @test keys(layout) == (:seedling, :adult)
@@ -65,7 +73,7 @@ using Random
         same(reef, start, fill(endemic, 15); rng_seed = 16)
         three = sea_fan(; cells = 40, resistant = true)
         @test keys(CPD.state_layout(system(three)[:sea_fan])) ==
-              (:fan_healthy, :fan_infected, :fan_resistant)
+            (:fan_healthy, :fan_infected, :fan_resistant)
         same(three, [start; fill(5.0, 40)], fill(endemic, 10); rng_seed = 17)
         # two trees on a tabulated kernel
         cells = 40
@@ -88,13 +96,17 @@ using Random
         @test transition_matrix(life.base, :growing) == IPM.materialize(P)
         @test to_matrix(life) == IPM.materialize(P) .+ IPM.materialize(F)
         # with an eviction correction
-        corrected = IPM.PKernel(IPM.LinearSurvival(-0.5, 0.4), IPM.NormalGrowth(1.2, 0.85, 0.7), domain;
-                                eviction = IPM.DiscreteExtrema)
+        corrected = IPM.PKernel(
+            IPM.LinearSurvival(-0.5, 0.4), IPM.NormalGrowth(1.2, 0.85, 0.7), domain;
+            eviction = IPM.DiscreteExtrema
+        )
         @test to_matrix(kernel_net(plant, :growing => corrected)) == IPM.materialize(corrected)
         # between the continuous stages of a larger net, and returned by a responsive kernel
-        net = kernel_net([:seed, plant], :growing => [(:plant => :plant) => P],
-                         :sprouting => [(:seed => :plant) => y -> 0.1 * exp(-(y - 1)^2)],
-                         :shading => [(:plant => :plant) => responsive(ctx -> P)])
+        net = kernel_net(
+            [:seed, plant], :growing => [(:plant => :plant) => P],
+            :sprouting => [(:seed => :plant) => y -> 0.1 * exp(-(y - 1)^2)],
+            :shading => [(:plant => :plant) => responsive(ctx -> P)]
+        )
         ctx = context(net, ones(31), NamedTuple(), nothing)
         @test survival_fecundity_matrices(net, ctx)[1][2:end, 2:end] ≈ 2 .* IPM.materialize(P)
         # the domain must be the mesh, and the rule the midpoint rule
@@ -102,8 +114,10 @@ using Random
         @test_throws ArgumentError kernel_net(plant, :growing => P; rule = :simpson)
         @test_throws ArgumentError kernel_net([:seed, plant], :growing => [(:seed => :plant) => P])
         # a community of such a species is solved by IntegralProjectionModels.jl, like any IPM
-        sp = species(:plant, births(respond(life, :seeding => ctx -> max(0.0, 1 - ctx.pool.space / 300)), :seeding);
-                     occupies = [:space => trait_weights(plant, x -> 0.02x^2)])
+        sp = species(
+            :plant, births(respond(life, :seeding => ctx -> max(0.0, 1 - ctx.pool.space / 300)), :seeding);
+            occupies = [:space => trait_weights(plant, x -> 0.02x^2)]
+        )
         same(sp, fill(2.0, 30), fill(nothing, 20); rng_seed = 6)
     end
 end

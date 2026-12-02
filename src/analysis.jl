@@ -9,7 +9,7 @@ change in any state, relative to `max(|n|, 1)`, falls below `tol`. Returns
 `(n, converged, iterations)`. A stable equilibrium is found only if the iteration
 converges to one; cycles and chaos return `converged = false`.
 """
-function equilibrium(c::OpenCommunity, n0::AbstractVector, env; maxiter::Integer = 100_000, tol::Real = 1e-10)
+function equilibrium(c::OpenCommunity, n0::AbstractVector, env; maxiter::Integer = 100_000, tol::Real = 1.0e-10)
     n = state_vector(c, n0)
     for k in 1:maxiter
         n1 = advance(c, n, env)
@@ -40,8 +40,10 @@ range. `n0` is any state of the species with a positive contribution to the pool
 shape is used, to evaluate the matrix. The equilibrium found need not be stable: check
 with [`jacobian`](@ref), or by projecting from it.
 """
-function equilibrium(c::OpenCommunity, bracket::Pair{Symbol, <:Tuple{Real, Real}}, n0::AbstractVector, env;
-        tol::Real = 1e-10, maxiter::Integer = 200)
+function equilibrium(
+        c::OpenCommunity, bracket::Pair{Symbol, <:Tuple{Real, Real}}, n0::AbstractVector, env;
+        tol::Real = 1.0e-10, maxiter::Integer = 200
+    )
     length(c.names) == 1 || throw(ArgumentError("equilibrium by pool value needs a single species"))
     pool = bracket.first
     held(n) = getproperty(pool_totals(c, n, env), pool)
@@ -56,7 +58,7 @@ function equilibrium(c::OpenCommunity, bracket::Pair{Symbol, <:Tuple{Real, Real}
             lead = argmax(abs.(F.values))
             shape = abs.(F.vectors[:, lead])
             stable = shape .* (x / held(shape))
-            done = abs(abs(F.values[lead]) - rate) <= 1e-13
+            done = abs(abs(F.values[lead]) - rate) <= 1.0e-13
             n, rate = stable, abs(F.values[lead])
             done && break
         end
@@ -64,8 +66,11 @@ function equilibrium(c::OpenCommunity, bracket::Pair{Symbol, <:Tuple{Real, Real}
     end
     a, b = float(bracket.second[1]), float(bracket.second[2])
     (na, ra), (nb, rb) = at(a), at(b)
-    (ra - 1) * (rb - 1) <= 0 || throw(ArgumentError(
-        "the growth rate is $ra at :$pool = $a and $rb at $b: the equilibrium is not between them"))
+    (ra - 1) * (rb - 1) <= 0 || throw(
+        ArgumentError(
+            "the growth rate is $ra at :$pool = $a and $rb at $b: the equilibrium is not between them"
+        )
+    )
     fa, fb = ra - 1, rb - 1
     n, x, iterations, converged = nb, b, 0, false
     for k in 1:maxiter                       # regula falsi with the Illinois correction
@@ -96,7 +101,7 @@ includes the effect of each state on every species through the pools, so its off
 blocks are the direct between-species effects. At an equilibrium, the equilibrium is
 locally stable if every eigenvalue has modulus below one.
 """
-function jacobian(c::OpenCommunity, n::AbstractVector{<:Real}, env; h::Real = 1e-6)
+function jacobian(c::OpenCommunity, n::AbstractVector{<:Real}, env; h::Real = 1.0e-6)
     k = length(c)
     J = zeros(Float64, k, k)
     for j in 1:k
@@ -190,10 +195,14 @@ function invasion_sensitivity(invader::OpenCommunity, pool::NamedTuple, env)
     E = (A .* S) ./ λ
     frozen = evaluate(net, ctx)
     idx = Dict(s => i for (i, s) in enumerate(stage_names(net)))
-    entries = [(transition = t, from = e.first.first, to = e.first.second, value = Float64(e.second),
-                sensitivity = S[idx[e.first.second], idx[e.first.first]],
-                elasticity = e.second * S[idx[e.first.second], idx[e.first.first]] / λ)
-               for t in transition_names(net) for e in frozen.transition_values[t]]
+    entries = [
+        (
+            transition = t, from = e.first.first, to = e.first.second, value = Float64(e.second),
+            sensitivity = S[idx[e.first.second], idx[e.first.first]],
+            elasticity = e.second * S[idx[e.first.second], idx[e.first.first]] / λ,
+        )
+            for t in transition_names(net) for e in frozen.transition_values[t]
+    ]
     transitions = map(transition_names(net)) do t
         s = sum((x.value * x.sensitivity for x in entries if x.transition === t); init = 0.0)
         (transition = t, sensitivity = s, elasticity = s / λ)
@@ -205,9 +214,9 @@ function invasion_sensitivity(invader::OpenCommunity, resident::OpenCommunity, n
     return invasion_sensitivity(invader, pool_totals(resident, n, env), env)
 end
 
-function invasion_sensitivity(build, θ::Real; h::Real = 1e-6)
+function invasion_sensitivity(build, θ::Real; h::Real = 1.0e-6)
     rate(m) = haskey(m, :pool) ? invasion_growth_rate(m.invader, m.pool, m.env) :
-                                 invasion_growth_rate(m.invader, m.resident, m.n, m.env)
+        invasion_growth_rate(m.invader, m.resident, m.n, m.env)
     λ = rate(build(θ))
     d = h * max(abs(θ), 1.0)
     derivative = (rate(build(θ + d)) - rate(build(θ - d))) / (2d)
@@ -288,7 +297,7 @@ This applies to a constant environment and a stable equilibrium at which the ste
 differentiable; thresholds and `max(0, ...)` terms that are active at `n*` break it. For
 fluctuating environments use [`abundance_sensitivity`](@ref).
 """
-function equilibrium_sensitivity(build, θ::Real, env; h::Real = 1e-6, kwargs...)
+function equilibrium_sensitivity(build, θ::Real, env; h::Real = 1.0e-6, kwargs...)
     m = build(θ)
     eq = equilibrium(m.community, m.n0, env; kwargs...)
     J = jacobian(m.community, eq.n, env)
@@ -312,8 +321,12 @@ function stochastic_invasion_rate(invader::OpenCommunity, resident::OpenCommunit
     sol = project(resident, n0, envs)
     names = Tuple(resident.ports)
     # the pools of step t as the solver logged them, numbers or vectors
-    logged(t) = NamedTuple{names}(Tuple(haskey(sol.pool_vectors, p) ? sol.pool_vectors[p][t, :] : sol.pools[t, j]
-                                        for (j, p) in enumerate(names)))
+    logged(t) = NamedTuple{names}(
+        Tuple(
+            haskey(sol.pool_vectors, p) ? sol.pool_vectors[p][t, :] : sol.pools[t, j]
+                for (j, p) in enumerate(names)
+        )
+    )
     k = length(invader)
     v = fill(1.0 / k, k)
     total = 0.0
@@ -364,8 +377,10 @@ Base.show(io::IO, net::InteractionNetwork) =
 The links of an [`InteractionNetwork`](@ref) as `(from, to, effect)` tuples, strongest first.
 """
 function links(net::InteractionNetwork)
-    out = [(from = net.labels[j], to = net.labels[i], effect = net.effect[i, j])
-           for j in axes(net.adjacency, 2), i in axes(net.adjacency, 1) if net.adjacency[i, j]]
+    out = [
+        (from = net.labels[j], to = net.labels[i], effect = net.effect[i, j])
+            for j in axes(net.adjacency, 2), i in axes(net.adjacency, 1) if net.adjacency[i, j]
+    ]
     return sort(vec(out); by = l -> -abs(l.effect))
 end
 
@@ -460,13 +475,15 @@ state of replicate `r` at time `t`.
 """
 struct CommunityEnsemble
     t::Vector{Int}
-    u::Array{Float64,3}
+    u::Array{Float64, 3}
     community::OpenCommunity
 end
 
 Base.show(io::IO, ens::CommunityEnsemble) =
-    print(io, "CommunityEnsemble(", size(ens.u, 1), " replicates, ", length(ens.t) - 1, " steps, ",
-          size(ens.u, 3), " states)")
+    print(
+    io, "CommunityEnsemble(", size(ens.u, 1), " replicates, ", length(ens.t) - 1, " steps, ",
+    size(ens.u, 3), " states)"
+)
 
 abundance(ens::CommunityEnsemble, sp::Symbol) = dropdims(sum(ens.u[:, :, ens.community.layout[sp]]; dims = 3); dims = 3)
 
@@ -483,15 +500,14 @@ differ only through `envs`.
 function ensemble(c::OpenCommunity, n0, envs; replicates::Integer, rng = nothing, demographic::Bool = true)
     replicates >= 1 || throw(ArgumentError("replicates must be at least 1"))
     demographic && rng === nothing && throw(ArgumentError("demographic = true needs an rng"))
-    u = nothing
-    t = Int[]
-    for r in 1:replicates
+    seq1 = envs isa Function ? envs(1) : envs
+    sol1 = project(c, n0, seq1; rng = demographic ? rng : nothing)
+    u = zeros(Float64, replicates, size(sol1.u, 1), size(sol1.u, 2))
+    t = sol1.t
+    u[1, :, :] = sol1.u
+    for r in 2:replicates
         seq = envs isa Function ? envs(r) : envs
         sol = project(c, n0, seq; rng = demographic ? rng : nothing)
-        if u === nothing
-            u = zeros(Float64, replicates, size(sol.u, 1), size(sol.u, 2))
-            t = sol.t
-        end
         size(sol.u, 1) == size(u, 2) || throw(DimensionMismatch("every replicate needs the same number of steps"))
         u[r, :, :] = sol.u
     end
@@ -531,8 +547,10 @@ converged, iterations, multipliers)`; `multipliers` are the eigenvalues of the J
 `n` (the product of the one-step Jacobians around the cycle), so the point is locally stable if all have modulus
 below one. If Newton's method leaves the region where the model is finite, it stops with `converged = false`.
 """
-function periodic_point(c::OpenCommunity, n0::AbstractVector, env; period::Integer = 1, tol::Real = 1e-12,
-                        maxiter::Integer = 100)
+function periodic_point(
+        c::OpenCommunity, n0::AbstractVector, env; period::Integer = 1, tol::Real = 1.0e-12,
+        maxiter::Integer = 100
+    )
     n = state_vector(c, n0)
     k = length(n)
     function along(x)                       # the period-step map and its Jacobian

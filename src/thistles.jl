@@ -32,7 +32,7 @@ const PLATTE_THISTLE_PARAMETERS = (
     recruitment = 0.67,           # recruits = (seeds produced)^0.67, on the plots (Eq. 5)
     establishment = 0.067,        # mean chance that a seed establishes; used only without seed limitation
     greatest_establishment = 0.47, # the chance of establishment cannot exceed this: seeds sown at low density at the same
-                                  # site gave 0.47 seedlings per seed, and 0.29 at a second site (Rand et al. 2020, Table 2)
+    # site gave 0.47 seedlings per seed, and 0.29 at a second site (Rand et al. 2020, Table 2)
     weevil_damage = 0.02,         # seeds x exp(-0.02 x weevil eggs on the plant) (Eq. 4)
     egg_aggregation = 0.32,       # k of the negative binomial distribution of eggs among plants of one size (Table 1)
     # flower heads initiated by a flowering plant = a x diameter^b. b is the size dependence of the egg load (Table 1);
@@ -40,7 +40,8 @@ const PLATTE_THISTLE_PARAMETERS = (
     heads = (0.119, 1.71),
     # weevils that one initiated head can rear: 10 to 13 in a head that flowers (Louda et al. 2011), and 3.8 of the
     # 10.4 heads flower (West & Louda 2018)
-    weevils_per_head = 4.2)
+    weevils_per_head = 4.2,
+)
 
 """
     platte_thistle_stage(; parameters = PLATTE_THISTLE_PARAMETERS, cells = 100)
@@ -77,8 +78,10 @@ flower, set seed, and the seedlings that result).
 Alone, or with nothing laying eggs, the thistle has no weevil damage. Compose it with
 [`flowerhead_weevil`](@ref) and [`musk_thistle`](@ref).
 """
-function platte_thistle(; parameters = PLATTE_THISTLE_PARAMETERS, cells::Integer = 100, native_insects::Bool = true,
-                        seed_limited::Bool = true, aggregated::Bool = true, eggs = nothing, name::Symbol = :platte_thistle)
+function platte_thistle(;
+        parameters = PLATTE_THISTLE_PARAMETERS, cells::Integer = 100, native_insects::Bool = true,
+        seed_limited::Bool = true, aggregated::Bool = true, eggs = nothing, name::Symbol = :platte_thistle
+    )
     p = parameters
     plant = platte_thistle_stage(; parameters, cells)
     z = meshpoints(plant)
@@ -90,9 +93,11 @@ function platte_thistle(; parameters = PLATTE_THISTLE_PARAMETERS, cells::Integer
     heads(x) = p.heads[1] * exp(p.heads[2] * x)
 
     # the life cycle without insects, every seed establishing
-    life = kernel_net(plant,
+    life = kernel_net(
+        plant,
         :growing => (y, x) -> survival(x) * (1 - flowering(x)) * growth(y, x),
-        :seeding => (y, x) -> survival(x) * flowering(x) * seeds(x) * seedling(y))
+        :seeding => (y, x) -> survival(x) * flowering(x) * seeds(x) * seedling(y)
+    )
 
     spared = native_insects ? 1 - p.native_insects : 1.0
     k, per_egg = p.egg_aggregation, 1 - exp(-p.weevil_damage)
@@ -119,8 +124,10 @@ function platte_thistle(; parameters = PLATTE_THISTLE_PARAMETERS, cells::Integer
     net = births(respond(life, :seeding => seeding), :seeding)
 
     offered(x) = survival(x) * flowering(x) * heads(x)
-    occupies = Pair{Symbol, Any}[:heads => trait_weights(plant, offered),
-                                 :rearing => trait_weights(plant, x -> p.weevils_per_head * offered(x))]
+    occupies = Pair{Symbol, Any}[
+        :heads => trait_weights(plant, offered),
+        :rearing => trait_weights(plant, x -> p.weevils_per_head * offered(x)),
+    ]
     return species(name, net; occupies, reads = eggs === nothing ? [:eggs] : Symbol[])
 end
 
@@ -138,7 +145,7 @@ const MUSK_THISTLE_PARAMETERS = (
     seed_survival = 0.2597,                # a seed stays alive in the seed bank
     emergence = 0.03,                      # a seed in the seed bank becomes a rosette
     survival = (0.2182, 0.5633, 0.7474),   # small, medium and large rosettes
-    bolting = (0.0180, 0.3596, 1.0),       # a surviving rosette bolts, flowers and dies
+    bolting = (0.018, 0.3596, 1.0),       # a surviving rosette bolts, flowers and dies
     seeds = (100.0, 195.0, 1473.0),        # potential seeds of a bolting plant
     to_seed_bank = 0.2333,                 # a new seed enters the seed bank
     establishment = 0.03,                  # a new seed becomes a rosette within the year
@@ -149,12 +156,13 @@ const MUSK_THISTLE_PARAMETERS = (
     seeds_per_larva = 29.6,                # seeds destroyed by one weevil larva (Popay et al. 1984)
     weevils_per_head = 25.0,               # larvae a head can hold: means of 18 to 28 at 27 to 134 eggs per head (Rees 1978)
     attraction = 2.3,                      # eggs laid on a musk thistle head per egg on a Platte thistle head of the same
-                                           # diameter (2.8 against about 1.2, read from Fig. 1 of Arnett & Louda 2002)
+    # diameter (2.8 against about 1.2, read from Fig. 1 of Arnett & Louda 2002)
     exposed = 0.5,                         # share of heads open while weevils lay (proposed: 86% of first heads were infested,
-                                           # 24% of second and 3% of third; McNeill & Fletcher 2005)
-    sites = 6000.0)                        # rosettes the open ground can hold. Proposed; it sets how abundant the weed is, and
-                                           # 6000 gives 0.4 bolting plants per m2 with the weevil present, near the median of
-                                           # 0.46 in Nebraska patches (Russell et al. 2007, Appendix A)
+    # 24% of second and 3% of third; McNeill & Fletcher 2005)
+    sites = 6000.0,
+)                        # rosettes the open ground can hold. Proposed; it sets how abundant the weed is, and
+# 6000 gives 0.4 bolting plants per m2 with the weevil present, near the median of
+# 0.46 in Nebraska patches (Russell et al. 2007, Appendix A)
 
 """
     musk_thistle(; parameters = MUSK_THISTLE_PARAMETERS, weevil_survival = WEEVIL_PARAMETERS.survival,
@@ -180,24 +188,30 @@ Two responses are added to the published model:
   destroys `seeds_per_larva` seeds. `weevil_survival` is the chance that an egg yields a
   developing larva, repeated from [`flowerhead_weevil`](@ref).
 """
-function musk_thistle(; parameters = MUSK_THISTLE_PARAMETERS, weevil_survival::Real = WEEVIL_PARAMETERS.survival,
-                      name::Symbol = :musk_thistle)
+function musk_thistle(;
+        parameters = MUSK_THISTLE_PARAMETERS, weevil_survival::Real = WEEVIL_PARAMETERS.survival,
+        name::Symbol = :musk_thistle
+    )
     p = parameters
     rosettes = [:small, :medium, :large]
     bolters = [p.survival[j] * p.bolting[j] for j in 1:3]          # rosettes that survive the winter and bolt
     staying = [p.survival[j] * (1 - p.bolting[j]) for j in 1:3]    # rosettes that survive and do not
     to_medium, to_large = p.growth_small
     sized(value) = [(rosettes[k], value * p.seedling_size[k]) for k in 1:3 if p.seedling_size[k] > 0]
-    life = ValuedProjectionNet([:seed_bank, :small, :medium, :large],
+    life = ValuedProjectionNet(
+        [:seed_bank, :small, :medium, :large],
         :dormancy => [(:seed_bank => :seed_bank) => p.seed_survival],
         :emerging => [(:seed_bank => to) => v for (to, v) in sized(p.emergence)],
-        :growing => [(:small => :small) => staying[1] * (1 - to_medium - to_large),
-                     (:small => :medium) => staying[1] * to_medium, (:small => :large) => staying[1] * to_large,
-                     (:medium => :medium) => staying[2] * (1 - p.growth_medium),
-                     (:medium => :large) => staying[2] * p.growth_medium,
-                     (:large => :large) => staying[3]],
+        :growing => [
+            (:small => :small) => staying[1] * (1 - to_medium - to_large),
+            (:small => :medium) => staying[1] * to_medium, (:small => :large) => staying[1] * to_large,
+            (:medium => :medium) => staying[2] * (1 - p.growth_medium),
+            (:medium => :large) => staying[2] * p.growth_medium,
+            (:large => :large) => staying[3],
+        ],
         :seed_rain => [(rosettes[j] => :seed_bank) => bolters[j] * p.seeds[j] * p.to_seed_bank for j in 1:3],
-        :establishing => [(rosettes[j] => to) => v for j in 1:3 for (to, v) in sized(bolters[j] * p.seeds[j] * p.establishment)])
+        :establishing => [(rosettes[j] => to) => v for j in 1:3 for (to, v) in sized(bolters[j] * p.seeds[j] * p.establishment)]
+    )
 
     # share of seeds escaping the weevil: larvae develop in the exposed heads only, and die young when crowded
     function escaping(ctx)
@@ -211,17 +225,21 @@ function musk_thistle(; parameters = MUSK_THISTLE_PARAMETERS, weevil_survival::R
     function open_ground(ctx)
         free = max(0.0, p.sites - ctx.n[:small] - ctx.n[:medium] - ctx.n[:large])
         seedlings = p.emergence * ctx.n[:seed_bank] +
-                    escaping(ctx) * p.establishment * sum(bolters[j] * p.seeds[j] * ctx.n[rosettes[j]] for j in 1:3)
+            escaping(ctx) * p.establishment * sum(bolters[j] * p.seeds[j] * ctx.n[rosettes[j]] for j in 1:3)
         return seedlings > 0 ? free / (free + seedlings) : 1.0
     end
-    net = respond(life, :emerging => open_ground, :establishing => open_ground,
-                  :seed_rain => escaping, :establishing => escaping)
+    net = respond(
+        life, :emerging => open_ground, :establishing => open_ground,
+        :seed_rain => escaping, :establishing => escaping
+    )
     net = births(net, :seed_rain, :establishing)
 
     # early heads of the plants that bolt, in heads of `seeds_per_head` seeds
     early = [bolters[j] * p.exposed * p.seeds[j] / p.seeds_per_head for j in 1:3]
-    occupies = Pair{Symbol, Any}[:heads => [rosettes[j] => p.attraction * early[j] for j in 1:3],
-                                 :rearing => [rosettes[j] => p.weevils_per_head * early[j] for j in 1:3]]
+    occupies = Pair{Symbol, Any}[
+        :heads => [rosettes[j] => p.attraction * early[j] for j in 1:3],
+        :rearing => [rosettes[j] => p.weevils_per_head * early[j] for j in 1:3],
+    ]
     return species(name, net; occupies, reads = [:eggs])
 end
 
@@ -239,7 +257,8 @@ const WEEVIL_PARAMETERS = (
     # new adult to the next spring. Cages gave 0.03 to 0.29 (Smith 1982) and 0.48 (Kok 1976, abstract). Calibrated within
     # that range so that the weevils reared in a Platte thistle head that flowers settle at 5, the number found at Arapaho
     # Prairie in 1995 and 1996 (Louda 1998); 3.3 were found over 108 sites (Rand & Louda 2006)
-    overwintering = 0.11)
+    overwintering = 0.11,
+)
 
 """
     flowerhead_weevil(; parameters = WEEVIL_PARAMETERS, name = :weevil)

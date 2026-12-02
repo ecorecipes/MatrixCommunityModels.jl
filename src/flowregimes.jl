@@ -19,7 +19,8 @@ const FLOW_INVERTEBRATES = (
     mayfly = (r = 0.23, h = 0.02, g = 0.01, Kd = 100.0, Kb = 40.0),      # Fallceon, fast life cycle
     dragonfly = (r = 0.08, h = 0.01, g = 0.01, Kd = 100.0, Kb = 40.0),   # Progomphus, slow life cycle
     ostracod = (r = 0.16, h = 0.05, g = 0.01, Kd = 40.0, Kb = 100.0),    # flood-averse
-    Qmin = 5.0, a = 100.0)
+    Qmin = 5.0, a = 100.0,
+)
 
 _flood_effect(Q, Qmin, a) = Q < Qmin ? 0.0 : (Q - Qmin) / (a + (Q - Qmin))
 
@@ -46,8 +47,10 @@ depends on the day's environment (see [`invertebrate_flows`](@ref)):
 Stepping a day at a time gives the closed form of McMullen et al. (2017) used in the authors' code, which solves
 each inter-flood interval at once.
 """
-function flood_invertebrate(name::Symbol; parameters = FLOW_INVERTEBRATES[name], Qmin::Real = FLOW_INVERTEBRATES.Qmin,
-                            a::Real = FLOW_INVERTEBRATES.a)
+function flood_invertebrate(
+        name::Symbol; parameters = FLOW_INVERTEBRATES[name], Qmin::Real = FLOW_INVERTEBRATES.Qmin,
+        a::Real = FLOW_INVERTEBRATES.a
+    )
     p = parameters
     life = ValuedProjectionNet([:N], :living => [(:N => :N) => 1.0])
     function today(ctx)
@@ -75,8 +78,10 @@ relaxes towards the value before the flood rather than towards `Kb`, although wi
 grows under a carrying capacity that relaxes towards `Kb`. `corrected = false` (the default) reproduces the code;
 `corrected = true` carries forward the carrying capacity that the population grew under.
 """
-function invertebrate_flows(t::AbstractVector{<:Integer}, Q::AbstractVector{<:Real}; invertebrates = FLOW_INVERTEBRATES,
-                            corrected::Bool = false)
+function invertebrate_flows(
+        t::AbstractVector{<:Integer}, Q::AbstractVector{<:Real}; invertebrates = FLOW_INVERTEBRATES,
+        corrected::Bool = false
+    )
     length(t) == length(Q) || throw(DimensionMismatch("need one flow per day"))
     taxa = Tuple(k for k in keys(invertebrates) if invertebrates[k] isa NamedTuple)
     Qmin, a = invertebrates.Qmin, invertebrates.a
@@ -126,8 +131,10 @@ const TONKIN_SCENARIOS = (:plants, :fish, :invertebrates, :natural)
 Negative binomial distributions, `(size, mu)`, from which the authors' code draws the initial adult biomass (g) of
 each fish species in each of its 100 iterations (juveniles and subadults start at zero).
 """
-const TONKIN_FISH_INITIAL = (CACL = (1.52, 5284.0), GIRO = (0.44, 2376.0), LECY = (0.34, 164.0),
-                             CAIN = (1.33, 34068.0), MIDO = (0.66, 4202.0), CYLU = (1.78, 238.0), AMNA = (0.36, 1306.0))
+const TONKIN_FISH_INITIAL = (
+    CACL = (1.52, 5284.0), GIRO = (0.44, 2376.0), LECY = (0.34, 164.0),
+    CAIN = (1.33, 34068.0), MIDO = (0.66, 4202.0), CYLU = (1.78, 238.0), AMNA = (0.36, 1306.0),
+)
 
 """
     tonkin_scenario(scenario; years = 200, invertebrate_years = 30, corrected = false)
@@ -147,14 +154,18 @@ authors' match between corresponding floods on the two rivers: a bankfull flood 
 on the Bill Williams, a large flood 700 cfs and 215 m³/s, and 0.35 lies between the two ratios. The designed floods
 use it too (`700 * 0.35`).
 """
-function tonkin_scenario(scenario::Symbol; years::Integer = 200, invertebrate_years::Integer = 30, corrected::Bool = false,
-                         path = joinpath(DATA_DIR, "verde_fish", "naturalflow_long.csv"))
+function tonkin_scenario(
+        scenario::Symbol; years::Integer = 200, invertebrate_years::Integer = 30, corrected::Bool = false,
+        path = joinpath(DATA_DIR, "verde_fish", "naturalflow_long.csv")
+    )
     scenario in TONKIN_SCENARIOS || throw(ArgumentError("scenario must be one of $(TONKIN_SCENARIOS)"))
     cycle(v) = [v[mod(k - 1, length(v)) + 1] for k in 1:years]
     if scenario === :plants
         flood, drought = cycle([0, 0, 0, 0, 0, 1]), cycle([0, 0, 0, 0, 1, 0])
-        fishyears = [(SP_highflood = f, SU_highflood = 0, medflood = 0, drought = d, nonevent = 1 - f - d)
-                     for (f, d) in zip(flood, drought)]
+        fishyears = [
+            (SP_highflood = f, SU_highflood = 0, medflood = 0, drought = d, nonevent = 1 - f - d)
+                for (f, d) in zip(flood, drought)
+        ]
     elseif scenario === :fish
         flood, drought = fill(1, years), fill(0, years)
         fishyears = fill((SP_highflood = 1, SU_highflood = 0, medflood = 0, drought = 0, nonevent = 0), years)
@@ -164,22 +175,32 @@ function tonkin_scenario(scenario::Symbol; years::Integer = 200, invertebrate_ye
     else
         rows = [parse.(Int, split(replace(l, "\"" => ""), ",")) for l in readlines(path)[2:end]]
         rows = cycle([r for r in rows if r[1] <= 2008])
-        fishyears = [(SP_highflood = r[3], SU_highflood = r[4], medflood = r[5], drought = r[6], nonevent = r[7])
-                     for r in rows]
+        fishyears = [
+            (SP_highflood = r[3], SU_highflood = r[4], medflood = r[5], drought = r[6], nonevent = r[7])
+                for r in rows
+        ]
         flood, drought = [r[3] for r in rows], [r[6] for r in rows]
     end
-    riparian = [(year = k, flood = Float64(flood[k]), drought = Float64(drought[k]),
-                 nonflood = flood[k] + drought[k] == 1 ? 0.0 : 1.0,
-                 cprop = 0.9, tprop = 0.4, decline = 1.0, tdecline = 1.0) for k in 1:years]
+    riparian = [
+        (
+            year = k, flood = Float64(flood[k]), drought = Float64(drought[k]),
+            nonflood = flood[k] + drought[k] == 1 ? 0.0 : 1.0,
+            cprop = 0.9, tprop = 0.4, decline = 1.0, tdecline = 1.0,
+        ) for k in 1:years
+    ]
     days = 365 * invertebrate_years
     t, Q = scenario === :invertebrates ? flood_pulses(365 / 4, 50, days) :
-           scenario === :fish ? flood_pulses(365, 700 * 0.35, days) :
-           scenario === :plants ? flood_pulses(365 * 6, 700 * 0.35, days) :
-           ([mod(k - 1, 365) < 200 ? mod(k - 1, 365) + 1 : mod(k - 1, 365) - 199 for k in 1:days],
-            [mod(k - 1, 365) < 200 ? 1134 * 0.35 : 459 * 0.35 for k in 1:days])
+        scenario === :fish ? flood_pulses(365, 700 * 0.35, days) :
+        scenario === :plants ? flood_pulses(365 * 6, 700 * 0.35, days) :
+        (
+            [mod(k - 1, 365) < 200 ? mod(k - 1, 365) + 1 : mod(k - 1, 365) - 199 for k in 1:days],
+            [mod(k - 1, 365) < 200 ? 1134 * 0.35 : 459 * 0.35 for k in 1:days],
+        )
     riparian_n0 = [g => 3978 .* RIPARIAN_GUILDS[g].den for g in (:C, :T, :W, :S, :M)]
-    return (riparian = riparian, fish = fishyears, invertebrates = invertebrate_flows(t, Q; corrected),
-            riparian_n0 = riparian_n0, invertebrate_n0 = [:mayfly => [50.0], :dragonfly => [50.0], :ostracod => [50.0]])
+    return (
+        riparian = riparian, fish = fishyears, invertebrates = invertebrate_flows(t, Q; corrected),
+        riparian_n0 = riparian_n0, invertebrate_n0 = [:mayfly => [50.0], :dragonfly => [50.0], :ostracod => [50.0]],
+    )
 end
 
 """
@@ -189,8 +210,12 @@ The mayfly, dragonfly and ostracod of Tonkin et al. (2021), each a [`flood_inver
 one community. They share no pool.
 """
 flow_invertebrates(; invertebrates = FLOW_INVERTEBRATES) =
-    community((flood_invertebrate(x; parameters = invertebrates[x], Qmin = invertebrates.Qmin, a = invertebrates.a)
-               for x in (:mayfly, :dragonfly, :ostracod))...)
+    community(
+    (
+        flood_invertebrate(x; parameters = invertebrates[x], Qmin = invertebrates.Qmin, a = invertebrates.a)
+            for x in (:mayfly, :dragonfly, :ostracod)
+    )...
+)
 
 # a gamma variate of shape k and scale 1 (Marsaglia & Tsang 2000, with the boost for k < 1)
 function _rand_gamma(rng, k::Real)
@@ -204,6 +229,7 @@ function _rand_gamma(rng, k::Real)
         u = rand(rng)
         log(u) < x^2 / 2 + d - d * v + d * log(v) && return d * v
     end
+    return
 end
 
 """
@@ -214,8 +240,10 @@ from the negative binomial distribution of [`TONKIN_FISH_INITIAL`](@ref) (a Pois
 mean), juveniles and subadults zero. Returns `species => [0, 0, adults]` pairs for [`verde_fish_model`](@ref).
 """
 function tonkin_fish_start(rng)
-    return [Symbol(sp) => begin
-                size, mu = TONKIN_FISH_INITIAL[Symbol(sp)]
-                [0.0, 0.0, Float64(StructuredPopulationCore.rand_poisson(rng, mu / size * _rand_gamma(rng, size)))]
-            end for sp in VERDE_SPECIES]
+    return [
+        Symbol(sp) => begin
+            size, mu = TONKIN_FISH_INITIAL[Symbol(sp)]
+            [0.0, 0.0, Float64(StructuredPopulationCore.rand_poisson(rng, mu / size * _rand_gamma(rng, size)))]
+        end for sp in VERDE_SPECIES
+    ]
 end

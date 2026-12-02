@@ -56,30 +56,39 @@ const CHYTRID_SITES = (
     # test/reference/python/run_bd_reference.py, and written to full precision; the fixed values are those of the
     # same files (base_params) and of code/model_params/*_params/spp_params_*.yml. The temperature ranges are those of
     # ccs_simulation.py (PA, LA, TN) and of dod_dict in model_analysis.ipynb (VT).
-    PA = (location = "Pennsylvania", host = "northern leopard frog, Rana pipiens", model = :a_temp,
-          temperature = (4.0, 25.0), s0 = 0.995, sI = 1.0, a = 3.841640984857781, a_temp = -0.1991081815756661,
-          b = 0.5, sigma = 3.2578534407782054, mu_l = 3.7563388668845272, sigma_l = 1.15,
-          beta = 4.484275304986494e-6, beta_temp = 0.0, shedding = 1.0, fecundity = 600.0, K = 4.0,
-          larval_period = 90.0, breeding = (75, 150), aquatic = false, hibernation = true,
-          hibernation_aquatic = true, hibernation_period = (315, 75)),
-    LA = (location = "Louisiana", host = "southern leopard frog, Rana sphenocephala", model = :both_model,
-          temperature = (4.0, 30.0), s0 = 0.995, sI = 1.0, a = 4.735916942098988, a_temp = -0.18545828052298247,
-          b = 0.5, sigma = 3.1932051958809797, mu_l = 1.1366182325776504, sigma_l = 1.15,
-          beta = 4.599782063576056e-5, beta_temp = -1.1619552789892564, shedding = 1.0, fecundity = 600.0, K = 4.0,
-          larval_period = 57.0, breeding = (30, 120), aquatic = false, hibernation = false,
-          hibernation_aquatic = true, hibernation_period = (315, 105)),
-    TN = (location = "Tennessee", host = "southern leopard frog, Rana sphenocephala", model = :a_temp,
-          temperature = (4.0, 27.0), s0 = 0.995, sI = 1.0, a = 4.338111459822141, a_temp = -0.12211014135261514,
-          b = 0.5, sigma = 2.2745905992529565, mu_l = 3.276549945988139, sigma_l = 1.15,
-          beta = 2.5608012692579595e-5, beta_temp = 0.0, shedding = 1.0, fecundity = 600.0, K = 4.0,
-          larval_period = 90.0, breeding = (30, 150), aquatic = false, hibernation = false,
-          hibernation_aquatic = true, hibernation_period = (315, 105)),
-    VT = (location = "Vermont", host = "northern leopard frog, Rana pipiens", model = :a_temp,
-          temperature = (4.0, 25.0), s0 = 0.995, sI = 1.0, a = 4.524309246640505, a_temp = -0.1716974641899735,
-          b = 0.5, sigma = 2.8620117581975477, mu_l = 1.232608088353262, sigma_l = 1.15,
-          beta = 3.3442725913792966e-8, beta_temp = 0.0, shedding = 1.0, fecundity = 600.0, K = 4.0,
-          larval_period = 90.0, breeding = (105, 150), aquatic = false, hibernation = true,
-          hibernation_aquatic = true, hibernation_period = (315, 105)))
+    PA = (
+        location = "Pennsylvania", host = "northern leopard frog, Rana pipiens", model = :a_temp,
+        temperature = (4.0, 25.0), s0 = 0.995, sI = 1.0, a = 3.841640984857781, a_temp = -0.1991081815756661,
+        b = 0.5, sigma = 3.2578534407782054, mu_l = 3.7563388668845272, sigma_l = 1.15,
+        beta = 4.484275304986494e-6, beta_temp = 0.0, shedding = 1.0, fecundity = 600.0, K = 4.0,
+        larval_period = 90.0, breeding = (75, 150), aquatic = false, hibernation = true,
+        hibernation_aquatic = true, hibernation_period = (315, 75),
+    ),
+    LA = (
+        location = "Louisiana", host = "southern leopard frog, Rana sphenocephala", model = :both_model,
+        temperature = (4.0, 30.0), s0 = 0.995, sI = 1.0, a = 4.735916942098988, a_temp = -0.18545828052298247,
+        b = 0.5, sigma = 3.1932051958809797, mu_l = 1.1366182325776504, sigma_l = 1.15,
+        beta = 4.599782063576056e-5, beta_temp = -1.1619552789892564, shedding = 1.0, fecundity = 600.0, K = 4.0,
+        larval_period = 57.0, breeding = (30, 120), aquatic = false, hibernation = false,
+        hibernation_aquatic = true, hibernation_period = (315, 105),
+    ),
+    TN = (
+        location = "Tennessee", host = "southern leopard frog, Rana sphenocephala", model = :a_temp,
+        temperature = (4.0, 27.0), s0 = 0.995, sI = 1.0, a = 4.338111459822141, a_temp = -0.12211014135261514,
+        b = 0.5, sigma = 2.2745905992529565, mu_l = 3.276549945988139, sigma_l = 1.15,
+        beta = 2.5608012692579595e-5, beta_temp = 0.0, shedding = 1.0, fecundity = 600.0, K = 4.0,
+        larval_period = 90.0, breeding = (30, 150), aquatic = false, hibernation = false,
+        hibernation_aquatic = true, hibernation_period = (315, 105),
+    ),
+    VT = (
+        location = "Vermont", host = "northern leopard frog, Rana pipiens", model = :a_temp,
+        temperature = (4.0, 25.0), s0 = 0.995, sI = 1.0, a = 4.524309246640505, a_temp = -0.1716974641899735,
+        b = 0.5, sigma = 2.8620117581975477, mu_l = 1.232608088353262, sigma_l = 1.15,
+        beta = 3.3442725913792966e-8, beta_temp = 0.0, shedding = 1.0, fecundity = 600.0, K = 4.0,
+        larval_period = 90.0, breeding = (105, 150), aquatic = false, hibernation = true,
+        hibernation_aquatic = true, hibernation_period = (315, 105),
+    ),
+)
 
 """
     CHYTRID_ZOOSPORE_SURVIVAL
@@ -147,8 +156,10 @@ The environments of `steps` weekly steps at `site`, as [`leopard_frog`](@ref) an
 [`chytrid_temperature`](@ref) on that day. Day 0 is the coldest day of the year.
 """
 chytrid_environment(site, steps::Integer; start::Integer = 0) =
-    [(day = start + _CHYTRID_STEP * (k - 1), temperature = chytrid_temperature(site, start + _CHYTRID_STEP * (k - 1)))
-     for k in 1:steps]
+    [
+    (day = start + _CHYTRID_STEP * (k - 1), temperature = chytrid_temperature(site, start + _CHYTRID_STEP * (k - 1)))
+        for k in 1:steps
+]
 
 """
     chytrid_load_stage(; cells = 300, range = (-20.0, 25.0))
@@ -222,20 +233,28 @@ function leopard_frog(site; area::Real = 500.0, cells::Integer = 300, name::Symb
     infection(ctx) = water(ctx) ? 1 - exp(-(s.beta / area) * exp(s.beta_temp * centred(ctx)) * ctx.pool.zoospores) : 0.0
     damping(ctx) = exp(-(exp(s.K) / area) * ctx.pool[crowding])
 
-    life = kernel_net([:tadpole, :susceptible, load],
+    life = kernel_net(
+        [:tadpole, :susceptible, load],
         :developing => [(:tadpole => :tadpole) => tadpole_survival * (1 - metamorphosis)],
         :metamorphosing => [(:tadpole => :susceptible) => tadpole_survival * metamorphosis],
         :escaping => [(:susceptible => :susceptible) => s.s0],
         :infecting => [(:susceptible => :load) => responsive(ctx -> (y -> s.s0 * in_cell(y, start_load(ctx))))],
-        :growing => [(:load => :load) =>
-            responsive(ctx -> ((y, x) -> infected_survival * (1 - losing(x)) * in_cell(y, start_load(ctx) + s.b * x)))],
+        :growing => [
+            (:load => :load) =>
+                responsive(ctx -> ((y, x) -> infected_survival * (1 - losing(x)) * in_cell(y, start_load(ctx) + s.b * x))),
+        ],
         :clearing => [(:load => :susceptible) => x -> infected_survival * losing(x)],
-        :breeding => [(:susceptible => :tadpole) => s.fecundity, (:load => :tadpole) => x -> s.fecundity])
-    net = births(respond(life,
-        :metamorphosing => damping,
-        :escaping => ctx -> 1 - infection(ctx),
-        :infecting => infection,
-        :breeding => ctx -> _chytrid_breeding_now(s, ctx.env.day) ? 1.0 : 0.0), :breeding)
+        :breeding => [(:susceptible => :tadpole) => s.fecundity, (:load => :tadpole) => x -> s.fecundity]
+    )
+    net = births(
+        respond(
+            life,
+            :metamorphosing => damping,
+            :escaping => ctx -> 1 - infection(ctx),
+            :infecting => infection,
+            :breeding => ctx -> _chytrid_breeding_now(s, ctx.env.day) ? 1.0 : 0.0
+        ), :breeding
+    )
 
     frogs = vcat([:susceptible => 1.0], trait_weights(load, x -> 1.0))
     shed = s.shedding .* exp.(meshpoints(load))
@@ -255,8 +274,10 @@ zoospores are the pool `zoospores`, which hosts read to know how many they meet.
 """
 function chytrid_zoospores(; survival = CHYTRID_ZOOSPORE_SURVIVAL, name::Symbol = :zoospores)
     alive(T) = survival.maxsurv / (1 + exp((T - survival.ld50) / survival.s))
-    pool = respond(ValuedProjectionNet([:zoospores], :surviving => [(:zoospores => :zoospores) => 1.0]),
-                   :surviving => ctx -> alive(ctx.env.temperature))
+    pool = respond(
+        ValuedProjectionNet([:zoospores], :surviving => [(:zoospores => :zoospores) => 1.0]),
+        :surviving => ctx -> alive(ctx.env.temperature)
+    )
     pool = inflow(pool, :zoospores => ctx -> ctx.pool.shedding)
     return species(name, pool; occupies = [:zoospores => [:zoospores => 1.0]], reads = [:shedding])
 end

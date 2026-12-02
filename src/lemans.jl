@@ -32,8 +32,10 @@ const _LEMANS_DIR = joinpath(DATA_DIR, "lemans")
 _lemans_symbol(name::AbstractString) = Symbol(lowercase(replace(strip(name), " " => "_")))
 
 function _lemans_north_sea(dir)
-    table(file) = (lines = [split(l, ",") for l in readlines(joinpath(dir, file)) if !isempty(strip(l))];
-        (String.(lines[1]), lines[2:end]))
+    table(file) = (
+        lines = [split(l, ",") for l in readlines(joinpath(dir, file)) if !isempty(strip(l))];
+        (String.(lines[1]), lines[2:end])
+    )
     num(x) = parse(Float64, x)
     sh, rows = table("north_sea_species.csv")
     col(name) = (j = findfirst(==(name), sh); j === nothing ? throw(ArgumentError("column $name missing")) : [r[j] for r in rows])
@@ -43,11 +45,13 @@ function _lemans_north_sea(dir)
     [String(r[1]) for r in drows] == names || throw(ArgumentError("the diet matrix does not list the predators in order"))
     diet = [parse(Int, drows[i][j + 1]) == 1 for i in eachindex(names), j in eachindex(names)]
     _, orows = table("north_sea_other_food.csv")
-    return (species = _lemans_symbol.(names), names = names,
-            Linf = num.(col("Linf")), W_a = num.(col("W_a")), W_b = num.(col("W_b")), k = num.(col("k")),
-            Lmat = num.(col("Lmat")), a = num.(col("a")), b = num.(col("b")),
-            gear = _lemans_symbol.(col("gear")), max_catchability = num.(col("max_catchability")),
-            eta = num.(col("eta")), L50 = num.(col("L50")), diet = diet, other = num(only(only(orows))))
+    return (
+        species = _lemans_symbol.(names), names = names,
+        Linf = num.(col("Linf")), W_a = num.(col("W_a")), W_b = num.(col("W_b")), k = num.(col("k")),
+        Lmat = num.(col("Lmat")), a = num.(col("a")), b = num.(col("b")),
+        gear = _lemans_symbol.(col("gear")), max_catchability = num.(col("max_catchability")),
+        eta = num.(col("eta")), L50 = num.(col("L50")), diet = diet, other = num(only(only(orows))),
+    )
 end
 
 """
@@ -122,10 +126,12 @@ falling with length, background mortality `"std_RNM"`). A `NamedTuple` with
 rather than a standard deviation. LeMaRns computes the growth efficiency of the last length
 class with a fixed 0.5 in place of `growth_eff`; the two agree at the default.
 """
-function lemans_parameters(data = LEMANS_NORTH_SEA; classes::Integer = 32, dt::Real = 0.1, pred_mu::Real = -2.25,
-                           pred_sigma::Real = 0.5, other::Real = data.other, kappa::Real = 10.0, Nmort::Real = 0.8,
-                           prop::Real = 0.75, growth_eff::Real = 0.5, growth_eff_decay::Real = 0.11, eps::Real = 1e-5,
-                           selectivity_at::Symbol = :upper)
+function lemans_parameters(
+        data = LEMANS_NORTH_SEA; classes::Integer = 32, dt::Real = 0.1, pred_mu::Real = -2.25,
+        pred_sigma::Real = 0.5, other::Real = data.other, kappa::Real = 10.0, Nmort::Real = 0.8,
+        prop::Real = 0.75, growth_eff::Real = 0.5, growth_eff_decay::Real = 0.11, eps::Real = 1.0e-5,
+        selectivity_at::Symbol = :upper
+    )
     dt > 0 || throw(ArgumentError("the time step dt must be positive"))
     selectivity_at in (:upper, :mid) || throw(ArgumentError("selectivity_at must be :upper or :mid, got :$selectivity_at"))
     pred_sigma > 0 || throw(ArgumentError("pred_sigma must be positive"))
@@ -141,6 +147,7 @@ function lemans_parameters(data = LEMANS_NORTH_SEA; classes::Integer = 32, dt::R
     function one(i)
         Linf, k = data.Linf[i], data.k[i]
         m = findlast(<(Linf), lower)
+        m === nothing && throw(ArgumentError("no length class below Linf = $Linf for species :$(data.species[i])"))
         crossing = [j < m ? log((Linf - lower[j]) / (Linf - upper[j])) / k : 0.0 for j in 1:m]
         leaving = [t > 0 ? dt / t : 0.0 for t in crossing]
         # the last class holds fish between its lower bound and Linf: its weight is taken half way
@@ -156,12 +163,14 @@ function lemans_parameters(data = LEMANS_NORTH_SEA; classes::Integer = 32, dt::R
         natural = [j >= first_dying ? Nmort * dt : 0.0 for j in 1:m]
         selected = [1 / (1 + exp(-data.eta[i] * (L - data.L50[i]))) for L in (selectivity_at === :upper ? upper : mid)]
         selected ./= maximum(selected)
-        selected[selected .< 1e-5] .= 0.0
+        selected[selected .< 1.0e-5] .= 0.0
         catchability = data.max_catchability[i] .* selected[1:m]
-        return (name = data.names[i], stage = ContinuousStage(:length, 0.0, m * width, m), classes = m,
-                Linf = Linf, weight = weight, leaving = leaving, ration = ration, mature = mature,
-                spawners = mature .* weight, natural = natural, catchability = catchability,
-                gear = data.gear[i], a = data.a[i], b = data.b[i])
+        return (
+            name = data.names[i], stage = ContinuousStage(:length, 0.0, m * width, m), classes = m,
+            Linf = Linf, weight = weight, leaving = leaving, ration = ration, mature = mature,
+            spawners = mature .* weight, natural = natural, catchability = catchability,
+            gear = data.gear[i], a = data.a[i], b = data.b[i],
+        )
     end
     fish = [one(i) for i in 1:nsp]
     predators = [(data.species[i], j) for i in 1:nsp for j in 1:fish[i].classes]
@@ -172,6 +181,7 @@ function lemans_parameters(data = LEMANS_NORTH_SEA; classes::Integer = 32, dt::R
     S = zeros(length(predators), sum(f.classes for f in fish))
     for (r, (sp, j)) in enumerate(predators)
         i = findfirst(==(sp), data.species)
+        i === nothing && throw(ArgumentError("unknown species :$sp"))
         for s in 1:nsp
             data.diet[i, s] || continue
             S[r, columns[s]] .= [preference(fish[i].weight[j], w) for w in fish[s].weight]
@@ -181,17 +191,19 @@ function lemans_parameters(data = LEMANS_NORTH_SEA; classes::Integer = 32, dt::R
         j == 1 && (S[r, :] .= 0.0)     # the smallest predators eat nothing
     end
     fish = [merge(fish[s], (suitability = S[:, columns[s]],)) for s in 1:nsp]
-    return (species = data.species, names = data.names, gears = unique(data.gear), dt = Float64(dt),
-            lower = lower, upper = upper, mid = mid,
-            fish = NamedTuple{Tuple(data.species)}(Tuple(fish)), predators = predators,
-            other = Float64(other), eps = Float64(eps))
+    return (
+        species = data.species, names = data.names, gears = unique(data.gear), dt = Float64(dt),
+        lower = lower, upper = upper, mid = mid,
+        fish = NamedTuple{Tuple(data.species)}(Tuple(fish)), predators = predators,
+        other = Float64(other), eps = Float64(eps),
+    )
 end
 
 _lemans_fish(p, sp::Symbol) = haskey(p.fish, sp) ? p.fish[sp] :
     throw(ArgumentError("unknown species :$sp; the species are $(join(p.species, ", "))"))
 
 # hockey-stick recruitment: recruits (numbers) for a spawning stock biomass in g, as LeMaRns's rec_hockey
-_lemans_recruits(f, ssb) = min(f.a * ssb / 1e9, f.b) * 1e6
+_lemans_recruits(f, ssb) = min(f.a * ssb / 1.0e9, f.b) * 1.0e6
 
 """
     lemans_fish(p, species)
@@ -231,12 +243,16 @@ function lemans_fish(p, sp::Symbol)
     fish = f.stage
     cells = stage_names(fish)
     m = length(cells)
-    life = ValuedProjectionNet(cells,
+    life = ValuedProjectionNet(
+        cells,
         :staying => [(c => c) => 1 - g for (c, g) in zip(cells, f.leaving)],
         :growing => [(cells[j] => cells[j + 1]) => f.leaving[j] for j in 1:(m - 1)],
         # each g of spawner gives a recruit at the base value; the recruits then stay or grow as the smallest fish do
-        :spawning => vcat([(c => cells[1]) => w * (1 - f.leaving[1]) for (c, w) in zip(cells, f.spawners) if w > 0],
-                          [(c => cells[2]) => w * f.leaving[1] for (c, w) in zip(cells, f.spawners) if w > 0]))
+        :spawning => vcat(
+            [(c => cells[1]) => w * (1 - f.leaving[1]) for (c, w) in zip(cells, f.spawners) if w > 0],
+            [(c => cells[2]) => w * f.leaving[1] for (c, w) in zip(cells, f.spawners) if w > 0]
+        )
+    )
 
     # predation mortality per step of each length class, from the two pools
     predation(pool) = f.suitability' * (pool.ration ./ (pool.prey .+ p.other))
@@ -247,13 +263,17 @@ function lemans_fish(p, sp::Symbol)
     # recruits per g of spawner, which has a limit as the spawning stock falls to zero
     function per_gram(ctx)
         ctx.env.recruiting || return 0.0
-        return min(f.a * 1e-3, f.b * 1e6 / spawning_stock(ctx.n))
+        return min(f.a * 1.0e-3, f.b * 1.0e6 / spawning_stock(ctx.n))
     end
 
-    net = births(respond(life,
-        :staying => ctx -> by_trait(fish, surviving(ctx)),
-        :growing => ctx -> by_trait(fish, surviving(ctx)),
-        :spawning => ctx -> per_gram(ctx) * first(surviving(ctx))), :spawning)
+    net = births(
+        respond(
+            life,
+            :staying => ctx -> by_trait(fish, surviving(ctx)),
+            :growing => ctx -> by_trait(fish, surviving(ctx)),
+            :spawning => ctx -> per_gram(ctx) * first(surviving(ctx))
+        ), :spawning
+    )
 
     # the species' rows among the predator classes of the community
     rows = [findfirst(==((sp, j)), p.predators) for j in 1:m]
@@ -288,7 +308,7 @@ for each length class, for [`project`](@ref) or `state_vector`: the whole commun
 proportion to their share of that class when each species, spread over its own classes as
 the community is, has a biomass of one.
 """
-function lemans_state(p = lemans_parameters(); intercept::Real = 1e10, slope::Real = -5, species = p.species)
+function lemans_state(p = lemans_parameters(); intercept::Real = 1.0e10, slope::Real = -5, species = p.species)
     total = intercept .* p.mid .^ slope
     # each species spread over its own classes in proportion to `total`, then scaled to a biomass of one
     shape = Dict(sp => total[1:p.fish[sp].classes] ./ sum(total[1:p.fish[sp].classes]) for sp in p.species)
@@ -310,8 +330,10 @@ one such `NamedTuple` for each year; or a function from the year to one.
 function lemans_environment(years::Real; effort = NamedTuple(), dt::Real = 0.1)
     steps = floor(Int, years / dt)
     by_year(y) = effort isa NamedTuple ? effort : effort isa AbstractVector ? effort[y] : effort(y)
-    return [(recruiting = ceil(k * dt) != ceil((k - 1) * dt), effort = by_year(ceil(Int, k * dt)), year = ceil(Int, k * dt))
-            for k in 1:steps]
+    return [
+        (recruiting = ceil(k * dt) != ceil((k - 1) * dt), effort = by_year(ceil(Int, k * dt)), year = ceil(Int, k * dt))
+            for k in 1:steps
+    ]
 end
 
 """

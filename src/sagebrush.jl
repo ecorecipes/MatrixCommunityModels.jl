@@ -21,8 +21,10 @@
 # licence is in data/sagebrush/LICENSE.txt.
 
 const _SAGEBRUSH_CODES = (artr = "ARTR", heco = "HECO", pose = "POSE", pssp = "PSSP")
-const _SAGEBRUSH_NAMES = (artr = "Artemisia tripartita", heco = "Hesperostipa comata",
-                          pose = "Poa secunda", pssp = "Pseudoroegneria spicata")
+const _SAGEBRUSH_NAMES = (
+    artr = "Artemisia tripartita", heco = "Hesperostipa comata",
+    pose = "Poa secunda", pssp = "Pseudoroegneria spicata",
+)
 # the largest genet in the data (cm²) and the number of mesh cells, from IPMdoit's Idaho example
 const _SAGEBRUSH_MESH = (artr = (3000.0, 75), heco = (202.0, 75), pose = (260.0, 50), pssp = (225.0, 50))
 const _SAGEBRUSH_QUADRAT = 10_000.0     # cm²: crowding and cover are computed for a quadrat of 1 m²
@@ -31,11 +33,15 @@ const _SAGEBRUSH_TRUNCATION = -1.61     # recruit sizes are a normal distributio
 
 function _sagebrush_parameters(dir)
     kinds = keys(_SAGEBRUSH_CODES)
-    column(rows, header, name) = (j = findfirst(==(name), header);
-        j === nothing ? throw(ArgumentError("column $name missing")) : [r[j] for r in rows])
+    column(rows, header, name) = (
+        j = findfirst(==(name), header);
+        j === nothing ? throw(ArgumentError("column $name missing")) : [r[j] for r in rows]
+    )
     num(x) = parse(Float64, x)
-    table(file) = (lines = [split(replace(l, "\"" => ""), ",") for l in readlines(joinpath(dir, file))];
-        (lines[1], lines[2:end]))
+    table(file) = (
+        lines = [split(replace(l, "\"" => ""), ",") for l in readlines(joinpath(dir, file))];
+        (lines[1], lines[2:end])
+    )
     rh, rrows = table("recruitment.csv")
     yh, yrows = table("recruitment_years.csv")
     function one(kind)
@@ -45,19 +51,27 @@ function _sagebrush_parameters(dir)
         r = only(row for row in rrows if row[1] == code)
         rcol(name) = num(r[findfirst(==(name), rh)])
         crowding(h, rows) = [num(column(rows, h, "crowd$i")[1]) for i in 1:4]
-        growth = (intercept = num(column(g, gh, "Intercept")[1]), slope = num(column(g, gh, "logarea.t0")[1]),
-                  crowding = crowding(gh, g), alpha = num.(column(g, gh, "alpha")[1:4]),
-                  sigma_a = num(column(g, gh, "sigma.a")[1]), sigma_b = num(column(g, gh, "sigma.b")[1]),
-                  intercept_year = num.(column(g, gh, "Intercept.yr")), slope_year = num.(column(g, gh, "logarea.t0.yr")))
-        survival = (intercept = num(column(s, sh, "Intercept")[1]), slope = num(column(s, sh, "logarea")[1]),
-                    crowding = crowding(sh, s), alpha = num.(column(s, sh, "alpha")[1:4]),
-                    intercept_year = num.(column(s, sh, "Intercept.yr")), slope_year = num.(column(s, sh, "logarea.yr")))
-        recruitment = (intercept = rcol("intercept"),
-                       intercept_year = num.(column(yrows, yh, code)),
-                       crowding = [rcol("crowding_" * c) for c in values(_SAGEBRUSH_CODES)],
-                       size_mean = rcol("size_mean"), size_variance = rcol("size_variance"))
-        return (name = _SAGEBRUSH_NAMES[kind], code = code, largest = _SAGEBRUSH_MESH[kind][1],
-                cells = _SAGEBRUSH_MESH[kind][2], growth = growth, survival = survival, recruitment = recruitment)
+        growth = (
+            intercept = num(column(g, gh, "Intercept")[1]), slope = num(column(g, gh, "logarea.t0")[1]),
+            crowding = crowding(gh, g), alpha = num.(column(g, gh, "alpha")[1:4]),
+            sigma_a = num(column(g, gh, "sigma.a")[1]), sigma_b = num(column(g, gh, "sigma.b")[1]),
+            intercept_year = num.(column(g, gh, "Intercept.yr")), slope_year = num.(column(g, gh, "logarea.t0.yr")),
+        )
+        survival = (
+            intercept = num(column(s, sh, "Intercept")[1]), slope = num(column(s, sh, "logarea")[1]),
+            crowding = crowding(sh, s), alpha = num.(column(s, sh, "alpha")[1:4]),
+            intercept_year = num.(column(s, sh, "Intercept.yr")), slope_year = num.(column(s, sh, "logarea.yr")),
+        )
+        recruitment = (
+            intercept = rcol("intercept"),
+            intercept_year = num.(column(yrows, yh, code)),
+            crowding = [rcol("crowding_" * c) for c in values(_SAGEBRUSH_CODES)],
+            size_mean = rcol("size_mean"), size_variance = rcol("size_variance"),
+        )
+        return (
+            name = _SAGEBRUSH_NAMES[kind], code = code, largest = _SAGEBRUSH_MESH[kind][1],
+            cells = _SAGEBRUSH_MESH[kind][2], growth = growth, survival = survival, recruitment = recruitment,
+        )
     end
     return NamedTuple{kinds}(Tuple(one(k) for k in kinds))
 end
@@ -130,7 +144,7 @@ function _spline_value(s, t::Float64, i::Int)
     end
     a, h = t - s.x[i], s.d[i]
     return s.y[i] + a * (s.slope[i] - h * (2 * s.M[i] + s.M[i + 1]) / 6) + a^2 * s.M[i] / 2 +
-           a^3 * (s.M[i + 1] - s.M[i]) / (6h)
+        a^3 * (s.M[i + 1] - s.M[i]) / (6h)
 end
 
 function _gauss_legendre(n::Int)
@@ -188,8 +202,10 @@ ground: its genets are spread at random and may overlap the focal genet. Crowdin
 species' own genets, which do not overlap the focal genet, depends on their sizes and on
 the focal genet's radius. Both follow IPMdoit (`crowd_overlap`).
 """
-function sagebrush_crowding(kind::Symbol, plants::AbstractVector{<:Real}, cover; parameters = SAGEBRUSH_PARAMETERS,
-                            cells::Integer = _sagebrush_species(parameters, kind).cells)
+function sagebrush_crowding(
+        kind::Symbol, plants::AbstractVector{<:Real}, cover; parameters = SAGEBRUSH_PARAMETERS,
+        cells::Integer = _sagebrush_species(parameters, kind).cells
+    )
     stage = sagebrush_stage(kind; parameters, cells)
     return _sagebrush_crowding(kind, stage, collect(Float64, plants), cover, parameters)
 end
@@ -210,7 +226,7 @@ function _sagebrush_crowding(kind::Symbol, stage::ContinuousStage, plants::Vecto
         W = zeros(length(z), length(kinds))
         for (j, other) in enumerate(kinds)
             W[:, j] .= j == i ? [_own_crowding(r, alpha[j], C, reach, total) for r in radius] :
-                                pi * getproperty(cover, _cover_pool(other)) / alpha[j]
+                pi * getproperty(cover, _cover_pool(other)) / alpha[j]
         end
         return W
     end
@@ -273,9 +289,11 @@ three vital rates, so that the species responds to its own crowding and cover al
 `parameters` can be any set in the form of `SAGEBRUSH_PARAMETERS`, such as a site of
 [`GRASSLAND_PARAMETERS`](@ref); `kind` is then one of its species.
 """
-function sagebrush_plant(kind::Symbol; parameters = SAGEBRUSH_PARAMETERS,
-                         cells::Integer = _sagebrush_species(parameters, kind).cells,
-                         niche_differences = true, interactions::Bool = true, name::Symbol = kind)
+function sagebrush_plant(
+        kind::Symbol; parameters = SAGEBRUSH_PARAMETERS,
+        cells::Integer = _sagebrush_species(parameters, kind).cells,
+        niche_differences = true, interactions::Bool = true, name::Symbol = kind
+    )
     p = _sagebrush_species(parameters, kind)
     kinds = collect(keys(parameters))
     i = findfirst(==(kind), kinds)
@@ -307,10 +325,12 @@ function sagebrush_plant(kind::Symbol; parameters = SAGEBRUSH_PARAMETERS,
             return alive[j] * _normal_density(y, μ, sqrt(g.sigma_a * exp(g.sigma_b * μ)))
         end
     end
-    life = kernel_net(plant,
+    life = kernel_net(
+        plant,
         :growing => responsive(growing),
         # recruits for each cm² of the species' basal area; the response below supplies their number
-        :recruiting => (y, x) -> exp(x) * recruit_size(y))
+        :recruiting => (y, x) -> exp(x) * recruit_size(y)
+    )
 
     # recruits per m² per cm² of the species' basal area: IPMdoit's get_rpa, written without dividing by the
     # species' cover, so that it also holds for a species without genets
@@ -321,8 +341,10 @@ function sagebrush_plant(kind::Symbol; parameters = SAGEBRUSH_PARAMETERS,
     end
     net = births(respond(life, :recruiting => recruiting), :recruiting)
     own = _cover_pool(kind)
-    return species(name, net; occupies = [own => trait_weights(plant, u -> exp(u) / _SAGEBRUSH_QUADRAT)],
-                   reads = [_cover_pool(k) for k in kinds if k != kind])
+    return species(
+        name, net; occupies = [own => trait_weights(plant, u -> exp(u) / _SAGEBRUSH_QUADRAT)],
+        reads = [_cover_pool(k) for k in kinds if k != kind]
+    )
 end
 
 """
@@ -332,8 +354,10 @@ end
 The four plants of [`sagebrush_plant`](@ref) composed through their cover pools, or those
 named in `kinds`.
 """
-sagebrush_community(; parameters = SAGEBRUSH_PARAMETERS, niche_differences = true, interactions::Bool = true,
-                    kinds = keys(parameters)) =
+sagebrush_community(;
+    parameters = SAGEBRUSH_PARAMETERS, niche_differences = true, interactions::Bool = true,
+    kinds = keys(parameters)
+) =
     community((sagebrush_plant(k; parameters, niche_differences, interactions) for k in kinds)...)
 
 """
@@ -345,8 +369,10 @@ of the mesh, `density` genets per m² for each unit of log area, which is how th
 example of IPMdoit starts its runs. With `cover` (a share of the ground) the same shape is
 scaled to that cover.
 """
-function sagebrush_state(kind::Symbol; density::Real = 0.001, cover = nothing, parameters = SAGEBRUSH_PARAMETERS,
-                         cells::Integer = _sagebrush_species(parameters, kind).cells)
+function sagebrush_state(
+        kind::Symbol; density::Real = 0.001, cover = nothing, parameters = SAGEBRUSH_PARAMETERS,
+        cells::Integer = _sagebrush_species(parameters, kind).cells
+    )
     stage = sagebrush_stage(kind; parameters, cells)
     n = fill(Float64(density) * step_size(stage), length(stage))
     cover === nothing && return n

@@ -26,8 +26,10 @@ describe one pass around the cycle.
 `tol`; find the point first with [`periodic_point`](@ref) (which also finds unstable points)
 or [`equilibrium`](@ref). `h` is the relative step of the central differences.
 """
-function linearise(c::OpenCommunity, n::AbstractVector, env; period::Integer = 1, check::Bool = true,
-                   tol::Real = 1e-8, h::Real = 1e-6)
+function linearise(
+        c::OpenCommunity, n::AbstractVector, env; period::Integer = 1, check::Bool = true,
+        tol::Real = 1.0e-8, h::Real = 1.0e-6
+    )
     period >= 1 || throw(ArgumentError("period must be at least 1, got $period"))
     x = collect(Float64, state_vector(c, n))
     k = length(x)
@@ -38,9 +40,12 @@ function linearise(c::OpenCommunity, n::AbstractVector, env; period::Integer = 1
     end
     if check
         gap = maximum(abs.(y .- x) ./ max.(abs.(x), 1.0))
-        gap <= tol || throw(ArgumentError(
-            "the state does not return to itself after $period step(s) (relative change $gap > tol = $tol); " *
-            "find a fixed point with `periodic_point` or `equilibrium`, or pass `check = false`"))
+        gap <= tol || throw(
+            ArgumentError(
+                "the state does not return to itself after $period step(s) (relative change $gap > tol = $tol); " *
+                    "find a fixed point with `periodic_point` or `equilibrium`, or pass `check = false`"
+            )
+        )
     end
     return ResilienceCore.DiscreteJacobian(J, x)
 end
@@ -79,9 +84,15 @@ function periodic_operator(invader::OpenCommunity, pool::NamedTuple, envs)
     isempty(envs) && throw(ArgumentError("envs must hold at least one environment"))
     net, _ = _rare_context(invader, pool, first(envs))
     w = _state_weights(net)
-    return ResilienceCore.PeriodicOperator([ResilienceCore.ProjectionMatrix(_density_coordinates(_rare_matrix(invader, pool, env), w);
-                                                                            weights = w)
-                                            for env in envs])
+    return ResilienceCore.PeriodicOperator(
+        [
+            ResilienceCore.ProjectionMatrix(
+                _density_coordinates(_rare_matrix(invader, pool, env), w);
+                weights = w
+            )
+                for env in envs
+        ]
+    )
 end
 
 """
@@ -130,7 +141,7 @@ Loading both this package and EcologicalResilience.jl leaves names that differ b
 such as `equilibrium` and `subcommunity`: qualify them, as in
 `MatrixCommunityModels.equilibrium`.
 """
-struct MCMState{C<:OpenCommunity,E}
+struct MCMState{C <: OpenCommunity, E}
     community::C
     n::Vector{Float64}
     env::E
@@ -145,9 +156,11 @@ struct MCMState{C<:OpenCommunity,E}
     maxiter::Int
 end
 
-function MCMState(c::OpenCommunity, n::AbstractVector, env; press::Symbol = :hazard, removal_scale = 1.0,
-                  settle::Bool = true, newton::Bool = true, extinct::Real = 1e-6, tol::Real = 1e-10,
-                  maxiter::Integer = 100_000)
+function MCMState(
+        c::OpenCommunity, n::AbstractVector, env; press::Symbol = :hazard, removal_scale = 1.0,
+        settle::Bool = true, newton::Bool = true, extinct::Real = 1.0e-6, tol::Real = 1.0e-10,
+        maxiter::Integer = 100_000
+    )
     press in (:hazard, :removal) || throw(ArgumentError("press must be :hazard or :removal, got :$press"))
     S = length(c.names)
     scale = removal_scale isa Real ? fill(Float64(removal_scale), S) : collect(Float64, removal_scale)
@@ -159,9 +172,12 @@ function MCMState(c::OpenCommunity, n::AbstractVector, env; press::Symbol = :haz
     s = MCMState(c, x, env, ones(S), alive, true, press, scale, newton, Float64(extinct), Float64(tol), Int(maxiter))
     settle || return s
     t = _settled(s; newton = newton)
-    t.converged || throw(ArgumentError(
-        "no fixed point reached from this state in $maxiter steps: the dynamics may cycle or be chaotic. " *
-        "Analyse a cycle with `linearise(c, n, env; period = k)`, or pass `settle = false`"))
+    t.converged || throw(
+        ArgumentError(
+            "no fixed point reached from this state in $maxiter steps: the dynamics may cycle or be chaotic. " *
+                "Analyse a cycle with `linearise(c, n, env; period = k)`, or pass `settle = false`"
+        )
+    )
     return t
 end
 
@@ -173,8 +189,10 @@ function _zero_absent!(x, c, alive)
 end
 
 _copy(s::MCMState; n = copy(s.n), factors = s.factors, alive = copy(s.alive), converged = s.converged) =
-    MCMState(s.community, n, s.env, collect(Float64, factors), alive, converged, s.press, s.removal_scale, s.newton,
-             s.extinct, s.tol, s.maxiter)
+    MCMState(
+    s.community, n, s.env, collect(Float64, factors), alive, converged, s.press, s.removal_scale, s.newton,
+    s.extinct, s.tol, s.maxiter
+)
 
 # fraction of species i removed after each step under press = :removal
 _removed(s::MCMState, i) = min(s.removal_scale[i] * (s.factors[i] - 1), 1.0)
@@ -205,10 +223,12 @@ function _step(s::MCMState, n::AbstractVector)
 end
 
 _present_states(s::MCMState) =
-    reduce(vcat, (collect(s.community.layout[sp]) for (i, sp) in enumerate(s.community.names) if s.alive[i]);
-           init = Int[])
+    reduce(
+    vcat, (collect(s.community.layout[sp]) for (i, sp) in enumerate(s.community.names) if s.alive[i]);
+    init = Int[]
+)
 
-function _step_jacobian(s::MCMState, n::AbstractVector, idx::AbstractVector{<:Integer}; h::Real = 1e-6)
+function _step_jacobian(s::MCMState, n::AbstractVector, idx::AbstractVector{<:Integer}; h::Real = 1.0e-6)
     J = zeros(length(idx), length(idx))
     for (col, j) in enumerate(idx)
         d = h * max(abs(n[j]), 1.0)
@@ -276,7 +296,7 @@ function _settled(s::MCMState; newton::Bool = s.newton, tol::Real = s.tol, maxit
 end
 
 _steady(s::MCMState, steady) = steady === nothing ? (tol = s.tol, maxiter = s.maxiter) :
-                                (tol = get(steady, :tol, s.tol), maxiter = get(steady, :maxiter, s.maxiter))
+    (tol = get(steady, :tol, s.tol), maxiter = get(steady, :maxiter, s.maxiter))
 
 ResilienceCore.state(s::MCMState) = [sum(s.n[s.community.layout[sp]]) for sp in s.community.names]
 
@@ -299,14 +319,16 @@ function ResilienceCore.without_species(s::MCMState, i::Integer; steady = nothin
     return _settled(_copy(s; n = n, alive = alive); _steady(s, steady)...)
 end
 
-ResilienceCore.jacobian(s::MCMState; h::Real = 1e-6) = _step_jacobian(s, s.n, _present_states(s); h = h)
+ResilienceCore.jacobian(s::MCMState; h::Real = 1.0e-6) = _step_jacobian(s, s.n, _present_states(s); h = h)
 
 linearise(s::MCMState) = ResilienceCore.DiscreteJacobian(jacobian(s), s.n[_present_states(s)])
 
 function Base.show(io::IO, s::MCMState)
     names = s.community.names[s.alive]
-    print(io, "MCMState(", length(names), " of ", length(s.alive), " species present: ", join(names, ", "),
-          s.press === :hazard ? "" : "; press = :$(s.press)", s.converged ? "" : "; not at a fixed point", ")")
+    return print(
+        io, "MCMState(", length(names), " of ", length(s.alive), " species present: ", join(names, ", "),
+        s.press === :hazard ? "" : "; press = :$(s.press)", s.converged ? "" : "; not at a fixed point", ")"
+    )
 end
 
 # ---------------------------------------------------------------------------
@@ -340,8 +362,11 @@ function _resolve_community_groups(c::OpenCommunity, groups)
             idx_groups[k] = idxs
             gnames[k] = length(sp_list) == 1 ? only(sp_list) : Symbol(join(sp_list, :_))
         end
-        length(seen) == length(c.names) || throw(ArgumentError(
-            "species groups must cover every species in the community; missing $([sp for sp in c.names if !(sp in seen)])"))
+        length(seen) == length(c.names) || throw(
+            ArgumentError(
+                "species groups must cover every species in the community; missing $([sp for sp in c.names if !(sp in seen)])"
+            )
+        )
         return idx_groups, gnames
     elseif groups isa AbstractVector{<:Pair{Symbol, <:AbstractVector{Symbol}}}
         idx_groups = Vector{Vector{Int}}(undef, length(groups))
@@ -359,18 +384,26 @@ function _resolve_community_groups(c::OpenCommunity, groups)
             idx_groups[k] = idxs
             gnames[k] = gname
         end
-        length(seen) == length(c.names) || throw(ArgumentError(
-            "species groups must cover every species in the community; missing $([sp for sp in c.names if !(sp in seen)])"))
+        length(seen) == length(c.names) || throw(
+            ArgumentError(
+                "species groups must cover every species in the community; missing $([sp for sp in c.names if !(sp in seen)])"
+            )
+        )
         return idx_groups, gnames
     else
-        throw(ArgumentError(
-            "groups must be `nothing`, a vector of integer index groups, a vector of species-name groups, " *
-            "or a vector of `name => members` pairs; got $(typeof(groups))"))
+        throw(
+            ArgumentError(
+                "groups must be `nothing`, a vector of integer index groups, a vector of species-name groups, " *
+                    "or a vector of `name => members` pairs; got $(typeof(groups))"
+            )
+        )
     end
 end
 
-function _resolve_community_weights(A::AbstractMatrix, groups::Vector{Vector{Int}},
-                                    n_vec::Vector{Float64}, weights)
+function _resolve_community_weights(
+        A::AbstractMatrix, groups::Vector{Vector{Int}},
+        n_vec::Vector{Float64}, weights
+    )
     if weights === :uniform
         return ones(Float64, size(A, 1))
     elseif weights === :state
@@ -385,8 +418,11 @@ function _resolve_community_weights(A::AbstractMatrix, groups::Vector{Vector{Int
     elseif weights isa AbstractVector{<:Real}
         return collect(Float64, weights)
     else
-        throw(ArgumentError(
-            "weights must be :auto, :state, :uniform, :pf, or a nonnegative real vector; got $(repr(weights))"))
+        throw(
+            ArgumentError(
+                "weights must be :auto, :state, :uniform, :pf, or a nonnegative real vector; got $(repr(weights))"
+            )
+        )
     end
 end
 
@@ -423,20 +459,24 @@ On an [`OpenCommunity`](@ref) `c` frozen at state `n` and environment `env`:
   `:uniform`, `:pf` (exact Perron–Frobenius right eigenvector), or an explicit real vector
   are also accepted.
 """
-function community_lumping_bound(A::AbstractMatrix,
-                                 groups::AbstractVector{<:AbstractVector{<:Integer}},
-                                 weights::AbstractVector{<:Real} = ones(size(A, 1));
-                                 p::Real = 2,
-                                 pf_tol::Real = 1e-10)
+function community_lumping_bound(
+        A::AbstractMatrix,
+        groups::AbstractVector{<:AbstractVector{<:Integer}},
+        weights::AbstractVector{<:Real} = ones(size(A, 1));
+        p::Real = 2,
+        pf_tol::Real = 1.0e-10
+    )
     return ResilienceCore.lumping_error(A, groups, weights; p = p, pf_tol = pf_tol)
 end
 
-function community_lumping_bound(c::OpenCommunity, n::AbstractVector, env;
-                                 groups = nothing,
-                                 weights = :auto,
-                                 operator::Symbol = :community_matrix,
-                                 p::Real = 2,
-                                 pf_tol::Real = 1e-10)
+function community_lumping_bound(
+        c::OpenCommunity, n::AbstractVector, env;
+        groups = nothing,
+        weights = :auto,
+        operator::Symbol = :community_matrix,
+        p::Real = 2,
+        pf_tol::Real = 1.0e-10
+    )
     n_vec = state_vector(c, n)
     A = _community_lumping_operator(c, n_vec, env, operator)
     idx_groups, _ = _resolve_community_groups(c, groups)
@@ -469,56 +509,72 @@ wrapping `ResilienceCore.lumping_error`, `ResilienceCore.coarsening_bound`, and 
 - `ledger::ResilienceCore.ModelLedger`: compositional provenance ledger carrying
   `bound.error_bound`.
 """
-function coarsen_community(A::AbstractMatrix,
-                           groups::AbstractVector{<:AbstractVector{<:Integer}},
-                           weights::AbstractVector{<:Real} = ones(size(A, 1));
-                           group_names::Union{Nothing, AbstractVector{Symbol}} = nothing,
-                           fine_model::Symbol = :fine_community,
-                           coarse_model::Symbol = :coarse_community,
-                           metric::Symbol = :tv,
-                           p::Real = 1,
-                           pf_tol::Real = 1e-10)
+function coarsen_community(
+        A::AbstractMatrix,
+        groups::AbstractVector{<:AbstractVector{<:Integer}},
+        weights::AbstractVector{<:Real} = ones(size(A, 1));
+        group_names::Union{Nothing, AbstractVector{Symbol}} = nothing,
+        fine_model::Symbol = :fine_community,
+        coarse_model::Symbol = :coarse_community,
+        metric::Symbol = :tv,
+        p::Real = 1,
+        pf_tol::Real = 1.0e-10
+    )
     lb = community_lumping_bound(A, groups, weights; p = p, pf_tol = pf_tol)
     gnames = group_names === nothing ? [Symbol(:group_, i) for i in 1:length(lb.groups)] :
-             collect(Symbol, group_names)
-    length(gnames) == length(lb.groups) || throw(DimensionMismatch(
-        "length(group_names) = $(length(gnames)) must match length(groups) = $(length(lb.groups))"))
-    cb = ResilienceCore.coarsening_bound(lb;
-                                         fine_model = fine_model,
-                                         coarse_model = coarse_model,
-                                         metric = metric)
+        collect(Symbol, group_names)
+    length(gnames) == length(lb.groups) || throw(
+        DimensionMismatch(
+            "length(group_names) = $(length(gnames)) must match length(groups) = $(length(lb.groups))"
+        )
+    )
+    cb = ResilienceCore.coarsening_bound(
+        lb;
+        fine_model = fine_model,
+        coarse_model = coarse_model,
+        metric = metric
+    )
     ledger = ResilienceCore.derivation_ledger(cb)
-    return (matrix = lb.coarse_matrix,
-            groups = lb.groups,
-            group_names = gnames,
-            weights = lb.weights,
-            lumping = lb,
-            bound = cb,
-            ledger = ledger)
+    return (
+        matrix = lb.coarse_matrix,
+        groups = lb.groups,
+        group_names = gnames,
+        weights = lb.weights,
+        lumping = lb,
+        bound = cb,
+        ledger = ledger,
+    )
 end
 
-function coarsen_community(c::OpenCommunity, n::AbstractVector, env;
-                           groups = nothing,
-                           group_names::Union{Nothing, AbstractVector{Symbol}} = nothing,
-                           weights = :auto,
-                           operator::Symbol = :community_matrix,
-                           fine_model::Symbol = :fine_community,
-                           coarse_model::Symbol = :coarse_community,
-                           metric::Symbol = :tv,
-                           p::Real = 1,
-                           pf_tol::Real = 1e-10)
+function coarsen_community(
+        c::OpenCommunity, n::AbstractVector, env;
+        groups = nothing,
+        group_names::Union{Nothing, AbstractVector{Symbol}} = nothing,
+        weights = :auto,
+        operator::Symbol = :community_matrix,
+        fine_model::Symbol = :fine_community,
+        coarse_model::Symbol = :coarse_community,
+        metric::Symbol = :tv,
+        p::Real = 1,
+        pf_tol::Real = 1.0e-10
+    )
     n_vec = state_vector(c, n)
     A = _community_lumping_operator(c, n_vec, env, operator)
     idx_groups, default_names = _resolve_community_groups(c, groups)
     gnames = group_names === nothing ? default_names : collect(Symbol, group_names)
-    length(gnames) == length(idx_groups) || throw(DimensionMismatch(
-        "length(group_names) = $(length(gnames)) must match length(groups) = $(length(idx_groups))"))
+    length(gnames) == length(idx_groups) || throw(
+        DimensionMismatch(
+            "length(group_names) = $(length(gnames)) must match length(groups) = $(length(idx_groups))"
+        )
+    )
     w = _resolve_community_weights(A, idx_groups, n_vec, weights)
     lb = ResilienceCore.lumping_error(A, idx_groups, w; p = p, pf_tol = pf_tol)
-    cb = ResilienceCore.coarsening_bound(lb;
-                                         fine_model = fine_model,
-                                         coarse_model = coarse_model,
-                                         metric = metric)
+    cb = ResilienceCore.coarsening_bound(
+        lb;
+        fine_model = fine_model,
+        coarse_model = coarse_model,
+        metric = metric
+    )
     base_ledger = CategoricalPopulationDynamics.derivation_ledger(c; name = fine_model)
     cb_event = only(ResilienceCore.derivation_events(cb))
     meta = Dict{Symbol, Any}(
@@ -529,13 +585,17 @@ function coarsen_community(c::OpenCommunity, n::AbstractVector, env;
         :group_names => gnames,
         :metric => cb.metric,
     )
-    ledger = ResilienceCore.merge_ledgers(coarse_model, ResilienceCore.ModelLedger[base_ledger],
-                                          cb_event; metadata = meta)
-    return (matrix = lb.coarse_matrix,
-            groups = lb.groups,
-            group_names = gnames,
-            weights = lb.weights,
-            lumping = lb,
-            bound = cb,
-            ledger = ledger)
+    ledger = ResilienceCore.merge_ledgers(
+        coarse_model, ResilienceCore.ModelLedger[base_ledger],
+        cb_event; metadata = meta
+    )
+    return (
+        matrix = lb.coarse_matrix,
+        groups = lb.groups,
+        group_names = gnames,
+        weights = lb.weights,
+        lumping = lb,
+        bound = cb,
+        ledger = ledger,
+    )
 end

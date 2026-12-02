@@ -4,7 +4,11 @@
 using LinearAlgebra, Random
 
 @testset "Flour beetles (competition LPA)" begin
-    steps(com, n, k) = (for _ in 1:k; n = advance(com, n, nothing); end; n)
+    steps(com, n, k) = (
+        for _ in 1:k
+            n = advance(com, n, nothing)
+        end; n
+    )
     stable(x) = maximum(abs.(x.multipliers)) < 1
 
     @testset "Desharnais et al. (2005)" begin
@@ -18,7 +22,7 @@ using LinearAlgebra, Random
         # the unstable horizontal-axis equilibrium and its eigenvalues
         h = periodic_point(com, [98.0, 78, 40, 0, 0, 0], nothing)
         @test round.(h.n[1:3]; digits = 2) == [98.36, 78.69, 40.93]
-        @test real(sort(h.multipliers; by = real)[1]) ≈ -1.1220 atol = 1e-4
+        @test real(sort(h.multipliers; by = real)[1]) ≈ -1.122 atol = 1.0e-4
         # at the exact equilibrium, as vignette 21 prints them (-1.1220203 here, 2026-11-17)
         μ = sort(h.multipliers; by = real)
         @test round.(real.(μ[[1, 2, 3, 5, 6]]); digits = 5) == [-1.12202, -0.15859, -0.00264, 0.59356, 0.86528]
@@ -36,17 +40,19 @@ using LinearAlgebra, Random
         # the invasion criterion of T. castaneum at the T. confusum equilibrium, printed as 0.29 (0.28861 here)
         p = TRIBOLIUM_DESHARNAIS_2005
         L2, A2 = v.n[4], v.n[6]
-        @test round(p.b[1] * (1 - p.mu_l[1]) / p.mu_a[1] *
-                    exp(-p.c_el[1, 2] * L2 - (p.c_ea[1, 2] + p.c_pa[1, 2]) * A2); digits = 2) == 0.29
+        @test round(
+            p.b[1] * (1 - p.mu_l[1]) / p.mu_a[1] *
+                exp(-p.c_el[1, 2] * L2 - (p.c_ea[1, 2] + p.c_pa[1, 2]) * A2); digits = 2
+        ) == 0.29
         # varying c_el[2, 1] from four adults of each (paper: T. confusum alone below 0.061, invariant
         # double loop 0.061 to 0.092, two-cycle 0.092 to 0.17)
         with21(x) = flour_beetle_competition(merge(p, (c_el = [0.012 0.01; x 0.003],)))
-        outcome = map((0.05, 0.07, 0.10, 0.15)) do x
+        outcome = map((0.05, 0.07, 0.1, 0.15)) do x
             com21 = with21(x)
             n = steps(com21, [0, 0, 4.0, 0, 0, 4], 5000)
             e = periodic_point(com21, n, nothing; period = 2)
-            sum(n[1:3]) < 1e-6 ? :castaneum_lost :
-            e.converged && maximum(abs.(e.n .- n)) < 1e-6 && stable(e) ? :two_cycle : :not_on_a_cycle
+            sum(n[1:3]) < 1.0e-6 ? :castaneum_lost :
+                e.converged && maximum(abs.(e.n .- n)) < 1.0e-6 && stable(e) ? :two_cycle : :not_on_a_cycle
         end
         @test outcome == (:castaneum_lost, :not_on_a_cycle, :two_cycle, :two_cycle)
         # demographic stochasticity on the double loop, 150 steps: paper 30% both persist, 15% T. castaneum
@@ -56,7 +62,7 @@ using LinearAlgebra, Random
         lost1 = abundance(ens, :castaneum)[:, end] .== 0
         lost2 = abundance(ens, :confusum)[:, end] .== 0
         share(b) = count(b) / length(b)
-        @test share(.!lost1 .& .!lost2) ≈ 0.30 atol = 0.07
+        @test share(.!lost1 .& .!lost2) ≈ 0.3 atol = 0.07
         @test share(lost1) ≈ 0.15 atol = 0.07
         @test share(lost2) ≈ 0.55 atol = 0.07
         @test !any(lost1 .& lost2)
@@ -93,16 +99,16 @@ using LinearAlgebra, Random
         function coexistence_equilibrium(c)      # reached from T. confusum alone with a few T. castaneum adults
             com = beetles(c)
             x = steps(com, a1.n .+ [0, 0, 0, 0, 0, 0.5], 20000)
-            min(sum(x[1:3]), sum(x[4:6])) < 1e-3 && return false
+            min(sum(x[1:3]), sum(x[4:6])) < 1.0e-3 && return false
             q = periodic_point(com, x, nothing)
             q.converged && all(>(0), q.n) && stable(q)
         end
         function coexistence_cycle(c)            # reached from 16 adults of each species
             com = beetles(c)
             x = steps(com, [0, 0, 16.0, 0, 0, 16], 20000)
-            min(sum(x[1:3]), sum(x[4:6])) < 1e-3 && return false
+            min(sum(x[1:3]), sum(x[4:6])) < 1.0e-3 && return false
             q = periodic_point(com, x, nothing; period = 2)
-            q.converged && all(>(0), q.n) && stable(q) && maximum(abs.(advance(com, q.n, nothing) .- q.n)) > 1e-6
+            q.converged && all(>(0), q.n) && stable(q) && maximum(abs.(advance(com, q.n, nothing) .- q.n)) > 1.0e-6
         end
         @test !coexistence_equilibrium(0.02425) && coexistence_equilibrium(0.02435)   # B-C
         @test coexistence_equilibrium(0.0248)    # region C: beside the stable T. castaneum state (above)
@@ -129,12 +135,16 @@ using LinearAlgebra, Random
         # basins from adults only, 5000 steps, along 16 T. castaneum adults and 2 to 128 T. confusum
         # (1: T. confusum wins, 2: T. castaneum wins, 3: both persist): at 0.028 T. castaneum wins unless T.
         # confusum starts with several times as many; at 0.032 half to four times as many leads to coexistence
-        outcomes(c) = [(x = steps(beetles(c), [0, 0, a, 0, 0, 16.0], 5000);
-                        sum(x[4:6]) < 1e-3 ? 1 : sum(x[1:3]) < 1e-3 ? 2 : 3) for a in 2.0 .^ (1:7)]
+        outcomes(c) = [
+            (
+                x = steps(beetles(c), [0, 0, a, 0, 0, 16.0], 5000);
+                sum(x[4:6]) < 1.0e-3 ? 1 : sum(x[1:3]) < 1.0e-3 ? 2 : 3
+            ) for a in 2.0 .^ (1:7)
+        ]
         @test outcomes(0.028) == [2, 2, 2, 2, 2, 2, 1]
         @test outcomes(0.032) == [2, 2, 3, 3, 3, 3, 1]
         # the coexistence culture's start (32 T. confusum, 4 T. castaneum adults) loses T. castaneum
-        @test all(sum(steps(beetles(c), [0, 0, 32.0, 0, 0, 4], 20000)[4:6]) < 1e-3 for c in (0.028, 0.030, 0.032))
+        @test all(sum(steps(beetles(c), [0, 0, 32.0, 0, 0, 4], 20000)[4:6]) < 1.0e-3 for c in (0.028, 0.03, 0.032))
         # the adult equation adds surviving adults: with no pupae, adults fall by mu_a
         @test advance(com, [0, 0, 50.0, 0, 0, 0], nothing)[3] ≈ 50 * (1 - 0.02)
     end

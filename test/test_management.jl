@@ -12,8 +12,12 @@ const StructuredPopulationCore = MatrixCommunityModels.StructuredPopulationCore
     U = [0.0 0.0; 0.5 0.8]
     F = [0.0 2.0; 0.0 0.0]
     function pair_of(survival_b)
-        a = births(respond(matrix_net([:juvenile, :adult], :survival => U, :breeding => F),
-                           :breeding => ctx -> ctx.env.fecundity), :breeding)
+        a = births(
+            respond(
+                matrix_net([:juvenile, :adult], :survival => U, :breeding => F),
+                :breeding => ctx -> ctx.env.fecundity
+            ), :breeding
+        )
         b = matrix_net([:only], :survival => fill(survival_b, 1, 1))
         return community(species(:a, a), species(:b, b))
     end
@@ -43,7 +47,7 @@ const StructuredPopulationCore = MatrixCommunityModels.StructuredPopulationCore
         for _ in 1:6
             n = step(n, 1.5, 0.9)
         end
-        @test project(m).trajectory.u[end, :] ≈ n rtol = 1e-12
+        @test project(m).trajectory.u[end, :] ≈ n rtol = 1.0e-12
         # through a build function, with a parameter that is not in the environment
         build(θ) = (community = pair_of(θ.survival_b), n0 = n0, envs = fill((fecundity = θ.fecundity,), 4), note = "ignored")
         mb = ManagedCommunity(build; parameters = (survival_b = 0.7, fecundity = 1.2))
@@ -51,7 +55,7 @@ const StructuredPopulationCore = MatrixCommunityModels.StructuredPopulationCore
         for _ in 1:4
             n = step(n, 1.2, 0.7)
         end
-        @test project(mb).trajectory.u[end, :] ≈ n rtol = 1e-12
+        @test project(mb).trajectory.u[end, :] ≈ n rtol = 1.0e-12
         # an action replaces a parameter, by value or by a function of the value in force
         for (change, value) in ((0.5, 0.5), (x -> x / 2, 0.35))
             n = [10.0, 20.0, 50.0]
@@ -59,7 +63,7 @@ const StructuredPopulationCore = MatrixCommunityModels.StructuredPopulationCore
                 n = step(n, 1.2, value)
             end
             acted = ManagedCommunity(mb; action = (; parameters = (; survival_b = change)))
-            @test project(acted).trajectory.u[end, :] ≈ n rtol = 1e-12
+            @test project(acted).trajectory.u[end, :] ≈ n rtol = 1.0e-12
         end
         @test mb.parameters == (survival_b = 0.7, fecundity = 1.2)              # the problem is not changed
         @test_throws ArgumentError project(ManagedCommunity(mb; action = (; parameters = (; absent = x -> x))))
@@ -95,25 +99,29 @@ const StructuredPopulationCore = MatrixCommunityModels.StructuredPopulationCore
         function check(action; kw...)
             run = project(ManagedCommunity(m; action))
             n, removed, added = by_hand(; kw...)
-            @test run.trajectory.u[end, :] ≈ n rtol = 1e-12
-            @test run.removed ≈ removed rtol = 1e-12
-            @test run.added ≈ added rtol = 1e-12
+            @test run.trajectory.u[end, :] ≈ n rtol = 1.0e-12
+            @test run.removed ≈ removed rtol = 1.0e-12
+            @test run.added ≈ added rtol = 1.0e-12
             return run
         end
         check((; remove = (:a, :adult) => 0.25); remove = (2, 0.25))
         check((; remove = :b => 0.1); remove = (3, 0.1))
         check((; remove = [(:a, :adult) => 0.25], steps = 3:4); remove = (2, 0.25), steps = 3:4)
         check((; take = :a => 7); take = 7)
-        check((; take = (:a, [:juvenile, :adult]) => 1e6); take = 1e6)                # more than there are: all of them
+        check((; take = (:a, [:juvenile, :adult]) => 1.0e6); take = 1.0e6)                # more than there are: all of them
         check((; add = (:a, :juvenile) => 5); add = (1, 5))
         check((; add = :b => [3.0], steps = [2, 5]); add = (3, 3.0), steps = [2, 5])
-        check((; remove = (:a, :adult) => 0.25, take = :a => 7, add = (:a, :juvenile) => 5);
-              remove = (2, 0.25), take = 7, add = (1, 5))                              # in that order
+        check(
+            (; remove = (:a, :adult) => 0.25, take = :a => 7, add = (:a, :juvenile) => 5);
+            remove = (2, 0.25), take = 7, add = (1, 5)
+        )                              # in that order
         run = check((; environment = (t, env) -> t <= 2 ? (fecundity = 0.0,) : env); fecundity = t -> t <= 2 ? 0.0 : 1.0)
         @test run.trajectory.u[2, 1] == 0
         # a custom outcome reads the record of the action
-        harvest = ManagedCommunity(m; action = (; remove = (:a, :adult) => 0.25),
-                                   outcomes = r -> (; harvested = sum(r.removed), adults = r.trajectory[:a][end, 2]))
+        harvest = ManagedCommunity(
+            m; action = (; remove = (:a, :adult) => 0.25),
+            outcomes = r -> (; harvested = sum(r.removed), adults = r.trajectory[:a][end, 2])
+        )
         out = harvest.outcomes(project(harvest))
         n, removed, _ = by_hand(; remove = (2, 0.25))
         @test out.harvested ≈ sum(removed) && out.adults ≈ n[2]
@@ -125,9 +133,11 @@ const StructuredPopulationCore = MatrixCommunityModels.StructuredPopulationCore
         @test_throws ArgumentError ManagedCommunity(m; action = :none)
         @test_throws ArgumentError ManagedCommunity(m; action = (; parameters = 3))
         @test_throws ArgumentError ManagedCommunity(c, n0, envs; parameters = [1.0])
-        for action in ((; remove = :zebra => 0.1), (; remove = (:a, :pupa) => 0.1), (; remove = :a => 1.5),
-                       (; remove = "a" => 0.1), (; take = :a => -1), (; add = :a => 5), (; add = :a => [1.0]),
-                       (; add = :b => -2))
+        for action in (
+                (; remove = :zebra => 0.1), (; remove = (:a, :pupa) => 0.1), (; remove = :a => 1.5),
+                (; remove = "a" => 0.1), (; take = :a => -1), (; add = :a => 5), (; add = :a => [1.0]),
+                (; add = :b => -2),
+            )
             @test_throws ArgumentError project(ManagedCommunity(m; action))
         end
         @test_throws ArgumentError project(ManagedCommunity(θ -> (community = c, n0 = n0)))

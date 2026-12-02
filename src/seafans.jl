@@ -40,7 +40,8 @@ const SEA_FAN_PARAMETERS = (
     # Size of a recruit: mean and sd. NOT IN THE PAPER, which says only that the mortality of recruits predicted from "the
     # estimated recruit size distribution" is 22% (pp. 127 to 128). Assumed: a normal distribution with this sd. Its mean
     # is then set so that 22% of recruits die in their first year. Such a recruit is about 1.6 cm tall.
-    recruit_size = (1.17, 0.3))
+    recruit_size = (1.17, 0.3),
+)
 
 """
     SEA_FAN_PHASES
@@ -72,16 +73,23 @@ A phase is a `NamedTuple`, so a variant is made with `merge`, for example
 """
 const SEA_FAN_PHASES = (
     # no infection; recruitment was about 11 times lower than in 2003 (Appendix C)
-    pre_epizootic = (small_fan_risk = 0.0, large_fan_risk = 0.0, risk_per_cm = 0.0, recovery = 0.38,
-                     disease_mortality = 0.0, recruitment = 1 / 11),
+    pre_epizootic = (
+        small_fan_risk = 0.0, large_fan_risk = 0.0, risk_per_cm = 0.0, recovery = 0.38,
+        disease_mortality = 0.0, recruitment = 1 / 11,
+    ),
     # Appendix D: ln(risk at 20 cm) = -3.0, slope 0.0083 per cm, ln(disease mortality) = -0.48, recovery 0.10. The risk of
     # small fans was fitted too but is not tabulated; Fig. 8B shows it near 0.01, so the endemic value is used. Recruitment
     # is reduced as before the epizootic, as in the paper's Table E1 and Fig. E2B
-    peak = (small_fan_risk = 0.011, large_fan_risk = exp(-3.0), risk_per_cm = 0.0083, recovery = 0.10,
-            disease_mortality = exp(-0.48), recruitment = 1 / 11),
+    peak = (
+        small_fan_risk = 0.011, large_fan_risk = exp(-3.0), risk_per_cm = 0.0083, recovery = 0.1,
+        disease_mortality = exp(-0.48), recruitment = 1 / 11,
+    ),
     # Eq. 5 and p. 130: risks 0.011 and 0.053, recovery 0.38
-    endemic = (small_fan_risk = 0.011, large_fan_risk = 0.053, risk_per_cm = 0.0, recovery = 0.38,
-               disease_mortality = 0.0, recruitment = 1.0))
+    endemic = (
+        small_fan_risk = 0.011, large_fan_risk = 0.053, risk_per_cm = 0.0, recovery = 0.38,
+        disease_mortality = 0.0, recruitment = 1.0,
+    ),
+)
 
 """
     sea_fan_stage(; parameters = SEA_FAN_PARAMETERS, cells = 100)
@@ -129,8 +137,10 @@ The environment of a time step is the phase of the epizootic, one of
   is the published one, which is linear. `transmission > 0` makes a share of it depend on
   the share of tissue that is infected; the paper has no such term and gives no value.
 """
-function sea_fan(; parameters = SEA_FAN_PARAMETERS, cells::Integer = 100, resistant::Union{Bool, Symbol} = false,
-                 outside::Real = 1.0, transmission::Real = 0.0, name::Symbol = :sea_fan)
+function sea_fan(;
+        parameters = SEA_FAN_PARAMETERS, cells::Integer = 100, resistant::Union{Bool, Symbol} = false,
+        outside::Real = 1.0, transmission::Real = 0.0, name::Symbol = :sea_fan
+    )
     resistant isa Bool || resistant === :only ||
         throw(ArgumentError("resistant must be false, true or :only, got :$resistant"))
     (outside >= 0 && transmission >= 0) || throw(ArgumentError("outside and transmission cannot be negative"))
@@ -139,8 +149,10 @@ function sea_fan(; parameters = SEA_FAN_PARAMETERS, cells::Integer = 100, resist
     height(x) = p.height[1] * x^p.height[2]
     storms(x) = p.storm_mortality[1] * _logistic(p.storm_mortality[2] * (x - p.storm_mortality[3]))
     survival(x) = max(0.0, 1 - _logistic(p.mortality[1] + p.mortality[2] * x) - storms(x))
-    infected_survival(x, phase) = max(0.0, 1 - _logistic(p.infected_mortality[1] + p.infected_mortality[2] * x) -
-                                           storms(x) - phase.disease_mortality)
+    infected_survival(x, phase) = max(
+        0.0, 1 - _logistic(p.infected_mortality[1] + p.infected_mortality[2] * x) -
+            storms(x) - phase.disease_mortality
+    )
     growth(y, x) = _normal_density(y, p.growth[1] + p.growth[2] * x, p.growth[3])
     lost, loss, loss_sd = p.tissue_loss
     # size next year of an infected fan whose size changes by `change` on average, or which loses much tissue
@@ -151,22 +163,27 @@ function sea_fan(; parameters = SEA_FAN_PARAMETERS, cells::Integer = 100, resist
     phase(ctx) = ctx.env === nothing ? SEA_FAN_PHASES.endemic : ctx.env
     # the life cycle of a healthy fan, a model on its own, and beside it where an infected fan of size x that survives
     # goes if it recovers or if it stays infected
-    life = kernel_net(fan,
+    life = kernel_net(
+        fan,
         :growing => (y, x) -> survival(x) * growth(y, x),
         :recruiting => (y, x) -> recruits(x) * recruit_size(y),
         :recovering => changing(p.recovering_growth),
-        :lingering => changing(p.infected_growth))
+        :lingering => changing(p.infected_growth)
+    )
     life = births(respond(life, :recruiting => ctx -> phase(ctx).recruitment), :recruiting)
 
-    strata = resistant === :only ? [:resistant] : resistant ? [:healthy, :infected, :resistant] : [:healthy, :infected]
+    strata = resistant === :only ? [:resistant] : resistant === true ? [:healthy, :infected, :resistant] : [:healthy, :infected]
     # which stratum each transition leaves and which it enters; coupling matrices are [to, from]. A healthy fan grows
     # the same whether or not it is infected by the next census (p. 128); a resistant fan is never infected
     route(moves...) = Float64[(from => to) in moves for to in strata, from in strata]
-    net = stratify(life, strata; coupling = Dict{Symbol, Any}(
-        :growing => route(:healthy => :healthy, :healthy => :infected, :resistant => :resistant),
-        :recruiting => route(:healthy => :healthy, :resistant => :resistant),
-        :recovering => route(:infected => :healthy),
-        :lingering => route(:infected => :infected)))
+    net = stratify(
+        life, strata; coupling = Dict{Symbol, Any}(
+            :growing => route(:healthy => :healthy, :healthy => :infected, :resistant => :resistant),
+            :recruiting => route(:healthy => :healthy, :resistant => :resistant),
+            :recovering => route(:infected => :healthy),
+            :lingering => route(:infected => :infected)
+        )
+    )
 
     function risk(x, ph)                                   # chance that a healthy fan of size x is infected within the year
         x <= p.large_fan && return ph.small_fan_risk
@@ -180,13 +197,15 @@ function sea_fan(; parameters = SEA_FAN_PARAMETERS, cells::Integer = 100, resist
     infection(x, ctx) = min(1.0, pressure(ctx) * risk(x, phase(ctx)))
     # the chance of each fate at each size, attached to the transitions that leave one stratum
     if :infected in strata
-        net = respond(net,
+        net = respond(
+            net,
             :growing_healthy => ctx -> by_trait(fan, x -> 1 - infection(x, ctx); stratum = :healthy),
             :growing_healthy_to_infected => ctx -> by_trait(fan, x -> infection(x, ctx); stratum = :healthy),
             :recovering_infected_to_healthy =>
                 ctx -> by_trait(fan, x -> infected_survival(x, phase(ctx)) * phase(ctx).recovery; stratum = :infected),
             :lingering_infected =>
-                ctx -> by_trait(fan, x -> infected_survival(x, phase(ctx)) * (1 - phase(ctx).recovery); stratum = :infected))
+                ctx -> by_trait(fan, x -> infected_survival(x, phase(ctx)) * (1 - phase(ctx).recovery); stratum = :infected)
+        )
     end
 
     tissue(x) = x^3                                        # cm² of healthy tissue on a fan of size x

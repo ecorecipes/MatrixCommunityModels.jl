@@ -75,41 +75,45 @@ const FOREST_PARAMETERS = (
         name = "Picea abies", largest = 1095.0, delay = 14, sigma = 0.58130213846066026,
         growth = [
             "BATOTcomp" => -0.0083643119931635784,
-            "BATOTcomp:sgdd" => -8.4021405783187631e-06,
+            "BATOTcomp:sgdd" => -8.4021405783187631e-6,
             "BATOTcomp:wai" => -0.00086724876056916683,
             "intercept" => 1.4799924646074496,
             "logsize" => -0.51591322405654239,
             "logsize:sgdd" => 0.0010326789994132208,
             "logsize:wai" => 0.28370187720113732,
             "sgdd" => -0.0022893707204971313,
-            "sgdd2" => -6.4282670253797942e-07,
+            "sgdd2" => -6.4282670253797942e-7,
             "size" => 0.0014770792781632625,
-            "size:sgdd" => -2.1829923219315674e-06,
+            "size:sgdd" => -2.1829923219315674e-6,
             "size:wai" => -0.00030836441467356821,
             "wai" => -1.5432696702962785,
-            "wai2" => 0.066758268372484941],
+            "wai2" => 0.066758268372484941,
+        ],
         death = [
             "BATOTcomp" => 0.036146046770128663,
-            "BATOTcomp:sgdd" => -3.3335140555622886e-06,
+            "BATOTcomp:sgdd" => -3.3335140555622886e-6,
             "BATOTcomp:wai" => -0.010027596993363584,
             "intercept" => -21.040711505115855,
             "logsize" => 3.298094780865489,
             "logsize:sgdd" => -0.0029264038797028511,
             "logsize:wai" => -1.6002025419697066,
             "sgdd" => 0.012414559174795189,
-            "sgdd2" => 5.4920807017687575e-07,
+            "sgdd2" => 5.4920807017687575e-7,
             "size" => -0.0049277324140054278,
-            "size:sgdd" => 5.1289082755233611e-06,
+            "size:sgdd" => 5.1289082755233611e-6,
             "size:wai" => 0.0029559877671803745,
             "wai" => 7.7586097097048849,
-            "wai2" => 0.26128370231316472],
+            "wai2" => 0.26128370231316472,
+        ],
         recruitment = [
             "BATOTNonSP" => -0.058326133795597999,
             "BATOTSP" => -0.08261184324459675,
             "intercept" => 0.15680121076377346,
             "logBATOTSP" => 0.52155184190267923,
             "sgddb" => -1507.8944482000584,
-            "waib" => -0.54710947711694757]),
+            "waib" => -0.54710947711694757,
+        ],
+    ),
     fir = (
         name = "Abies alba", largest = 1420.0, delay = 28, sigma = 0.59672620418878219,
         growth = [
@@ -121,16 +125,17 @@ const FOREST_PARAMETERS = (
             "logsize:wai" => -0.13377359558180868,
             "logsize:waib" => 0.14696823830803502,
             "sgdd" => -0.00015080745973269842,
-            "sgdd2" => -7.6035933890937168e-08,
+            "sgdd2" => -7.6035933890937168e-8,
             "sgddb" => 1381.3817302653613,
             "size" => -0.0024181315776910608,
-            "size:sgdd" => -2.0703057312844438e-07,
+            "size:sgdd" => -2.0703057312844438e-7,
             "size:sgddb" => 0.48707262204664836,
             "size:wai" => 0.00082702922595691872,
             "size:waib" => -0.00098844193175090154,
             "wai" => 0.50521936225376241,
             "wai2" => -0.042814517923865085,
-            "waib" => -0.48473073052513843],
+            "waib" => -0.48473073052513843,
+        ],
         death = [
             "BATOTcomp" => 0.02141555902528116,
             "BATOTcomp:sgddb" => -2.8022087554720714,
@@ -142,17 +147,20 @@ const FOREST_PARAMETERS = (
             "sgddb" => 306.77931698289029,
             "size" => 0.0048515858782366928,
             "size:sgddb" => 0.077714351636184481,
-            "size:waib" => 4.9914950556838527e-05,
-            "waib" => 1.483629155648202],
+            "size:waib" => 4.9914950556838527e-5,
+            "waib" => 1.483629155648202,
+        ],
         recruitment = [
             "BATOTNonSP" => -0.037110469246740593,
             "BATOTSP" => -0.036782425223471429,
             "intercept" => -0.95748084517838428,
             "logBATOTSP" => 0.062390333902184118,
-            "sgdd" => 2.9381629584017514e-05,
+            "sgdd" => 2.9381629584017514e-5,
             "sgddb" => -730.48824161497873,
             "wai" => -0.26928366450279329,
-            "waib" => 0.21046865549752861]),
+            "waib" => 0.21046865549752861,
+        ],
+    ),
     beech = (
         name = "Fagus sylvatica", largest = 1649.0, delay = 48, sigma = 0.62292439355385043,
         growth = [
@@ -162,12 +170,13 @@ const FOREST_PARAMETERS = (
             "logsize:sgdd" => 0.00010155063157377876,
             "logsize:wai" => 0.11746194772024279,
             "sgdd" => 0.00051204099026076701,
-            "sgdd2" => -1.2621957152595005e-07,
+            "sgdd2" => -1.2621957152595005e-7,
             "size" => -0.0014675320155576636,
-            "size:sgdd" => -3.4381004499189121e-07,
-            "size:wai" => 6.9563548570258539e-05,
+            "size:sgdd" => -3.4381004499189121e-7,
+            "size:wai" => 6.9563548570258539e-5,
             "wai" => -0.32831176589709954,
-            "wai2" => -0.18407630101019054],
+            "wai2" => -0.18407630101019054,
+        ],
         death = [
             "BATOTcomp" => 0.0078866408988526628,
             "intercept" => 11.901376489252545,
@@ -177,16 +186,17 @@ const FOREST_PARAMETERS = (
             "logsize:wai" => -0.25471510935200625,
             "logsize:waib" => 0.58900275676363978,
             "sgdd" => -0.0027036923160317491,
-            "sgdd2" => -1.4951797689625871e-07,
+            "sgdd2" => -1.4951797689625871e-7,
             "sgddb" => 1280.8317883852974,
             "size" => 0.0088337008614907502,
-            "size:sgdd" => -1.3761466273677924e-06,
+            "size:sgdd" => -1.3761466273677924e-6,
             "size:sgddb" => 0.65499413049487398,
             "size:wai" => 0.0005258198498984555,
             "size:waib" => -0.0012707726653347507,
             "wai" => 0.63437271950329055,
             "wai2" => 0.39393880289560101,
-            "waib" => -2.6136924557714867],
+            "waib" => -2.6136924557714867,
+        ],
         recruitment = [
             "BATOTNonSP" => -0.042610558754950852,
             "BATOTSP" => -0.0098180103718472616,
@@ -194,7 +204,10 @@ const FOREST_PARAMETERS = (
             "logBATOTSP" => -0.10356062648905924,
             "sgddb" => 989.57270868132275,
             "wai" => -0.37025130022946368,
-            "wai2" => 0.52905057955783175]))
+            "wai2" => 0.52905057955783175,
+        ],
+    ),
+)
 
 const _FOREST_SMALLEST = 90.0   # mm: the lower end of the mesh (matreex: L = 90); the inventories record trees from 100 mm
 const _FOREST_RANGE = 1.1       # the mesh ends at 1.1 times the largest diameter in the data (matreex)
@@ -205,8 +218,10 @@ _trunk_area(d) = pi * (d / 2000)^2      # m², for a diameter in mm
 
 # The climate variables of the fitted models: the two that are measured, their squares, and the transforms
 # used for responses that level off (as tabulated in matreex's `climate_species`).
-_climate_variables(c) = Dict("sgdd" => c.sgdd, "sgdd2" => c.sgdd^2, "sgddb" => 1 / c.sgdd,
-                             "wai" => c.wai, "wai2" => c.wai^2, "waib" => 1 / (1 + c.wai))
+_climate_variables(c) = Dict(
+    "sgdd" => c.sgdd, "sgdd2" => c.sgdd^2, "sgddb" => 1 / c.sgdd,
+    "wai" => c.wai, "wai2" => c.wai^2, "waib" => 1 / (1 + c.wai)
+)
 
 # A fitted regression at one climate. Each term is a coefficient times a product of variables
 # ("logsize:sgdd"). The climate variables are replaced by their values and the coefficients are added up
@@ -287,10 +302,24 @@ function _normal_cdf(x::Real)
     a > 37 && return x > 0 ? 1.0 : 0.0
     e = exp(-a^2 / 2)
     tail = if a < 7.07106781186547
-        top = ((((((3.52624965998911e-2 * a + 0.700383064443688) * a + 6.37396220353165) * a + 33.912866078383) * a +
-                 112.079291497871) * a + 221.213596169931) * a + 220.206867912376)
-        bottom = (((((((8.83883476483184e-2 * a + 1.75566716318264) * a + 16.064177579207) * a + 86.7807322029461) * a +
-                     296.564248779674) * a + 637.333633378831) * a + 793.826512519948) * a + 440.413735824752)
+        top = (
+            (
+                (
+                    (((3.52624965998911e-2 * a + 0.700383064443688) * a + 6.37396220353165) * a + 33.912866078383) * a +
+                        112.079291497871
+                ) * a + 221.213596169931
+            ) * a + 220.206867912376
+        )
+        bottom = (
+            (
+                (
+                    (
+                        (((8.83883476483184e-2 * a + 1.75566716318264) * a + 16.064177579207) * a + 86.7807322029461) * a +
+                            296.564248779674
+                    ) * a + 637.333633378831
+                ) * a + 793.826512519948
+            ) * a + 440.413735824752
+        )
         e * top / bottom
     else
         e / (a + 1 / (a + 2 / (a + 3 / (a + 4 / (a + 0.65))))) / 2.506628274631
@@ -363,9 +392,11 @@ Growth is integrated exactly over the cell a tree arrives in, and by a three-poi
 over its place in the cell it leaves, which is the scheme of matreex. Trees that outgrow
 the mesh are lost.
 """
-function forest_tree(kind::Symbol; parameters = FOREST_PARAMETERS, climate = FOREST_CLIMATE, cells::Integer = 700,
-                     delay::Integer = _forest_species(parameters, kind).delay, harvest::Real = 0.006,
-                     conspecific = nothing, name::Symbol = kind, tabulate = nothing)
+function forest_tree(
+        kind::Symbol; parameters = FOREST_PARAMETERS, climate = FOREST_CLIMATE, cells::Integer = 700,
+        delay::Integer = _forest_species(parameters, kind).delay, harvest::Real = 0.006,
+        conspecific = nothing, name::Symbol = kind, tabulate = nothing
+    )
     delay >= 2 || throw(ArgumentError("the delay must be at least 2 years, got $delay"))
     0 <= harvest < 1 || throw(ArgumentError("harvest is a share of the trees, got $harvest"))
     (conspecific === nothing || conspecific > 0) || throw(ArgumentError("conspecific must be a positive basal area"))
@@ -401,13 +432,15 @@ function forest_tree(kind::Symbol; parameters = FOREST_PARAMETERS, climate = FOR
         tabulated(growing; pool = :basal_area, grid = tabulate, outside = :exact)
     end
 
-    life = kernel_net([:seedling, :sapling, tree],
+    life = kernel_net(
+        [:seedling, :sapling, tree],
         :growing => [(:tree => :tree) => growth],
         # recruits for each m² per hectare of the species; the response below supplies their number
         :recruiting => [(:tree => :seedling) => d -> _trunk_area(d) / 2, (:tree => :sapling) => d -> _trunk_area(d) / 2],
         :establishing => [(:seedling => :sapling) => 1.0],
         # saplings join the smallest cell, where they can be felled like other trees
-        :ingrowth => [(:sapling => :tree) => d -> d < first(sizes) + h / 2 ? kept / h : 0.0])
+        :ingrowth => [(:sapling => :tree) => d -> d < first(sizes) + h / 2 ? kept / h : 0.0]
+    )
     delay > 2 && (life = expand_stages(life, :sapling => delay - 1))
 
     areas = _trunk_area.(sizes)
@@ -431,8 +464,10 @@ saplings, whose trees are spread evenly over the mesh cells with a diameter (mm)
 the species' stages: seedlings and saplings by year, then trees by cell, which is also the
 order of the classes of matreex.
 """
-function forest_stand(kind::Symbol; basal_area::Real = 1.0, diameters = (90, 150), parameters = FOREST_PARAMETERS,
-                      cells::Integer = 700, delay::Integer = _forest_species(parameters, kind).delay)
+function forest_stand(
+        kind::Symbol; basal_area::Real = 1.0, diameters = (90, 150), parameters = FOREST_PARAMETERS,
+        cells::Integer = 700, delay::Integer = _forest_species(parameters, kind).delay
+    )
     sizes = meshpoints(forest_stage(kind; parameters, cells))
     present = [diameters[1] <= d < diameters[2] for d in sizes]
     any(present) || throw(ArgumentError("no mesh cell has a diameter within $diameters"))

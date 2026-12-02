@@ -35,10 +35,14 @@ function _coral_parameters(file)
     function one(reef, taxon)
         r = only(row for row in rows if parse(Int, row[col("reef")]) == _CORAL_REEFS[reef] && row[col("taxon")] == _CORAL_TAXA[taxon])
         x(name) = parse(Float64, r[col(name)])
-        return (survival = (intercept = x("survival_intercept"), slope = x("survival_slope")),
-                growth = (intercept = x("growth_intercept"), slope = x("growth_slope"), sd = x("growth_sd")),
-                recruitment = (intercept = x("recruitment_intercept"), slope = x("recruitment_slope"),
-                               crowding = taxon === :pocillopora ? :assemblage_log_size : :own_density))
+        return (
+            survival = (intercept = x("survival_intercept"), slope = x("survival_slope")),
+            growth = (intercept = x("growth_intercept"), slope = x("growth_slope"), sd = x("growth_sd")),
+            recruitment = (
+                intercept = x("recruitment_intercept"), slope = x("recruitment_slope"),
+                crowding = taxon === :pocillopora ? :assemblage_log_size : :own_density,
+            ),
+        )
     end
     reefs = keys(_CORAL_REEFS)
     return NamedTuple{reefs}(Tuple(NamedTuple{keys(_CORAL_TAXA)}(Tuple(one(r, t) for t in keys(_CORAL_TAXA))) for r in reefs))
@@ -110,8 +114,10 @@ S3) is log r = R0 + Rγ γ; `reading` says how its units are read:
 
 Either is capped at `cap`.
 """
-function coral_recruits(taxon::Symbol, γ::Real; reef::Symbol = :lter1, parameters = CORAL_PARAMETERS,
-                        reading::Symbol = :as_written, cap::Real = CORAL_RECRUITMENT_CAP)
+function coral_recruits(
+        taxon::Symbol, γ::Real; reef::Symbol = :lter1, parameters = CORAL_PARAMETERS,
+        reading::Symbol = :as_written, cap::Real = CORAL_RECRUITMENT_CAP
+    )
     _coral_check("reef", reef, keys(parameters))
     _coral_check("taxon", taxon, keys(_CORAL_TAXA))
     _coral_check("reading", reading, _CORAL_READINGS)
@@ -144,16 +150,20 @@ the summed sizes of all three taxa (`acropora_log_size`, `pocillopora_log_size`,
 `porites_log_size`), which a community of the three supplies (see
 [`coral_community`](@ref)). The environment of a step is not used.
 """
-function coral(taxon::Symbol; reef::Symbol = :lter1, parameters = CORAL_PARAMETERS, reading::Symbol = :as_written,
-               recruit_size = (0.6, 0.2), cap::Real = CORAL_RECRUITMENT_CAP, cells::Integer = 100, name::Symbol = taxon)
+function coral(
+        taxon::Symbol; reef::Symbol = :lter1, parameters = CORAL_PARAMETERS, reading::Symbol = :as_written,
+        recruit_size = (0.6, 0.2), cap::Real = CORAL_RECRUITMENT_CAP, cells::Integer = 100, name::Symbol = taxon
+    )
     _coral_check("reef", reef, keys(parameters))
     _coral_check("taxon", taxon, keys(_CORAL_TAXA))
     _coral_check("reading", reading, _CORAL_READINGS)
     p = parameters[reef][taxon]
     s, g = p.survival, p.growth
     colony = coral_stage(; cells)
-    life = kernel_net(colony,
-        :growing => (y, x) -> _logistic(s.intercept + s.slope * x) * _normal_density(y, g.intercept + g.slope * x, g.sd))
+    life = kernel_net(
+        colony,
+        :growing => (y, x) -> _logistic(s.intercept + s.slope * x) * _normal_density(y, g.intercept + g.slope * x, g.sd)
+    )
     # recruits settle in every cell: the cell's share of the recruit-size density, times the cell width
     μ, σ = recruit_size
     share = [step_size(colony) * _normal_density(z, μ, σ) for z in meshpoints(colony)]
@@ -163,8 +173,10 @@ function coral(taxon::Symbol; reef::Symbol = :lter1, parameters = CORAL_PARAMETE
         (ctx -> sum(getproperty(ctx.pool, _coral_pool(k, :log_size)) for k in pools))
     recruits(ctx) = coral_recruits(taxon, crowding(ctx); reef, parameters, reading, cap)
     net = inflow(life, (cell => (ctx -> share[i] * recruits(ctx)) for (i, cell) in enumerate(stage_names(colony)))...)
-    occupies = [_coral_pool(taxon, :colonies) => trait_weights(colony, z -> 1.0),
-                _coral_pool(taxon, :log_size) => trait_weights(colony, z -> z)]
+    occupies = [
+        _coral_pool(taxon, :colonies) => trait_weights(colony, z -> 1.0),
+        _coral_pool(taxon, :log_size) => trait_weights(colony, z -> z),
+    ]
     reads = p.recruitment.crowding === :own_density ? Symbol[] : [_coral_pool(k, :log_size) for k in pools if k != taxon]
     return species(name, net; occupies, reads)
 end
@@ -177,8 +189,10 @@ function _coral_observed(file)
     col(name) = findfirst(==(name), header)
     code = Dict(v => k for (k, v) in pairs(_CORAL_TAXA))
     reef_of = Dict(v => k for (k, v) in pairs(_CORAL_REEFS))
-    states = Dict((r, y) => NamedTuple{keys(_CORAL_TAXA)}(Tuple(zeros(100) for _ in _CORAL_TAXA))
-                  for r in keys(_CORAL_REEFS), y in _CORAL_YEARS)
+    states = Dict(
+        (r, y) => NamedTuple{keys(_CORAL_TAXA)}(Tuple(zeros(100) for _ in _CORAL_TAXA))
+            for r in keys(_CORAL_REEFS), y in _CORAL_YEARS
+    )
     for row in rows
         reef, year = reef_of[parse(Int, row[col("reef")])], parse(Int, row[col("year")])
         taxon = code[row[col("taxon")]]
@@ -228,8 +242,10 @@ function _coral_transects(file)
     col(name) = findfirst(==(name), header)
     code = Dict(v => k for (k, v) in pairs(_CORAL_TAXA))
     reef_of = Dict(v => k for (k, v) in pairs(_CORAL_REEFS))
-    out = Dict((r, y) => NamedTuple{keys(_CORAL_TAXA)}(Tuple((colonies = Float64[], log_size = Float64[]) for _ in _CORAL_TAXA))
-               for r in keys(_CORAL_REEFS), y in _CORAL_YEARS)
+    out = Dict(
+        (r, y) => NamedTuple{keys(_CORAL_TAXA)}(Tuple((colonies = Float64[], log_size = Float64[]) for _ in _CORAL_TAXA))
+            for r in keys(_CORAL_REEFS), y in _CORAL_YEARS
+    )
     for row in rows
         reef, year = reef_of[parse(Int, row[col("reef")])], parse(Int, row[col("year")])
         t = getproperty(out[(reef, year)], code[row[col("taxon")]])

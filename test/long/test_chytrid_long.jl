@@ -17,7 +17,7 @@ using Random
         # - mean log load of the infected frogs, relative: PA 2.6e-13, LA 3.7e-14, TN 4.8e-13
         # - water temperature, absolute: 3.6e-15
         # Tolerances are about 100 times these, the totals' kept at the main suite's 1e-10.
-        for (site, state_tol, load_tol) in ((:PA, 1e-11, 3e-11), (:LA, 2e-11, 4e-12), (:TN, 4e-11, 5e-11))
+        for (site, state_tol, load_tol) in ((:PA, 1.0e-11, 3.0e-11), (:LA, 2.0e-11, 4.0e-12), (:TN, 4.0e-11, 5.0e-11))
             c = chytrid_community(site; area = 500.0)
             env = chytrid_environment(site, 529)
             sol = project(c, start(c), env)
@@ -28,10 +28,12 @@ using Random
                 r[1] == String(site) || continue
                 k = parse(Int, r[2]) + 1
                 mine = (frog[k, 1], frog[k, 2], sum(frog[k, 3:end]), z[k, 1])
-                worst = max(worst, maximum(abs(m - t) / max(abs(t), 1e-300) for (m, t) in zip(mine, number.(r[4:7]))))
+                worst = max(worst, maximum(abs(m - t) / max(abs(t), 1.0e-300) for (m, t) in zip(mine, number.(r[4:7]))))
                 infected = frog[k, 3:end]
-                load = max(load, sum(infected) > 0 ? abs(sum(infected .* y) / sum(infected) / number(r[8]) - 1) :
-                                 r[8] == "nan" ? 0.0 : Inf)
+                load = max(
+                    load, sum(infected) > 0 ? abs(sum(infected .* y) / sum(infected) / number(r[8]) - 1) :
+                        r[8] == "nan" ? 0.0 : Inf
+                )
                 k <= 529 && (temperature = max(temperature, abs(env[k].temperature - number(r[3]))))
             end
             whole = 0.0
@@ -41,14 +43,16 @@ using Random
                 v = number.(r[3:end])
                 whole = max(whole, maximum(abs.(vcat(frog[k, :], z[k, 1]) .- v)) / maximum(abs, v))
             end
-            println("chytrid, $site, 529 weeks: totals ", worst, ", whole state ", whole, ", mean load ", load,
-                    ", temperature ", temperature)
+            println(
+                "chytrid, $site, 529 weeks: totals ", worst, ", whole state ", whole, ", mean load ", load,
+                ", temperature ", temperature
+            )
             @test count(r -> r[1] == String(site), runs) == 530
             @test count(r -> r[1] == String(site), states) == 7
-            @test worst < 1e-10
+            @test worst < 1.0e-10
             @test whole < state_tol
             @test load < load_tol
-            @test temperature < 4e-13
+            @test temperature < 4.0e-13
         end
     end
 

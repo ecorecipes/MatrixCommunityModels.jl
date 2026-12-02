@@ -43,13 +43,19 @@ import ResilienceCore
 
     @testset "periodic_operator" begin
         # an annual plant that germinates in season 1 and sets seed in season 2 (as in test_analysis.jl)
-        life = ValuedProjectionNet([:seed, :plant],
+        life = ValuedProjectionNet(
+            [:seed, :plant],
             :dormancy => [(:seed => :seed) => 0.9], :germination => [(:seed => :plant) => 0.5],
-            :growth => [(:plant => :plant) => 0.9], :seed_set => [(:plant => :seed) => 10.0])
+            :growth => [(:plant => :plant) => 0.9], :seed_set => [(:plant => :seed) => 10.0]
+        )
         on(season) = ctx -> ctx.env == season ? 1.0 : 0.0
-        sp = species(:x, respond(life, :germination => on(1), :seed_set => on(2),
-                                 :germination => ctx -> exp(-ctx.pool.space), :growth => ctx -> ctx.env == 2 ? 0.0 : 1.0);
-                     occupies = [:space => [:plant => 1.0]])
+        sp = species(
+            :x, respond(
+                life, :germination => on(1), :seed_set => on(2),
+                :germination => ctx -> exp(-ctx.pool.space), :growth => ctx -> ctx.env == 2 ? 0.0 : 1.0
+            );
+            occupies = [:space => [:plant => 1.0]]
+        )
         empty = (space = 0.0,)
         P = periodic_operator(sp, empty, [1, 2])
         @test P isa RC.PeriodicOperator && RC.period(P) == 2
@@ -59,26 +65,32 @@ import ResilienceCore
         # a continuous stage carries its mesh weights
         plant = ContinuousStage(:plant, 0.0, 10.0, 50)
         normpdf(x, m, s) = exp(-0.5 * ((x - m) / s)^2) / (s * sqrt(2pi))
-        ipm = species(:plant, kernel_net(plant, :growing => (y, x) -> 0.8 * normpdf(y, 1.2 + 0.85x, 0.7),
-                                         :seeding => (y, x) -> 0.2 * normpdf(y, 1.0, 0.5)))
+        ipm = species(
+            :plant, kernel_net(
+                plant, :growing => (y, x) -> 0.8 * normpdf(y, 1.2 + 0.85x, 0.7),
+                :seeding => (y, x) -> 0.2 * normpdf(y, 1.0, 0.5)
+            )
+        )
         Q = periodic_operator(ipm, NamedTuple(), [nothing])
         @test RC.weights(only(Q.parts)) ≈ fill(step_size(plant), 50)
         # mixed discrete + continuous species: L1 and L2 reactivity/amplification stay mesh-independent
         function seed_bank_ipm(cells)
             st = ContinuousStage(:plant, 0.0, 10.0, cells)
-            net = kernel_net([:seed, st],
-                :dormancy    => [(:seed => :seed) => 0.4],
+            net = kernel_net(
+                [:seed, st],
+                :dormancy => [(:seed => :seed) => 0.4],
                 :germinating => [(:seed => :plant) => y -> 0.3 * normpdf(y, 2.0, 0.7)],
-                :growing     => [(:plant => :plant) => (y, x) -> 0.7 * normpdf(y, 1.5 + 0.7x, 0.8)],
-                :seeding     => [(:plant => :seed) => x -> 1.5 + 0.2x])
+                :growing => [(:plant => :plant) => (y, x) -> 0.7 * normpdf(y, 1.5 + 0.7x, 0.8)],
+                :seeding => [(:plant => :seed) => x -> 1.5 + 0.2x]
+            )
             return periodic_operator(species(:sb, net), NamedTuple(), [nothing])
         end
         op40 = only(seed_bank_ipm(40).parts)
         op120 = only(seed_bank_ipm(120).parts)
-        @test RC.growth_rate(op40) ≈ RC.growth_rate(op120) rtol = 1e-3
-        @test RC.reactivity(op40; p = 1) ≈ RC.reactivity(op120; p = 1) rtol = 2e-2
-        @test RC.reactivity(op40; p = 2) ≈ RC.reactivity(op120; p = 2) rtol = 2e-2
-        @test RC.max_amplification(op40; p = 2)[1] ≈ RC.max_amplification(op120; p = 2)[1] rtol = 2e-2
+        @test RC.growth_rate(op40) ≈ RC.growth_rate(op120) rtol = 1.0e-3
+        @test RC.reactivity(op40; p = 1) ≈ RC.reactivity(op120; p = 1) rtol = 2.0e-2
+        @test RC.reactivity(op40; p = 2) ≈ RC.reactivity(op120; p = 2) rtol = 2.0e-2
+        @test RC.max_amplification(op40; p = 2)[1] ≈ RC.max_amplification(op120; p = 2)[1] rtol = 2.0e-2
     end
 
     @testset "MCMState: presses and removals" begin
@@ -86,15 +98,15 @@ import ResilienceCore
         e = periodic_point(beetles, [8.0, 6, 34, 21, 17, 69], nothing)
         s = MCMState(beetles, e.n, nothing)
         @test s.converged
-        @test s.n ≈ e.n rtol = 1e-8
+        @test s.n ≈ e.n rtol = 1.0e-8
         @test RC.richness(s) == 2 && RC.present_species(s) == [1, 2]
         @test RC.state(s) ≈ [sum(e.n[1:3]), sum(e.n[4:6])]
         @test RC.abundances(s) == RC.state(s)
         # the interface's Jacobian is the community's, and linearise gives a DiscreteJacobian
-        @test RC.jacobian(s) ≈ jacobian(beetles, s.n, nothing) rtol = 1e-6
+        @test RC.jacobian(s) ≈ jacobian(beetles, s.n, nothing) rtol = 1.0e-6
         @test linearise(s) isa RC.DiscreteJacobian && RC.isstable(linearise(s))
         # baseline mortality factors leave the community where it is
-        @test RC.state(RC.with_mortality(s, [1.0, 1.0])) ≈ RC.state(s) rtol = 1e-8
+        @test RC.state(RC.with_mortality(s, [1.0, 1.0])) ≈ RC.state(s) rtol = 1.0e-8
         # a small press on one species lowers it and raises its competitor
         p = RC.with_mortality(s, [1.02, 1.0])
         @test p.converged && RC.richness(p) == 2
@@ -103,7 +115,7 @@ import ResilienceCore
         q = RC.with_mortality(s, [1.5, 1.0])
         @test RC.present_species(q) == [2] && RC.state(q)[1] == 0
         alone = MCMState(beetles, [0, 0, 0, 30.0, 30, 100], nothing)
-        @test RC.state(q)[2] ≈ RC.state(alone)[2] rtol = 1e-6
+        @test RC.state(q)[2] ≈ RC.state(alone)[2] rtol = 1.0e-6
         # removal: the other species is released from competition
         r = RC.without_species(s, 1)
         @test RC.present_species(r) == [2] && RC.state(r)[2] > RC.state(s)[2]
@@ -122,16 +134,18 @@ import ResilienceCore
         @testset "press = :removal" begin
             r = MCMState(beetles, e.n, nothing; press = :removal)
             @test r.press === :removal
-            @test r.n ≈ s.n rtol = 1e-8
+            @test r.n ≈ s.n rtol = 1.0e-8
             # f = 1 (m = 0) is the model itself
-            @test RC.state(RC.with_mortality(r, [1.0, 1.0])) ≈ RC.state(r) rtol = 1e-8
+            @test RC.state(RC.with_mortality(r, [1.0, 1.0])) ≈ RC.state(r) rtol = 1.0e-8
             # one pressed step removes the fraction m = removal_scale (f - 1) after the model's step
             pressed = MatrixCommunityModels._copy(r; factors = [1.1, 1.0])
-            @test MatrixCommunityModels._step(pressed, r.n) ≈ [0.9 .* advance(beetles, r.n, nothing)[1:3];
-                                                                advance(beetles, r.n, nothing)[4:6]]
+            @test MatrixCommunityModels._step(pressed, r.n) ≈ [
+                0.9 .* advance(beetles, r.n, nothing)[1:3];
+                advance(beetles, r.n, nothing)[4:6]
+            ]
             half = MCMState(beetles, e.n, nothing; press = :removal, removal_scale = [0.5, 1.0])
             @test MatrixCommunityModels._step(MatrixCommunityModels._copy(half; factors = [1.2, 1.0]), r.n)[1:3] ≈
-                  0.9 .* advance(beetles, r.n, nothing)[1:3]
+                0.9 .* advance(beetles, r.n, nothing)[1:3]
             @test MatrixCommunityModels._removed(MatrixCommunityModels._copy(r; factors = [3.0, 1.0]), 1) == 1.0
             # direction: removing a little of one species each step (0.2%) lowers it and raises
             # its competitor; removing 0.5% loses it, since it falls on long-lived adults too
@@ -151,7 +165,9 @@ import ResilienceCore
         end
         # a state that cycles is not accepted as a steady state
         cyc = flour_beetle_competition(merge(TRIBOLIUM_EDMUNDS_2003, (c_el = [0.01 0.032; 0.032 0.01],)))
-        @test_throws ArgumentError MCMState(cyc, [0.62, 16.68, 40.14, 3.05, 32.19, 67.78], nothing; newton = false,
-                                            maxiter = 2_000)
+        @test_throws ArgumentError MCMState(
+            cyc, [0.62, 16.68, 40.14, 3.05, 32.19, 67.78], nothing; newton = false,
+            maxiter = 2_000
+        )
     end
 end

@@ -20,14 +20,20 @@ using Random
         # other packages are loaded alongside
         upstream = MatrixCommunityModels.CategoricalPopulationDynamics
         @test meshpoints === upstream.meshpoints && step_size === upstream.step_size
-        for other in (upstream, MatrixCommunityModels.StructuredPopulationCore, MatrixCommunityModels.MatrixProjectionModels,
-                      MatrixCommunityModels.IntegralProjectionModels)
+        for other in (
+                upstream, MatrixCommunityModels.StructuredPopulationCore, MatrixCommunityModels.MatrixProjectionModels,
+                MatrixCommunityModels.IntegralProjectionModels,
+            )
             common = intersect(names(MatrixCommunityModels), names(other))
             @test all(name -> getfield(MatrixCommunityModels, name) === getfield(other, name), common)
         end
         together = Module()
-        Core.eval(together, :(using MatrixCommunityModels, MatrixCommunityModels.CategoricalPopulationDynamics,
-                              MatrixCommunityModels.MatrixProjectionModels, MatrixCommunityModels.IntegralProjectionModels))
+        Core.eval(
+            together, :(
+                using MatrixCommunityModels, MatrixCommunityModels.CategoricalPopulationDynamics,
+                    MatrixCommunityModels.MatrixProjectionModels, MatrixCommunityModels.IntegralProjectionModels
+            )
+        )
         @test Core.eval(together, :meshpoints) === meshpoints && Core.eval(together, :step_size) === step_size
         @test Core.eval(together, :stratify) === stratify && Core.eval(together, :quasi_extinction) === quasi_extinction
     end
@@ -45,33 +51,37 @@ using Random
         ctx = context(life, collect(1.0:50.0), NamedTuple(), nothing)
         @test ctx.n[:plant] == sum(1:50)
         # the same net from ready-made matrices
-        frozen = matrix_net(stage_names(plant), :growing => [h * P(y, x) for y in z, x in z],
-                            :seeding => [h * F(y, x) for y in z, x in z])
+        frozen = matrix_net(
+            stage_names(plant), :growing => [h * P(y, x) for y in z, x in z],
+            :seeding => [h * F(y, x) for y in z, x in z]
+        )
         @test to_matrix(frozen) ≈ A
         # the growth rate does not depend on the mesh
         rate(cells) = dominant(to_matrix(kernel_net(ContinuousStage(:plant, 0.0, 10.0, cells), :growing => P, :seeding => F)))
-        @test rate(50) ≈ rate(200) rtol = 1e-4
+        @test rate(50) ≈ rate(200) rtol = 1.0e-4
         # other quadrature rules agree and integrate along the destination trait
-        @test dominant(to_matrix(kernel_net(plant, :growing => P, :seeding => F; rule = :simpson))) ≈ rate(200) rtol = 1e-3
+        @test dominant(to_matrix(kernel_net(plant, :growing => P, :seeding => F; rule = :simpson))) ≈ rate(200) rtol = 1.0e-3
         # For K(y, x) = y^3 (independent of x), Simpson over destination bins is exact on every cell
         cubic = ContinuousStage(:cubic, 0.0, 2.0, 4)
         A_simp = to_matrix(kernel_net(cubic, :k => (y, x) -> y^3; rule = :simpson))
         A_mid = to_matrix(kernel_net(cubic, :k => (y, x) -> y^3; rule = :midpoint))
-        @test sum(A_simp[:, 1]) ≈ 4.0 atol = 1e-12      # ∫₀² y³ dy = 4 exactly
-        @test abs(sum(A_mid[:, 1]) - 4.0) > 1e-2        # midpoint has O(h²) error
+        @test sum(A_simp[:, 1]) ≈ 4.0 atol = 1.0e-12      # ∫₀² y³ dy = 4 exactly
+        @test abs(sum(A_mid[:, 1]) - 4.0) > 1.0e-2        # midpoint has O(h²) error
         # Discrete -> continuous also uses the destination quadrature rule
         net_dc = kernel_net([:seed, cubic], :germ => [(:seed => :cubic) => y -> y^3]; rule = :simpson)
-        @test sum(to_matrix(net_dc)[2:end, 1]) ≈ 4.0 atol = 1e-12
+        @test sum(to_matrix(net_dc)[2:end, 1]) ≈ 4.0 atol = 1.0e-12
     end
 
     @testset "ordinary and continuous stages together" begin
         plant = ContinuousStage(:plant, 0.0, 10.0, 40)
         z, h = meshpoints(plant), step_size(plant)
-        net = kernel_net([:seed, plant],
-            :dormancy    => [(:seed => :seed) => 0.5],
+        net = kernel_net(
+            [:seed, plant],
+            :dormancy => [(:seed => :seed) => 0.5],
             :germinating => [(:seed => :plant) => y -> 0.1 * normpdf(y, 1.0, 0.5)],
-            :growing     => [(:plant => :plant) => P],
-            :seeding     => [(:plant => :seed) => x -> exp(-1.0 + 0.5x)])
+            :growing => [(:plant => :plant) => P],
+            :seeding => [(:plant => :seed) => x -> exp(-1.0 + 0.5x)]
+        )
         @test stage_names(net) == vcat(:seed, stage_names(plant))
         A = to_matrix(net)
         @test A[1, 1] == 0.5
@@ -90,7 +100,7 @@ using Random
         two = kernel_net([small, large], :maturing => [(:small => :large) => (y, x) -> 0.3 * normpdf(y, 3.0 + x, 0.8)])
         B = to_matrix(two)
         @test B[11:35, 1:10] ≈ [step_size(large) * 0.3 * normpdf(y, 3.0 + x, 0.8) for y in meshpoints(large), x in meshpoints(small)]
-        @test all(isapprox.(sum(B[11:35, 1:10]; dims = 1), 0.3; rtol = 1e-3))     # 30% of every small cell matures
+        @test all(isapprox.(sum(B[11:35, 1:10]; dims = 1), 0.3; rtol = 1.0e-3))     # 30% of every small cell matures
     end
 
     @testset "responsive kernels" begin
@@ -126,25 +136,29 @@ using Random
         end
         (e50, sp50), (e100, sp100) = at_equilibrium(50), at_equilibrium(100)
         @test e50.converged && e100.converged
-        @test sum(e50.n) ≈ sum(e100.n) rtol = 2e-3
-        @test pool_totals(sp50, e50.n, nothing).space ≈ pool_totals(sp100, e100.n, nothing).space rtol = 2e-3
+        @test sum(e50.n) ≈ sum(e100.n) rtol = 2.0e-3
+        @test pool_totals(sp50, e50.n, nothing).space ≈ pool_totals(sp100, e100.n, nothing).space rtol = 2.0e-3
         # the same equilibrium without iterating: the pool value at which the growth rate is one
         direct = equilibrium(sp50, :space => (1.0, K), e50.n ./ 7, nothing)
         @test direct.converged
-        @test direct.total ≈ pool_totals(sp50, e50.n, nothing).space rtol = 1e-5
+        @test direct.total ≈ pool_totals(sp50, e50.n, nothing).space rtol = 1.0e-5
         @test pool_totals(sp50, direct.n, nothing).space ≈ direct.total
-        @test direct.n ≈ e50.n rtol = 1e-4
-        @test advance(sp50, direct.n, nothing) ≈ direct.n rtol = 1e-8
+        @test direct.n ≈ e50.n rtol = 1.0e-4
+        @test advance(sp50, direct.n, nothing) ≈ direct.n rtol = 1.0e-8
         @test_throws ArgumentError equilibrium(sp50, :space => (1.0, 2.0), e50.n, nothing)       # not bracketed
         @test_throws ArgumentError equilibrium(sp50, :space => (1.0, K), zeros(50), nothing)
 
         # composed with a matrix model through the pool
-        shrub_life = ValuedProjectionNet([:seedling, :juvenile, :adult],
-            :establishing => [(:seedling => :juvenile) => 0.30], :maturing => [(:juvenile => :adult) => 0.50],
-            :persisting => [(:adult => :adult) => 0.95], :seeding => [(:adult => :seedling) => 3.0])
-        shrub = species(:shrub, births(respond(shrub_life, :seeding => ctx -> max(0.0, 1 - ctx.pool.space / K)), :seeding);
-                        occupies = [:space => [0.1, 1.0, 4.0]])
-        @test invasion_growth_rate(shrub, sp50, e50.n, nothing) ≈ invasion_growth_rate(shrub, sp100, e100.n, nothing) rtol = 1e-3
+        shrub_life = ValuedProjectionNet(
+            [:seedling, :juvenile, :adult],
+            :establishing => [(:seedling => :juvenile) => 0.3], :maturing => [(:juvenile => :adult) => 0.5],
+            :persisting => [(:adult => :adult) => 0.95], :seeding => [(:adult => :seedling) => 3.0]
+        )
+        shrub = species(
+            :shrub, births(respond(shrub_life, :seeding => ctx -> max(0.0, 1 - ctx.pool.space / K)), :seeding);
+            occupies = [:space => [0.1, 1.0, 4.0]]
+        )
+        @test invasion_growth_rate(shrub, sp50, e50.n, nothing) ≈ invasion_growth_rate(shrub, sp100, e100.n, nothing) rtol = 1.0e-3
         @test invasion_growth_rate(shrub, sp50, e50.n, nothing) > 1
         com = community(sp50, shrub)
         sol = project(com, [e50.n; 5.0; 0.0; 1.0], fill(nothing, 50))
@@ -159,10 +173,14 @@ using Random
     @testset "responses and pool weights by trait" begin
         plant = ContinuousStage(:plant, 0.0, 10.0, 20)
         z, h = meshpoints(plant), step_size(plant)
-        net = kernel_net([:seed, plant], :sprouting => [(:seed => :plant) => y -> normpdf(y, 1.0, 0.5)],
-                         :seeding => [(:plant => :seed) => x -> 2.0])
-        damaged = respond(net, :seeding => ctx -> by_trait(plant, x -> exp(-0.1 * ctx.pool.eggs * x)),
-                          :sprouting => ctx -> by_trait(plant, x -> 0.0))       # leaves entries from :seed alone
+        net = kernel_net(
+            [:seed, plant], :sprouting => [(:seed => :plant) => y -> normpdf(y, 1.0, 0.5)],
+            :seeding => [(:plant => :seed) => x -> 2.0]
+        )
+        damaged = respond(
+            net, :seeding => ctx -> by_trait(plant, x -> exp(-0.1 * ctx.pool.eggs * x)),
+            :sprouting => ctx -> by_trait(plant, x -> 0.0)
+        )       # leaves entries from :seed alone
         A = to_matrix(damaged, context(damaged, zeros(21), (eggs = 3.0,), nothing))
         @test A[1, 2:end] ≈ [2.0 * exp(-0.3x) for x in z]
         @test A[2:end, 1] ≈ [h * normpdf(y, 1.0, 0.5) for y in z]
@@ -203,19 +221,27 @@ using Random
     @testset "responses by trait in one stratum, attached after stratify" begin
         plant = ContinuousStage(:plant, 0.0, 10.0, 6)
         z, h = meshpoints(plant), step_size(plant)
-        life = kernel_net([:seed, plant], :sprouting => [(:seed => :plant) => y -> normpdf(y, 1.0, 0.5)],
-                          :growing => [(:plant => :plant) => P], :seeding => [(:plant => :seed) => x -> 2.0])
+        life = kernel_net(
+            [:seed, plant], :sprouting => [(:seed => :plant) => y -> normpdf(y, 1.0, 0.5)],
+            :growing => [(:plant => :plant) => P], :seeding => [(:plant => :seed) => x -> 2.0]
+        )
         # growing plants stay healthy or are infected; coupling matrices are [to, from]
         two = stratify(life, [:healthy, :infected]; coupling = Dict(:growing => [1 0; 1 1]))
-        @test Set(transition_names(two)) == Set([:sprouting_healthy, :sprouting_infected, :growing_healthy,
-            :growing_healthy_to_infected, :growing_infected, :seeding_healthy, :seeding_infected])
+        @test Set(transition_names(two)) == Set(
+            [
+                :sprouting_healthy, :sprouting_infected, :growing_healthy,
+                :growing_healthy_to_infected, :growing_infected, :seeding_healthy, :seeding_infected,
+            ]
+        )
         risk(x) = 0.01x
         fewer(x) = exp(-0.2x)
-        sick = respond(two,
+        sick = respond(
+            two,
             :growing_healthy => ctx -> by_trait(plant, x -> 1 - risk(x); stratum = :healthy),
             :growing_healthy_to_infected => ctx -> by_trait(plant, risk; stratum = :healthy),
             :seeding_infected => ctx -> by_trait(plant, fewer; stratum = :infected),
-            :sprouting_infected => ctx -> by_trait(plant, x -> 0.0; stratum = :infected))   # leaves entries from :seed alone
+            :sprouting_infected => ctx -> by_trait(plant, x -> 0.0; stratum = :infected)
+        )   # leaves entries from :seed alone
         A = to_matrix(sick, context(sick, zeros(14), NamedTuple(), nothing))
         at = Dict(s => i for (i, s) in enumerate(stage_names(sick)))
         cell(i, stratum) = at[stratum_stage(stage_names(plant)[i], stratum)]
@@ -230,7 +256,7 @@ using Random
             expected[cell(i, :infected), cell(j, :healthy)] = h * P(z[i], z[j]) * risk(z[j])
             expected[cell(i, :infected), cell(j, :infected)] = h * P(z[i], z[j])
         end
-        @test all(isapprox(A[i, j], expected[i, j]; rtol = 1e-14) for i in 1:14, j in 1:14)
+        @test all(isapprox(A[i, j], expected[i, j]; rtol = 1.0e-14) for i in 1:14, j in 1:14)
         @test iszero.(A) == iszero.(expected)
         # called directly: entries leaving the cells of the stratum, and the rest
         g = by_trait(plant, fewer; stratum = :infected)
@@ -245,8 +271,10 @@ using Random
         # without a stratum nothing changes: before stratify a response applies in every stratum, and after it a
         # response written for the unstratified cells matches none of them
         base = to_matrix(two)
-        before = stratify(respond(life, :seeding => ctx -> by_trait(plant, fewer)), [:healthy, :infected];
-                          coupling = Dict(:growing => [1 0; 1 1]))
+        before = stratify(
+            respond(life, :seeding => ctx -> by_trait(plant, fewer)), [:healthy, :infected];
+            coupling = Dict(:growing => [1 0; 1 1])
+        )
         B = to_matrix(before, context(before, zeros(14), NamedTuple(), nothing))
         @test B[seed(:healthy), cell(4, :healthy)] == B[seed(:infected), cell(4, :infected)] == 2.0 * fewer(z[4])
         after = respond(two, :seeding_infected => ctx -> by_trait(plant, fewer))

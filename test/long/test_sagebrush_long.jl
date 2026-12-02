@@ -22,14 +22,14 @@ using LinearAlgebra, Random
         sol = project(four, start, fill(nothing, 1000))
         worst = maximum(maximum(abs.(cover(four, sol.u[r.year + 1, :]) ./ r.cover .- 1)) for r in covers("community") if r.year <= 1000)
         println("sagebrush, 1000 mean years: largest relative difference from IPMdoit = ", worst)
-        @test worst < 2e-6                  # achieved 1.19e-6 (2026-11-18)
+        @test worst < 2.0e-6                  # achieved 1.19e-6 (2026-11-18)
         wild = project(four, start, years[1:300])
         C = reduce(vcat, permutedims(cover(four, row)) for row in eachrow(wild.u))
         worst = maximum(maximum(abs.(C[r.year + 1, :] ./ r.cover .- 1)) for r in covers("community_years"))
         println("sagebrush, 300 drawn years: largest relative difference from IPMdoit = ", worst)
-        @test worst < 2e-6                  # achieved 1.40e-6 (2026-11-18)
+        @test worst < 2.0e-6                  # achieved 1.40e-6 (2026-11-18)
         # mean cover (%) after year 100, as vignette 17 prints it
-        @test all(abs.(100 .* vec(sum(C[102:end, :]; dims = 1)) ./ 200 .- [6.23, 1.53, 0.80, 1.43]) .<= 5e-3)
+        @test all(abs.(100 .* vec(sum(C[102:end, :]; dims = 1)) ./ 200 .- [6.23, 1.53, 0.8, 1.43]) .<= 5.0e-3)
     end
 
     @testset "each species alone over 1500 years against IPMdoit" begin
@@ -42,7 +42,7 @@ using LinearAlgebra, Random
             worst = max(worst, maximum(abs(mine[r.year + 1] / r.cover[j] - 1) for r in ref))
         end
         println("sagebrush, each species alone, 1500 mean years: largest relative difference from IPMdoit = ", worst)
-        @test worst < 3e-6                  # achieved 1.5e-6 (2026-11-18), IPMdoit's integration (its end: 1.5e-6 too)
+        @test worst < 3.0e-6                  # achieved 1.5e-6 (2026-11-18), IPMdoit's integration (its end: 1.5e-6 too)
     end
 
     @testset "stochastic invasion rates against IPMdoit" begin
@@ -54,13 +54,15 @@ using LinearAlgebra, Random
             k = codes[r[1]]
             others = Tuple(x for x in kinds if x != k)
             resident = sagebrush_community(; kinds = others)
-            rate = stochastic_invasion_rate(sagebrush_plant(k), resident, community_state(resident, "residents_niche_without_" * r[1]),
-                                            years; burnin = parse(Int, r[2]))
+            rate = stochastic_invasion_rate(
+                sagebrush_plant(k), resident, community_state(resident, "residents_niche_without_" * r[1]),
+                years; burnin = parse(Int, r[2])
+            )
             worst = max(worst, abs(rate / number(r[4]) - 1))
-            @test rate ≈ number(r[4]) atol = 5e-7
+            @test rate ≈ number(r[4]) atol = 5.0e-7
         end
         println("sagebrush, stochastic invasion rates: largest relative difference from IPMdoit = ", worst)
-        @test worst < 1e-7                  # achieved 3.3e-8 (2026-11-18), IPMdoit's integration
+        @test worst < 1.0e-7                  # achieved 3.3e-8 (2026-11-18), IPMdoit's integration
     end
 
     @testset "exclusion without niche differences in drawn years" begin
@@ -75,7 +77,7 @@ using LinearAlgebra, Random
             for (t, env) in enumerate(envs)
                 n = advance(flat, n, env)
                 c = cover(flat, n)
-                for j in 1:3, (s, share) in enumerate((1e-2, 1e-4))
+                for j in 1:3, (s, share) in enumerate((1.0e-2, 1.0e-4))
                     when[j, s] == 0 && c[j + 1] < share * c0[j + 1] && (when[j, s] = t)
                 end
                 all(>(0), when) && break
@@ -100,8 +102,10 @@ using LinearAlgebra, Random
         # medians 39, 11 and 41 years to a hundredth, against 80, 16 and 78 in mean years; one sequence keeps
         # H. comata for 905 years, and in the others none lasts beyond 270.
         medians = [long_median(times(drawn, j, 1)) for j in 1:3]
-        println("sagebrush, exclusion over 200 drawn sequences: medians ", medians, " (a ten-thousandth: ",
-                [long_median(times(drawn, j, 2)) for j in 1:3], "); longest ", sort(vec(reduce(hcat, times(drawn, j, 1) for j in 1:3)))[(end - 2):end])
+        println(
+            "sagebrush, exclusion over 200 drawn sequences: medians ", medians, " (a ten-thousandth: ",
+            [long_median(times(drawn, j, 2)) for j in 1:3], "); longest ", sort(vec(reduce(hcat, times(drawn, j, 1) for j in 1:3)))[(end - 2):end]
+        )
         @test medians == [39.0, 11.0, 41.0]
         @test [long_median(times(drawn, j, 2)) for j in 1:3] == [52.0, 26.0, 59.0]     # to a ten-thousandth (mean years 109, 46, 115)
         # the 95% ranges of the lab notes (the 5th and 195th of the 200, sorted): 16 to 117, 5 to 21 and 21 to 94

@@ -15,9 +15,12 @@ end
 
 # The pools seen when computing a demand as a pool contribution, which cannot read pools.
 struct _NoPools end
-_no_pool(p) = throw(ArgumentError(
-    "a response on a lottery transition reads the pool :$p, so its demand cannot be a pool contribution " *
-    "(contributions see only the stages and the environment); use `demand = :own` in `lottery` instead"))
+_no_pool(p) = throw(
+    ArgumentError(
+        "a response on a lottery transition reads the pool :$p, so its demand cannot be a pool contribution " *
+            "(contributions see only the stages and the environment); use `demand = :own` in `lottery` instead"
+    )
+)
 Base.getproperty(::_NoPools, p::Symbol) = _no_pool(p)
 Base.getindex(::_NoPools, p::Symbol) = _no_pool(p)
 Base.haskey(::_NoPools, ::Symbol) = false
@@ -56,8 +59,10 @@ function _free_space(space::Symbol, K::Float64)
     return ctx -> K - Float64(getproperty(ctx.pool, space))
 end
 function _free_space(space::AbstractVector, K::Float64)
-    weights = Pair{Symbol, Float64}[s isa Pair ? (Symbol(s.first) => Float64(s.second)) : (Symbol(s) => 1.0)
-                                   for s in space]
+    weights = Pair{Symbol, Float64}[
+        s isa Pair ? (Symbol(s.first) => Float64(s.second)) : (Symbol(s) => 1.0)
+            for s in space
+    ]
     return function (ctx)
         free = K
         for (s, w) in weights
@@ -66,8 +71,11 @@ function _free_space(space::AbstractVector, K::Float64)
         return free
     end
 end
-_free_space(space, K) = throw(ArgumentError(
-    "space must be a pool name, or the stages that hold space (names or `stage => weight` pairs); got $space"))
+_free_space(space, K) = throw(
+    ArgumentError(
+        "space must be a pool name, or the stages that hold space (names or `stage => weight` pairs); got $space"
+    )
+)
 
 _lottery_rule(rule::Function) = rule
 function _lottery_rule(rule::Symbol)
@@ -131,8 +139,10 @@ lottery(net, :emerging, :establishing; capacity = sites, space = [:small, :mediu
         demand = :own, rule = :saturating)
 ```
 """
-function lottery(net, transitions::Symbol...; capacity::Real, space = :space, demand = :demand,
-                 rule = :lottery)
+function lottery(
+        net, transitions::Symbol...; capacity::Real, space = :space, demand = :demand,
+        rule = :lottery
+    )
     r = ResponsiveProjectionNet(net)
     entries = _lottery_entries(r, transitions)
     free = _free_space(space, Float64(capacity))

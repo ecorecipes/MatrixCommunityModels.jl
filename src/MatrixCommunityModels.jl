@@ -22,7 +22,7 @@ using LinearAlgebra
 import Random
 import StructuredPopulationCore
 using StructuredPopulationCore: ContinuousDomain
-import StructuredPopulationCore: meshpoints, step_size, quasi_extinction   # extended here, not redefined
+import StructuredPopulationCore: meshpoints, step_size, quasi_extinction, project   # extended here, not redefined
 import MatrixProjectionModels
 using MatrixProjectionModels: MatrixProjectionModel, DirectIteration
 import IntegralProjectionModels
@@ -44,9 +44,9 @@ import ResilienceCore: jacobian, linearise, derivation_events, derivation_ledger
 
 # the modelling vocabulary of CategoricalPopulationDynamics.jl, re-exported
 export ValuedProjectionNet, ResponsiveProjectionNet, ResponseContext, StageVector, Pool,
-       PooledProjectionSystem, respond, inflow, after_step, births, context, expand_stage,
-       expand_stages, stratify, stratum_stage, stratum_transition, stage_names,
-       transition_names, transition_matrix, to_matrix, evaluate, survival_fecundity_matrices, ⊕
+    PooledProjectionSystem, respond, inflow, after_step, births, context, expand_stage,
+    expand_stages, stratify, stratum_stage, stratum_transition, stage_names,
+    transition_names, transition_matrix, to_matrix, evaluate, survival_fecundity_matrices, ⊕
 
 export OpenCommunity, CommunityTrajectory
 export species, community, compose, system, species_names, pool_names, diagram
@@ -109,7 +109,7 @@ end
 Base.getindex(sol::CommunityTrajectory, sp::Symbol) = sol.u[:, sol.community.layout[sp]]
 
 function Base.show(io::IO, sol::CommunityTrajectory)
-    print(io, "CommunityTrajectory(", length(sol.t) - 1, " steps, ", size(sol.u, 2), " states)")
+    return print(io, "CommunityTrajectory(", length(sol.t) - 1, " steps, ", size(sol.u, 2), " states)")
 end
 
 """
@@ -156,12 +156,16 @@ function project(c::OpenCommunity, n0, envs; rng = nothing, solver::Symbol = :au
         sol = if by_ipm
             stochasticity = rng === nothing ? IntegralProjectionModels.Deterministic() : IntegralProjectionModels.Demographic()
             target = CoupledIPMTarget(species_states(c, start), (0, T); p = collect(envs), stochasticity)
-            IntegralProjectionModels.solve(CategoricalPopulationDynamics.lower(c.system, target),
-                IntegralProjectionModels.DirectIteration(); save_matrices = false, rng)
+            IntegralProjectionModels.solve(
+                CategoricalPopulationDynamics.lower(c.system, target),
+                IntegralProjectionModels.DirectIteration(); save_matrices = false, rng
+            )
         else
             target = StateDependentMPMTarget(species_states(c, start), (0, T); p = collect(envs))
-            MatrixProjectionModels.solve(CategoricalPopulationDynamics.lower(c.system, target), DirectIteration();
-                save_matrices = false)
+            MatrixProjectionModels.solve(
+                CategoricalPopulationDynamics.lower(c.system, target), DirectIteration();
+                save_matrices = false
+            )
         end
         for k in 1:(T + 1), sp in c.names
             u[k, c.layout[sp]] = sol.u[k][sp]
@@ -285,28 +289,28 @@ include("sagebrush.jl")
 export sagebrush_plant, sagebrush_stage, sagebrush_community, sagebrush_crowding, sagebrush_state, SAGEBRUSH_PARAMETERS
 include("lemans.jl")
 export lemans_parameters, lemans_fish, lemans_community, lemans_state, lemans_environment, lemans_biomass,
-       lemans_predation, LEMANS_NORTH_SEA
+    lemans_predation, LEMANS_NORTH_SEA
 include("corals.jl")
 export coral, coral_stage, coral_community, coral_recruits, coral_observed_state, coral_observed_transects, CORAL_PARAMETERS,
-       CORAL_RECRUITMENT_CAP
+    CORAL_RECRUITMENT_CAP
 include("grasslands.jl")
 export grassland_plant, grassland_community, grassland_state, synchrony, GRASSLAND_PARAMETERS
 include("tribolium.jl")
 export flour_beetle, flour_beetle_competition, TRIBOLIUM_EDMUNDS_2003, TRIBOLIUM_DESHARNAIS_2005
 include("flowregimes.jl")
 export flood_invertebrate, flow_invertebrates, invertebrate_flows, flood_pulses, tonkin_scenario, tonkin_fish_start,
-       FLOW_INVERTEBRATES, TONKIN_SCENARIOS, TONKIN_FISH_INITIAL
+    FLOW_INVERTEBRATES, TONKIN_SCENARIOS, TONKIN_FISH_INITIAL
 include("predatorprey.jl")
 export predator_prey, BARRAQUAND_GIMENEZ_2019, BARRAQUAND_GIMENEZ_2019_SET2
 include("chytrid.jl")
 export CHYTRID_SITES, CHYTRID_ZOOSPORE_SURVIVAL, chytrid_temperature, chytrid_environment, chytrid_load_stage,
-       leopard_frog, chytrid_zoospores, chytrid_community
+    leopard_frog, chytrid_zoospores, chytrid_community
 include("mizer.jl")
 export MIZER_NORTH_SEA, mizer_parameters, mizer_fish, mizer_resource, mizer_community, mizer_state,
-       mizer_environment, mizer_biomass, mizer_rates
+    mizer_environment, mizer_biomass, mizer_rates
 include("annualplants.jl")
 export ANNUAL_PLANTS_GODOY_2014, annual_plant, annual_plant_community, annual_plant_state, annual_plant_alphas,
-       annual_plant_eta, annual_plant_pairs
+    annual_plant_eta, annual_plant_pairs
 include("waterfowl.jl")
 export WATERFOWL_GIBSON_2025, waterfowl_duck, waterfowl_community, waterfowl_environment, waterfowl_ltre
 
