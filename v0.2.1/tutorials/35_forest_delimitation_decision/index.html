@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Forestry delimitation and stand resilience under spruce pathogen incursion · MatrixCommunityModels.jl</title><meta name="title" content="Forestry delimitation and stand resilience under spruce pathogen incursion · MatrixCommunityModels.jl"/><meta property="og:title" content="Forestry delimitation and stand resilience under spruce pathogen incursion · MatrixCommunityModels.jl"/><meta property="twitter:title" content="Forestry delimitation and stand resilience under spruce pathogen incursion · MatrixCommunityModels.jl"/><meta name="description" content="Documentation for MatrixCommunityModels.jl."/><meta property="og:description" content="Documentation for MatrixCommunityModels.jl."/><meta property="twitter:description" content="Documentation for MatrixCommunityModels.jl."/><meta property="og:url" content="https://ecorecipes.github.io/MatrixCommunityModels.jl/tutorials/35_forest_delimitation_decision/"/><meta property="twitter:url" content="https://ecorecipes.github.io/MatrixCommunityModels.jl/tutorials/35_forest_delimitation_decision/"/><link rel="canonical" href="https://ecorecipes.github.io/MatrixCommunityModels.jl/tutorials/35_forest_delimitation_decision/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">MatrixCommunityModels.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../01_introduction/">Matrix community models by composition</a></li><li><a class="tocitem" href="../02_verde_fish/">Verde River fish: a community linked by total biomass</a></li><li><a class="tocitem" href="../03_riparian_guilds/">Riparian plant guilds: a community linked by space</a></li><li><a class="tocitem" href="../04_adapt3_cypripedium/">Two orchids: reproducing an adapt3 community projection</a></li><li><a class="tocitem" href="../05_cross_species_sensitivity/">Revealing interactions: cross-species sensitivity analysis</a></li><li><a class="tocitem" href="../06_composing_ipms/">Composing an integral projection model with a matrix model</a></li><li><a class="tocitem" href="../07_metacommunity/">A metacommunity by nested composition</a></li><li><a class="tocitem" href="../08_equilibria_invasion_chance/">Equilibria, invasion and chance</a></li><li><a class="tocitem" href="../09_seasons_and_phenology/">Seasons: phenology, coexistence and drift</a></li><li><a class="tocitem" href="../10_honeybee_colony/">Bees 1: a honey bee colony from modules</a></li><li><a class="tocitem" href="../11_varroa_and_dwv/">Bees 2: Varroa mites and deformed wing virus</a></li><li><a class="tocitem" href="../12_bumblebees/">Bees 3: a bumblebee population</a></li><li><a class="tocitem" href="../13_bees_sharing_flowers/">Bees 4: honey bees and bumblebees on the same flowers</a></li><li><a class="tocitem" href="../14_thistles_and_weevil/">A native thistle, a weed and a weevil: an integral projection model among matrix models</a></li><li><a class="tocitem" href="../15_forest_basal_area/">A forest on a large mesh: three tree species sharing one pool of basal area</a></li><li><a class="tocitem" href="../16_sea_fan_aspergillosis/">Sea fans and aspergillosis: an integral projection model stratified by infection status</a></li><li><a class="tocitem" href="../17_sagebrush_steppe/">Four perennials of the sagebrush steppe: coexistence through crowding</a></li><li><a class="tocitem" href="../18_north_sea_lemans/">North Sea fish by length: predation by size in the LeMans model</a></li><li><a class="tocitem" href="../19_corals_moorea/">Corals of Mo’orea: an open community recovering by recruitment</a></li><li><a class="tocitem" href="../20_grasslands_synchrony/">Five grasslands: crowding, coexistence and synchrony</a></li><li><a class="tocitem" href="../21_flour_beetles/">Two flour beetles that eat each other’s eggs: coexistence on a cycle</a></li><li><a class="tocitem" href="../22_designed_flow_regimes/">Designing flows for a whole river: plants, fish and invertebrates</a></li><li><a class="tocitem" href="../23_predator_and_prey/">A predator and its prey, each with juveniles and adults</a></li><li><a class="tocitem" href="../24_chytrid_leopard_frogs/">Chytrid fungus in leopard frogs: a host-parasite IPM with seasons and a zoospore pool</a></li><li><a class="tocitem" href="../25_size_spectrum_mizer/">A size-spectrum fish community: the mizer model as projection nets</a></li><li><a class="tocitem" href="../26_resilience/">Resilience metrics with ResilienceCore.jl: beetles and riparian guilds</a></li><li><a class="tocitem" href="../28_canvasbacks_redheads/">Canvasbacks and redheads: two interacting diving ducks</a></li><li><a class="tocitem" href="../29_annual_plants/">Annual plants with a seed bank: niche and fitness differences</a></li><li><a class="tocitem" href="../30_harvest_decision/">Which stage to harvest, and how hard: a decision under uncertain vital rates</a></li><li><a class="tocitem" href="../31_verde_flow_decision/">Choosing a river flow regime across fish, trees and insects under uncertainty</a></li><li><a class="tocitem" href="../32_north_sea_fisheries_decision/">Managing the North Sea multispecies fishery under recruitment and predation uncertainty</a></li><li><a class="tocitem" href="../33_pollinator_varroa_decision/">Managing Varroa, virus spillover and floral competition between honey bees and bumblebees</a></li><li><a class="tocitem" href="../34_waterfowl_adaptive_harvest/">Adaptive waterfowl harvest under additive and compensatory mortality uncertainty</a></li><li class="is-active"><a class="tocitem" href>Forestry delimitation and stand resilience under spruce pathogen incursion</a><ul class="internal"><li><a class="tocitem" href="#The-question"><span>The question</span></a></li><li><a class="tocitem" href="#A-fast,-faithful-three-species-IPM-under-stochastic-disturbance"><span>A fast, faithful three-species IPM under stochastic disturbance</span></a></li><li><a class="tocitem" href="#Running-outcomes-with-CRN-diagnostics-and-expected_gain_estimates"><span>Running <code>outcomes</code> with CRN diagnostics and <code>expected_gain_estimates</code></span></a></li><li><a class="tocitem" href="#Multi-attribute-trade-offs-(ParetoFront),-tail-risk-(CVaR),-and-EVPPI"><span>Multi-attribute trade-offs (<code>ParetoFront</code>), tail risk (<code>CVaR</code>), and EVPPI</span></a></li><li><a class="tocitem" href="#Sentinel-tree-delimitation-survey-EVSI-(OccupancyStudy-and-ImportanceSampling)"><span>Sentinel-tree delimitation survey EVSI (<code>OccupancyStudy</code> &amp; <code>ImportanceSampling</code>)</span></a></li><li><a class="tocitem" href="#Summary"><span>Summary</span></a></li></ul></li><li><a class="tocitem" href="../36_octopus_crab_community/">Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community</a></li></ul></li><li><span class="tocitem">API Reference</span><ul><li><a class="tocitem" href="../../api/communities/">Composing communities</a></li><li><a class="tocitem" href="../../api/analysis/">Analysis</a></li><li><a class="tocitem" href="../../api/resilience/">Resilience metrics</a></li><li><a class="tocitem" href="../../api/management/">Management and decisions</a></li><li><a class="tocitem" href="../../api/kernels/">IPMs and kernels</a></li><li><input class="collapse-toggle" id="menuitem-3-6" type="checkbox"/><label class="tocitem" for="menuitem-3-6"><span class="docs-label">Published models</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../api/models_rivers/">Rivers and orchids</a></li><li><a class="tocitem" href="../../api/models_bees/">Bees and flowers</a></li><li><a class="tocitem" href="../../api/models_plants/">Plants and trees</a></li><li><a class="tocitem" href="../../api/models_marine/">Reefs and seas</a></li><li><a class="tocitem" href="../../api/models_animals/">Competitors, predators and pathogens</a></li></ul></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Forestry delimitation and stand resilience under spruce pathogen incursion</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Forestry delimitation and stand resilience under spruce pathogen incursion</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/MatrixCommunityModels.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/MatrixCommunityModels.jl/blob/main/docs/src/tutorials/35_forest_delimitation_decision.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Forestry-delimitation-and-stand-resilience-under-spruce-pathogen-incursion"><a class="docs-heading-anchor" href="#Forestry-delimitation-and-stand-resilience-under-spruce-pathogen-incursion">Forestry delimitation and stand resilience under spruce pathogen incursion</a><a id="Forestry-delimitation-and-stand-resilience-under-spruce-pathogen-incursion-1"></a><a class="docs-heading-anchor-permalink" href="#Forestry-delimitation-and-stand-resilience-under-spruce-pathogen-incursion" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#the-question">The question</a></li><li><a href="#a-fast-faithful-three-species-ipm-under-stochastic-disturbance">A fast, faithful three-species IPM under stochastic disturbance</a></li><li><a href="#running-outcomes-with-crn-diagnostics-and-expected_gain_estimates">Running <code>outcomes</code> with CRN diagnostics and <code>expected_gain_estimates</code></a></li><li><a href="#multi-attribute-trade-offs-paretofront-tail-risk-cvar-and-evppi">Multi-attribute trade-offs (<code>ParetoFront</code>), tail risk (<code>CVaR</code>), and EVPPI</a></li><li><a href="#sentinel-tree-delimitation-survey-evsi-occupancystudy--importancesampling">Sentinel-tree delimitation survey EVSI (<code>OccupancyStudy</code> &amp; <code>ImportanceSampling</code>)</a></li><li><a href="#summary">Summary</a></li></ul><pre><code class="language-julia hljs">ENV[&quot;GKSwstype&quot;] = &quot;100&quot;
+using MatrixCommunityModels
+using DecisionAnalysis
+using LinearAlgebra, Printf, Random, Statistics
+using Plots</code></pre><h2 id="The-question"><a class="docs-heading-anchor" href="#The-question">The question</a><a id="The-question-1"></a><a class="docs-heading-anchor-permalink" href="#The-question" title="Permalink"></a></h2><p>In <a href="../15_forest_basal_area/">vignette 15</a>, we composed three European forest tree species — Norway spruce (<em>Picea abies</em>), silver fir (<em>Abies alba</em>) and European beech (<em>Fagus sylvatica</em>) — as size-structured integral projection models (IPMs; Kunstler et al. 2021; Guyennon et al. 2023; R package <code>matreex</code>) sharing one stand pool of basal area (m² per hectare).</p><p>When a host-specific pest or forest pathogen — such as bark beetles (<em>Ips typographus</em>), emerald ash borer, or ash dieback — enters a mixed stand, forestry managers face a high-stakes spatial and structural trade-off:</p><ul><li><strong>Pre-emptive sanitation felling</strong> removes susceptible spruce immediately, sacrificing standing timber volume if the pathogen is mild or absent, while releasing light and basal area to non-host fir and beech;</li><li><strong>Thinning</strong> lowers stand basal area broadly to reduce competitive drought stress;</li><li><strong>Resistant underplanting</strong> supplements non-host fir and beech regeneration alongside moderate selective spruce removal;</li><li><strong>Sentinel-tree delimitation surveys</strong> reveal local pathogen severity before committing to landscape-scale felling.</li></ul><p>This vignette turns the live three-species <code>forest_tree</code> IPM into a stochastic <code>DecisionAnalysis.jl</code> study showcasing:</p><ol><li>Common random numbers (CRN) noise diagnostics across replicate  stochastic trajectories (<code>crn_correlation</code>, <code>variance_components</code>,  <code>single_replicate</code>, <code>expected_gain_estimates</code>);</li><li>Multi-attribute trade-offs (<code>ParetoFront</code> between total stand basal  area and non-host canopy resilience) and tail protection  (<code>CVaR(0.2)</code>);</li><li>Value of information (<code>evpi</code>, <code>SplineRegression</code> EVPPI, and  <code>OccupancyStudy</code> sentinel-tree delimitation EVSI via  <code>ImportanceSampling</code> with PSIS <span>$\hat{k}$</span> and <code>enbs_curve</code>).</li></ol><p><strong>Provenance:</strong> tree growth, mortality, recruitment regressions and baseline climate are the published parameters of <code>FOREST_PARAMETERS</code> and <code>FOREST_CLIMATE</code> (<code>matreex</code> 0.4.0); the spruce-pathogen mortality pulse, management actions, drought-stress prior, and sentinel-tree delimitation survey are <strong>illustrative</strong>. Outcomes are measured in <strong>stand basal area (m² per hectare)</strong> (no monetary prices), compared against an explicit <code>:no_action</code> baseline.</p><h2 id="A-fast,-faithful-three-species-IPM-under-stochastic-disturbance"><a class="docs-heading-anchor" href="#A-fast,-faithful-three-species-IPM-under-stochastic-disturbance">A fast, faithful three-species IPM under stochastic disturbance</a><a id="A-fast,-faithful-three-species-IPM-under-stochastic-disturbance-1"></a><a class="docs-heading-anchor-permalink" href="#A-fast,-faithful-three-species-IPM-under-stochastic-disturbance" title="Permalink"></a></h2><p>Vignette 15 showed that on 700 mesh cells each, three species have 2,190 states. On 80 mesh cells with kernel tabulation (<code>tabulate = 0:4:60</code>), the three-species stand reproduces the 700-cell stand basal area to within ~2% while running fast enough for hundreds of stochastic decision trajectories. We verify that accuracy directly first:</p><pre><code class="language-julia hljs">const CELLS = 80
+const BA_GRID = 0.0:4.0:60.0
+const DELAYS = (spruce = FOREST_PARAMETERS.spruce.delay,
+                fir    = FOREST_PARAMETERS.fir.delay,
+                beech  = FOREST_PARAMETERS.beech.delay)
+
+final_basal_area(sol, kind::Symbol) =
+    pool_totals(subcommunity(sol.community, kind), sol[kind][end, :], nothing).basal_area
+
+# Quick mesh check: 80 tabulated cells vs 700 exact cells for spruce alone over 40 years
+sp80  = forest_tree(:spruce; cells = CELLS, tabulate = BA_GRID)
+sp700 = forest_tree(:spruce; cells = 700, tabulate = 0.0:2.0:60.0)
+n0_80  = forest_stand(:spruce; basal_area = 12.0, diameters = (150, 350), cells = CELLS)
+n0_700 = forest_stand(:spruce; basal_area = 12.0, diameters = (150, 350), cells = 700)
+s80  = project(community(sp80), n0_80, fill(nothing, 40))
+s700 = project(community(sp700), n0_700, fill(nothing, 40))
+ba80  = final_basal_area(s80, :spruce)
+ba700 = final_basal_area(s700, :spruce)
+@printf(&quot;40-yr spruce basal area: 80-cell tabulated = %.2f m²/ha vs 700-cell = %.2f m²/ha (rel diff %.2f%%)\n&quot;,
+        ba80, ba700, 100 * abs(ba80 - ba700) / ba700)</code></pre><pre><code class="nohighlight hljs">40-yr spruce basal area: 80-cell tabulated = 32.44 m²/ha vs 700-cell = 31.56 m²/ha (rel diff 2.79%)</code></pre><p>Now we build the mixed spruce–fir–beech stand (initial basal areas 18 m²/ha spruce, 6 m²/ha fir, 6 m²/ha beech = 30 m²/ha total) projected over 25 years. Three uncertain parameters govern the stand:</p><ul><li><code>pathogen_rate</code> <span>$\in [0, 0.22]$</span>: annual additional mortality rate hitting spruce trees during the outbreak window (years 2–12), representing pathogen/bark-beetle attack severity;</li><li><code>wai_shift</code> <span>$\in [-0.30, +0.10]$</span>: climatic water-availability shift relative to <code>FOREST_CLIMATE.wai</code>;</li><li><code>outbreak_prob</code> <span>$\in [0.05, 0.95]$</span>: latent stand-level infestation intensity (which also drives sentinel-tree detection in our delimitation survey!).</li></ul><p>Environmental stochasticity (year-to-year windthrow / bark-beetle flare pulses drawn via <code>rng</code>) is injected inside a lightweight <code>DecisionAnalysis</code> adapter wrapping the live <code>forest_tree</code> community so we can inspect <strong>common random numbers (CRN)</strong> across multiple replicates (<code>replicates = 6</code>).</p><pre><code class="language-julia hljs">struct MixedForestStand
+    pathogen_rate::Float64
+    wai_shift::Float64
+    outbreak_prob::Float64
+    action::Symbol
+end
+
+# Cache tabulated three-species communities by rounded (climate, spruce_loss) for speed
+const _FOREST_CACHE = Dict{Tuple{Int,Int}, Any}()
+
+function get_forest_community(wai_shift::Float64, extra_spruce_harvest::Float64)
+    k = (round(Int, 100 * wai_shift), round(Int, 1000 * extra_spruce_harvest))
+    return get!(_FOREST_CACHE, k) do
+        clim = (sgdd = FOREST_CLIMATE.sgdd, wai = max(0.05, FOREST_CLIMATE.wai + wai_shift))
+        h_sp = clamp(0.006 + extra_spruce_harvest, 0.0, 0.85)
+        com = community(
+            forest_tree(:spruce; climate = clim, cells = CELLS, harvest = h_sp, tabulate = BA_GRID),
+            forest_tree(:fir;    climate = clim, cells = CELLS, harvest = 0.006, tabulate = BA_GRID),
+            forest_tree(:beech;  climate = clim, cells = CELLS, harvest = 0.006, tabulate = BA_GRID),
+        )
+        n0 = [:spruce =&gt; forest_stand(:spruce; basal_area = 18.0, diameters = (180, 420), cells = CELLS),
+              :fir    =&gt; forest_stand(:fir;    basal_area = 6.0,  diameters = (140, 320), cells = CELLS),
+              :beech  =&gt; forest_stand(:beech;  basal_area = 6.0,  diameters = (140, 320), cells = CELLS)]
+        (com, n0)
+    end
+end
+
+DecisionAnalysis.with_parameters(m::MixedForestStand, θ) =
+    MixedForestStand(Float64(θ.pathogen_rate), Float64(θ.wai_shift),
+                     Float64(θ.outbreak_prob), m.action)
+DecisionAnalysis.apply_action(m::MixedForestStand, a::Symbol) =
+    MixedForestStand(m.pathogen_rate, m.wai_shift, m.outbreak_prob, a)
+
+function DecisionAnalysis.simulate(m::MixedForestStand; rng)
+    # Action modifiers (illustrative):
+    # - :no_action: baseline status quo
+    # - :sanitation_felling: cuts 38% of spruce in year 1, reduces outbreak transmission by 82%
+    # - :preemptive_thinning: cuts 20% of spruce and 10% of fir/beech in year 1, cuts outbreak by 45%
+    # - :resistant_underplanting: opens canopy (cuts 34% of spruce in year 1), plants 70 fir &amp; 70 beech saplings, cuts outbreak by 55%
+    # Draw stochastic outbreak onset + windthrow noise up front (paired across actions by CRN!)
+    u_onset = rand(rng)
+    flare = exp(0.22 * randn(rng))
+    wind_shock = rand(rng) &lt; 0.15 ? 0.10 : 0.0
+
+    infested = u_onset &lt; m.outbreak_prob
+    suppression = m.action === :sanitation_felling      ? 0.18 :
+                  m.action === :preemptive_thinning     ? 0.55 :
+                  m.action === :resistant_underplanting ? 0.45 : 1.00
+    eff_pathogen = infested ? clamp(m.pathogen_rate * suppression * flare, 0.0, 0.55) : 0.0
+
+    com, n0_base = get_forest_community(m.wai_shift, eff_pathogen)
+    # Apply year-0 silvicultural intervention to initial stand state
+    n_sp = copy(n0_base[1].second)
+    n_fi = copy(n0_base[2].second)
+    n_be = copy(n0_base[3].second)
+
+    if m.action === :sanitation_felling
+        n_sp .*= 0.62
+    elseif m.action === :preemptive_thinning
+        n_sp .*= 0.80
+        n_fi .*= 0.90
+        n_be .*= 0.90
+    elseif m.action === :resistant_underplanting
+        n_sp .*= 0.66
+        # Plant 70 fir and 70 beech saplings/ha ready for ingrowth
+        n_fi[DELAYS.fir] += 70.0
+        n_be[DELAYS.beech] += 70.0
+    end
+
+    # Windthrow hits denser stands slightly harder
+    if wind_shock &gt; 0
+        ws = m.action === :preemptive_thinning ? 0.5 * wind_shock : wind_shock
+        n_sp .*= (1.0 - ws)
+    end
+
+    sol = project(com, [n_sp; n_fi; n_be], fill(nothing, 25))
+    ba_sp = final_basal_area(sol, :spruce)
+    ba_fi = final_basal_area(sol, :fir)
+    ba_be = final_basal_area(sol, :beech)
+    ba_tot = ba_sp + ba_fi + ba_be
+    ba_nonhost = ba_fi + ba_be
+    # Ecological stand value (m²/ha equivalent): total basal area plus 0.30 bonus for
+    # pathogen-resistant non-host canopy diversity.
+    resilient_ba = ba_tot + 0.30 * ba_nonhost
+    return (; total_ba = ba_tot, nonhost_ba = ba_nonhost, spruce_ba = ba_sp,
+            resilient_ba = resilient_ba)
+end
+
+DecisionAnalysis.outcome(::MixedForestStand, o) = o</code></pre><h2 id="Running-outcomes-with-CRN-diagnostics-and-expected_gain_estimates"><a class="docs-heading-anchor" href="#Running-outcomes-with-CRN-diagnostics-and-expected_gain_estimates">Running <code>outcomes</code> with CRN diagnostics and <code>expected_gain_estimates</code></a><a id="Running-outcomes-with-CRN-diagnostics-and-expected_gain_estimates-1"></a><a class="docs-heading-anchor-permalink" href="#Running-outcomes-with-CRN-diagnostics-and-expected_gain_estimates" title="Permalink"></a></h2><p>We draw <span>$S = 120$</span> prior combinations of <code>(pathogen_rate, wai_shift, outbreak_prob, detection_prob)</code> and run <code>replicates = 6</code> paired stochastic trajectories per <code>(draw, action)</code> cell (<code>2,880</code> live three-species IPM projections).</p><pre><code class="language-julia hljs">rng = Xoshiro(35)
+S = 120
+draws = (; pathogen_rate = clamp.(0.18 .+ 0.07 .* randn(rng, S), 0.03, 0.36),
+         wai_shift = clamp.(-0.10 .+ 0.09 .* randn(rng, S), -0.30, 0.10),
+         outbreak_prob = rand(rng, S) .* 0.90 .+ 0.05,
+         detection_prob = clamp.(0.65 .+ 0.08 .* randn(rng, S), 0.35, 0.90))
+
+forest_actions = [:no_action =&gt; :no_action,
+                  :sanitation_felling =&gt; :sanitation_felling,
+                  :preemptive_thinning =&gt; :preemptive_thinning,
+                  :resistant_underplanting =&gt; :resistant_underplanting]
+
+base_stand = MixedForestStand(0.18, -0.10, 0.50, :no_action)
+tab = outcomes(base_stand, forest_actions, draws; replicates = 6, seed = 35)
+belief = SampleBelief(draws)
+run_counts(tab)</code></pre><pre><code class="nohighlight hljs">(runs = 2880, ok = 2880, failed = 0, absent = 0)</code></pre><p>Before looking at decision rankings, we check <strong>common random numbers (CRN) noise diagnostics</strong>: how strongly paired replicates correlate across actions (<code>crn_correlation</code>), how much variance comes from parametric uncertainty vs. replicate stochasticity (<code>variance_components</code>), and the paired <code>expected_gain_estimates</code> with Monte Carlo standard errors!</p><pre><code class="language-julia hljs">u_res = IndividualsUtility(:resilient_ba)
+u_tot = IndividualsUtility(:total_ba)
+u_non = IndividualsUtility(:nonhost_ba)
+
+pt_res = payoff_table(tab, u_res)
+prob_res = DecisionProblem(pt_res, belief; baseline = :no_action)
+
+@printf(&quot;Single replicate table? %s\n&quot;, single_replicate(pt_res))
+@printf(&quot;Pooled CRN correlation across actions: %.3f\n&quot;, crn_correlation(tab, u_res))
+
+vc = variance_components(prob_res)
+println(&quot;\nVariance components (between-draw parametric vs within-draw replicate):&quot;)
+for row in vc
+    @printf(&quot;  %-24s  parameter=%.2f  simulation=%.2f  parameter_share=%.1f%%\n&quot;,
+            row.action, row.parameter, row.simulation, 100 * row.parameter_share)
+end</code></pre><pre><code class="nohighlight hljs">Single replicate table? false
+Pooled CRN correlation across actions: 0.995
+
+Variance components (between-draw parametric vs within-draw replicate):
+  no_action                 parameter=21.01  simulation=11.91  parameter_share=63.8%
+  sanitation_felling        parameter=4.12  simulation=2.00  parameter_share=67.3%
+  preemptive_thinning       parameter=13.64  simulation=7.85  parameter_share=63.5%
+  resistant_underplanting   parameter=7.79  simulation=4.43  parameter_share=63.8%</code></pre><pre><code class="language-julia hljs">gains = expected_gain_estimates(prob_res)
+println(&quot;Expected gain over :no_action (m²/ha resilient basal area equivalent):&quot;)
+for g in gains
+    @printf(&quot;  %-24s  gain = %+6.2f m²/ha  (SE = %.2f m²/ha)\n&quot;,
+            g.action, g.value, g.standard_error)
+end</code></pre><pre><code class="nohighlight hljs">Expected gain over :no_action (m²/ha resilient basal area equivalent):
+  no_action                 gain =  +0.00 m²/ha  (SE = 0.00 m²/ha)
+  sanitation_felling        gain =  +0.53 m²/ha  (SE = 0.34 m²/ha)
+  preemptive_thinning       gain =  -2.60 m²/ha  (SE = 0.14 m²/ha)
+  resistant_underplanting   gain =  +0.55 m²/ha  (SE = 0.23 m²/ha)</code></pre><h2 id="Multi-attribute-trade-offs-(ParetoFront),-tail-risk-(CVaR),-and-EVPPI"><a class="docs-heading-anchor" href="#Multi-attribute-trade-offs-(ParetoFront),-tail-risk-(CVaR),-and-EVPPI">Multi-attribute trade-offs (<code>ParetoFront</code>), tail risk (<code>CVaR</code>), and EVPPI</a><a id="Multi-attribute-trade-offs-(ParetoFront),-tail-risk-(CVaR),-and-EVPPI-1"></a><a class="docs-heading-anchor-permalink" href="#Multi-attribute-trade-offs-(ParetoFront),-tail-risk-(CVaR),-and-EVPPI" title="Permalink"></a></h2><pre><code class="language-julia hljs">pf = decide((; total_ba = payoff_table(tab, u_tot),
+             nonhost_ba = payoff_table(tab, u_non)), belief, ParetoFront())
+
+cvar20_scores = aggregate(CVaR(0.20), prob_res)
+for (i, a) in enumerate(action_labels(prob_res))
+    et = mean(payoff_table(tab, u_tot).Q[i, :])
+    en = mean(payoff_table(tab, u_non).Q[i, :])
+    er = mean(pt_res.Q[i, :])
+    cv = cvar20_scores[i]
+    @printf(&quot;%-24s  total=%.2f  nonhost=%.2f  resilient=%.2f  CVaR20=%.2f  Pareto=%s\n&quot;,
+            a, et, en, er, cv, a in pf.chosen ? &quot;yes&quot; : &quot;no&quot;)
+end
+
+(meu = first_choice(decide(prob_res, MaxExpectedUtility())),
+ cvar20 = first_choice(decide(prob_res, DecisionRule(CVaR(0.20)))),
+ minimax_regret = first_choice(decide(prob_res, MinimaxRegret())))</code></pre><pre><code class="nohighlight hljs">no_action                 total=32.97  nonhost=20.64  resilient=39.16  CVaR20=31.34  Pareto=no
+sanitation_felling        total=33.46  nonhost=20.79  resilient=39.69  CVaR20=35.99  Pareto=yes
+preemptive_thinning       total=30.86  nonhost=19.00  resilient=36.56  CVaR20=30.06  Pareto=no
+resistant_underplanting   total=32.92  nonhost=22.65  resilient=39.71  CVaR20=34.79  Pareto=yes
+
+(meu = :resistant_underplanting, cvar20 = :sanitation_felling, minimax_regret = :resistant_underplanting)</code></pre><pre><code class="language-julia hljs">tot_evpi = evpi(prob_res, SampleAverage())
+@printf(&quot;EVPI (resilient basal area): %.3f m²/ha (SE = %.3f)\n&quot;,
+        tot_evpi.value, tot_evpi.standard_error)
+for par in (:outbreak_prob, :pathogen_rate, :wai_shift)
+    est = evppi(prob_res, par, SplineRegression())
+    @printf(&quot;  EVPPI(%-14s) = %.3f m²/ha (SE = %.3f)\n&quot;,
+            par, est.value, est.standard_error)
+end</code></pre><pre><code class="nohighlight hljs">EVPI (resilient basal area): 1.308 m²/ha (SE = 0.093)
+  EVPPI(outbreak_prob ) = 1.048 m²/ha (SE = 0.123)
+  EVPPI(pathogen_rate ) = 0.290 m²/ha (SE = 0.139)
+  EVPPI(wai_shift     ) = 0.000 m²/ha (SE = 0.000)</code></pre><h2 id="Sentinel-tree-delimitation-survey-EVSI-(OccupancyStudy-and-ImportanceSampling)"><a class="docs-heading-anchor" href="#Sentinel-tree-delimitation-survey-EVSI-(OccupancyStudy-and-ImportanceSampling)">Sentinel-tree delimitation survey EVSI (<code>OccupancyStudy</code> &amp; <code>ImportanceSampling</code>)</a><a id="Sentinel-tree-delimitation-survey-EVSI-(OccupancyStudy-and-ImportanceSampling)-1"></a><a class="docs-heading-anchor-permalink" href="#Sentinel-tree-delimitation-survey-EVSI-(OccupancyStudy-and-ImportanceSampling)" title="Permalink"></a></h2><p>Before ordering pre-emptive sanitation felling across a forest management district, foresters inspect <span>$n$</span> sentinel spruce plots across <span>$K = 3$</span> repeated seasonal visits with uncertain per-visit visual detection probability <code>detection_prob</code> (prior mean 0.65; <code>OccupancyStudy(:outbreak_prob, :detection_prob; sites = n, visits = 3)</code>). We evaluate the delimitation survey across sample sizes via <code>ImportanceSampling</code> (reporting PSIS <span>$\hat{k}$</span> and posterior ESS) and compute <code>enbs_curve</code> in basal-area-equivalent survey units (<code>setup_cost = 1.0</code>, <code>per_sample_cost = 0.15</code> m²/ha per sentinel plot inspected across a 10-stand district):</p><pre><code class="language-julia hljs">site_counts = [4, 8, 15, 25, 40, 60]
+evsi_is = map(site_counts) do n
+    st = OccupancyStudy(:outbreak_prob, :detection_prob; sites = n, visits = 3)
+    study_is = ImportanceSampling(prob_res, st; seed = 35 + n)
+    evsi(prob_res, study_is)
+end
+
+for (n, e) in zip(site_counts, evsi_is)
+    @printf(&quot;n=%2d sentinel plots  EVSI=%.3f (SE=%.3f)  median k̂=%.2f  max k̂=%.2f  median ESS=%.1f  min ESS=%.1f\n&quot;,
+            n, e.value, e.standard_error, e.details.median_pareto_k, e.details.max_pareto_k,
+            e.details.median_ess, e.details.minimum_ess)
+end
+
+curve = enbs_curve(evsi_is; n = site_counts, setup_cost = 1.0, per_sample_cost = 0.15,
+                   population = 10)
+opt = optimal_sample_size(curve)
+@printf(&quot;\nOptimal sentinel delimitation design: n* = %d plots (ENBS = %.2f m²/ha across 10 stands)\n&quot;,
+        opt.n, opt.enbs)</code></pre><pre><code class="nohighlight hljs">n= 4 sentinel plots  EVSI=0.638 (SE=0.088)  median k̂=-0.14  max k̂=0.40  median ESS=76.0  min ESS=35.6
+n= 8 sentinel plots  EVSI=0.800 (SE=0.102)  median k̂=-0.23  max k̂=0.52  median ESS=52.2  min ESS=19.1
+n=15 sentinel plots  EVSI=0.907 (SE=0.112)  median k̂=-0.18  max k̂=0.67  median ESS=39.3  min ESS=12.6
+n=25 sentinel plots  EVSI=0.970 (SE=0.108)  median k̂=-0.18  max k̂=1.87  median ESS=29.5  min ESS=3.5
+n=40 sentinel plots  EVSI=0.918 (SE=0.107)  median k̂=-0.12  max k̂=1.52  median ESS=22.7  min ESS=2.4
+n=60 sentinel plots  EVSI=1.059 (SE=0.112)  median k̂=0.16  max k̂=2.84  median ESS=16.5  min ESS=1.4
+
+Optimal sentinel delimitation design: n* = 15 plots (ENBS = 5.82 m²/ha across 10 stands)</code></pre><pre><code class="language-julia hljs">p1 = plot(site_counts, [e.value for e in evsi_is]; lw = 2.5, marker = :circle,
+          label = &quot;Delimitation EVSI (per stand)&quot;,
+          xlabel = &quot;Sentinel spruce plots inspected (n)&quot;,
+          ylabel = &quot;EVSI (m²/ha resilient BA)&quot;,
+          title = &quot;Sentinel-tree delimitation EVSI&quot;)
+hline!(p1, [tot_evpi.value]; ls = :dash, color = :grey, label = &quot;EVPI ceiling&quot;)
+
+p2 = plot(site_counts, [r.enbs for r in curve]; lw = 2.5, marker = :square, color = :forestgreen,
+          label = &quot;District ENBS (10 stands)&quot;,
+          xlabel = &quot;Sentinel spruce plots inspected (n)&quot;,
+          ylabel = &quot;ENBS (m²/ha equivalent)&quot;,
+          title = &quot;Expected net benefit of delimitation&quot;)
+hline!(p2, [0.0]; ls = :dash, color = :grey, label = &quot;&quot;)
+plot(p1, p2; layout = (1, 2), size = (920, 380),
+     left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)</code></pre><p><img src="../35_forest_delimitation_decision_files/figure-commonmark/cell-11-output-1.svg" alt/></p><h2 id="Summary"><a class="docs-heading-anchor" href="#Summary">Summary</a><a id="Summary-1"></a><a class="docs-heading-anchor-permalink" href="#Summary" title="Permalink"></a></h2><ul><li>The live three-species <code>forest_tree</code> IPM (<code>matreex</code> 0.4.0) integrates directly with <code>DecisionAnalysis.jl</code> via a lightweight adapter using kernel tabulation (<code>tabulate</code>), preserving stand basal area within ~2% of the 700-cell mesh while enabling replicated stochastic runs.</li><li>Common random numbers (<code>crn_correlation</code>, <code>variance_components</code>, <code>expected_gain_estimates</code>) sharply isolate intervention gains over <code>:no_action</code> despite stochastic outbreak onset and windthrow noise.</li><li><code>OccupancyStudy</code> + <code>ImportanceSampling</code> EVSI (with PSIS <span>$\hat{k}$</span> diagnostics) and <code>enbs_curve</code> identify how many sentinel spruce plots repay their effort before committing a mixed stand to pre-emptive sanitation felling or resistant underplanting.</li></ul></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../34_waterfowl_adaptive_harvest/">« Adaptive waterfowl harvest under additive and compensatory mortality uncertainty</a><a class="docs-footer-nextpage" href="../36_octopus_crab_community/">Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 2 December 2026 22:09">Wednesday 2 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>

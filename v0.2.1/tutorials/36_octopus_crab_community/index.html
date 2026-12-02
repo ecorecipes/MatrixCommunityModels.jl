@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community · MatrixCommunityModels.jl</title><meta name="title" content="Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community · MatrixCommunityModels.jl"/><meta property="og:title" content="Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community · MatrixCommunityModels.jl"/><meta property="twitter:title" content="Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community · MatrixCommunityModels.jl"/><meta name="description" content="Documentation for MatrixCommunityModels.jl."/><meta property="og:description" content="Documentation for MatrixCommunityModels.jl."/><meta property="twitter:description" content="Documentation for MatrixCommunityModels.jl."/><meta property="og:url" content="https://ecorecipes.github.io/MatrixCommunityModels.jl/tutorials/36_octopus_crab_community/"/><meta property="twitter:url" content="https://ecorecipes.github.io/MatrixCommunityModels.jl/tutorials/36_octopus_crab_community/"/><link rel="canonical" href="https://ecorecipes.github.io/MatrixCommunityModels.jl/tutorials/36_octopus_crab_community/"/><script data-outdated-warner src="../../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL="../.."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../../assets/documenter.js"></script><script src="../../search_index.js"></script><script src="../../siteinfo.js"></script><script src="../../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../../">MatrixCommunityModels.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../../">Home</a></li><li><span class="tocitem">Tutorials</span><ul><li><a class="tocitem" href="../01_introduction/">Matrix community models by composition</a></li><li><a class="tocitem" href="../02_verde_fish/">Verde River fish: a community linked by total biomass</a></li><li><a class="tocitem" href="../03_riparian_guilds/">Riparian plant guilds: a community linked by space</a></li><li><a class="tocitem" href="../04_adapt3_cypripedium/">Two orchids: reproducing an adapt3 community projection</a></li><li><a class="tocitem" href="../05_cross_species_sensitivity/">Revealing interactions: cross-species sensitivity analysis</a></li><li><a class="tocitem" href="../06_composing_ipms/">Composing an integral projection model with a matrix model</a></li><li><a class="tocitem" href="../07_metacommunity/">A metacommunity by nested composition</a></li><li><a class="tocitem" href="../08_equilibria_invasion_chance/">Equilibria, invasion and chance</a></li><li><a class="tocitem" href="../09_seasons_and_phenology/">Seasons: phenology, coexistence and drift</a></li><li><a class="tocitem" href="../10_honeybee_colony/">Bees 1: a honey bee colony from modules</a></li><li><a class="tocitem" href="../11_varroa_and_dwv/">Bees 2: Varroa mites and deformed wing virus</a></li><li><a class="tocitem" href="../12_bumblebees/">Bees 3: a bumblebee population</a></li><li><a class="tocitem" href="../13_bees_sharing_flowers/">Bees 4: honey bees and bumblebees on the same flowers</a></li><li><a class="tocitem" href="../14_thistles_and_weevil/">A native thistle, a weed and a weevil: an integral projection model among matrix models</a></li><li><a class="tocitem" href="../15_forest_basal_area/">A forest on a large mesh: three tree species sharing one pool of basal area</a></li><li><a class="tocitem" href="../16_sea_fan_aspergillosis/">Sea fans and aspergillosis: an integral projection model stratified by infection status</a></li><li><a class="tocitem" href="../17_sagebrush_steppe/">Four perennials of the sagebrush steppe: coexistence through crowding</a></li><li><a class="tocitem" href="../18_north_sea_lemans/">North Sea fish by length: predation by size in the LeMans model</a></li><li><a class="tocitem" href="../19_corals_moorea/">Corals of Mo’orea: an open community recovering by recruitment</a></li><li><a class="tocitem" href="../20_grasslands_synchrony/">Five grasslands: crowding, coexistence and synchrony</a></li><li><a class="tocitem" href="../21_flour_beetles/">Two flour beetles that eat each other’s eggs: coexistence on a cycle</a></li><li><a class="tocitem" href="../22_designed_flow_regimes/">Designing flows for a whole river: plants, fish and invertebrates</a></li><li><a class="tocitem" href="../23_predator_and_prey/">A predator and its prey, each with juveniles and adults</a></li><li><a class="tocitem" href="../24_chytrid_leopard_frogs/">Chytrid fungus in leopard frogs: a host-parasite IPM with seasons and a zoospore pool</a></li><li><a class="tocitem" href="../25_size_spectrum_mizer/">A size-spectrum fish community: the mizer model as projection nets</a></li><li><a class="tocitem" href="../26_resilience/">Resilience metrics with ResilienceCore.jl: beetles and riparian guilds</a></li><li><a class="tocitem" href="../28_canvasbacks_redheads/">Canvasbacks and redheads: two interacting diving ducks</a></li><li><a class="tocitem" href="../29_annual_plants/">Annual plants with a seed bank: niche and fitness differences</a></li><li><a class="tocitem" href="../30_harvest_decision/">Which stage to harvest, and how hard: a decision under uncertain vital rates</a></li><li><a class="tocitem" href="../31_verde_flow_decision/">Choosing a river flow regime across fish, trees and insects under uncertainty</a></li><li><a class="tocitem" href="../32_north_sea_fisheries_decision/">Managing the North Sea multispecies fishery under recruitment and predation uncertainty</a></li><li><a class="tocitem" href="../33_pollinator_varroa_decision/">Managing Varroa, virus spillover and floral competition between honey bees and bumblebees</a></li><li><a class="tocitem" href="../34_waterfowl_adaptive_harvest/">Adaptive waterfowl harvest under additive and compensatory mortality uncertainty</a></li><li><a class="tocitem" href="../35_forest_delimitation_decision/">Forestry delimitation and stand resilience under spruce pathogen incursion</a></li><li class="is-active"><a class="tocitem" href>Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community</a><ul class="internal"><li><a class="tocitem" href="#The-ecological-question"><span>The ecological question</span></a></li><li><a class="tocitem" href="#A-coupled-three-guild-matrix-community"><span>A coupled three-guild matrix community</span></a></li><li><a class="tocitem" href="#Shelter-limited-overcompensation-versus-recruitment-limited-stocking"><span>Shelter-limited overcompensation versus recruitment-limited stocking</span></a></li><li><a class="tocitem" href="#Multi-attribute-food-web-trade-offs-under-parameter-uncertainty"><span>Multi-attribute food-web trade-offs under parameter uncertainty</span></a></li><li><a class="tocitem" href="#Deep-uncertainty-over-food-web-couplings-(CredalSet-and-SmoothAmbiguity)"><span>Deep uncertainty over food-web couplings (<code>CredalSet</code> and <code>SmoothAmbiguity</code>)</span></a></li><li><a class="tocitem" href="#Seasonal-adaptive-management-and-the-value-of-probing"><span>Seasonal adaptive management and the value of probing</span></a></li><li><a class="tocitem" href="#Management-takeaways"><span>Management takeaways</span></a></li></ul></li></ul></li><li><span class="tocitem">API Reference</span><ul><li><a class="tocitem" href="../../api/communities/">Composing communities</a></li><li><a class="tocitem" href="../../api/analysis/">Analysis</a></li><li><a class="tocitem" href="../../api/resilience/">Resilience metrics</a></li><li><a class="tocitem" href="../../api/management/">Management and decisions</a></li><li><a class="tocitem" href="../../api/kernels/">IPMs and kernels</a></li><li><input class="collapse-toggle" id="menuitem-3-6" type="checkbox"/><label class="tocitem" for="menuitem-3-6"><span class="docs-label">Published models</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../../api/models_rivers/">Rivers and orchids</a></li><li><a class="tocitem" href="../../api/models_bees/">Bees and flowers</a></li><li><a class="tocitem" href="../../api/models_plants/">Plants and trees</a></li><li><a class="tocitem" href="../../api/models_marine/">Reefs and seas</a></li><li><a class="tocitem" href="../../api/models_animals/">Competitors, predators and pathogens</a></li></ul></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li><a class="is-disabled">Tutorials</a></li><li class="is-active"><a href>Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/ecorecipes/MatrixCommunityModels.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/ecorecipes/MatrixCommunityModels.jl/blob/main/docs/src/tutorials/36_octopus_crab_community.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="Size-refuges,-semelparity,-and-non-target-food-web-trade-offs-in-a-coupled-octopus–blue-crab–bivalve-community"><a class="docs-heading-anchor" href="#Size-refuges,-semelparity,-and-non-target-food-web-trade-offs-in-a-coupled-octopus–blue-crab–bivalve-community">Size refuges, semelparity, and non-target food-web trade-offs in a coupled octopus–blue crab–bivalve community</a><a id="Size-refuges,-semelparity,-and-non-target-food-web-trade-offs-in-a-coupled-octopus–blue-crab–bivalve-community-1"></a><a class="docs-heading-anchor-permalink" href="#Size-refuges,-semelparity,-and-non-target-food-web-trade-offs-in-a-coupled-octopus–blue-crab–bivalve-community" title="Permalink"></a></h1><p>Simon Frost</p><ul><li><a href="#the-ecological-question">The ecological question</a><ul><li><a href="#provenance-what-is-published-and-what-is-illustrative">Provenance: what is published and what is illustrative</a></li></ul></li><li><a href="#a-coupled-three-guild-matrix-community">A coupled three-guild matrix community</a></li><li><a href="#shelter-limited-overcompensation-versus-recruitment-limited-stocking">Shelter-limited overcompensation versus recruitment-limited stocking</a></li><li><a href="#multi-attribute-food-web-trade-offs-under-parameter-uncertainty">Multi-attribute food-web trade-offs under parameter uncertainty</a></li><li><a href="#deep-uncertainty-over-food-web-couplings-credalset-and-smoothambiguity">Deep uncertainty over food-web couplings (<code>CredalSet</code> and <code>SmoothAmbiguity</code>)</a></li><li><a href="#seasonal-adaptive-management-and-the-value-of-probing">Seasonal adaptive management and the value of probing</a></li><li><a href="#management-takeaways">Management takeaways</a></li></ul><pre><code class="language-julia hljs">ENV[&quot;GKSwstype&quot;] = &quot;100&quot;
+using MatrixCommunityModels
+using DecisionAnalysis
+using LinearAlgebra, Printf, Random, Statistics
+using Plots</code></pre><h2 id="The-ecological-question"><a class="docs-heading-anchor" href="#The-ecological-question">The ecological question</a><a id="The-ecological-question-1"></a><a class="docs-heading-anchor-permalink" href="#The-ecological-question" title="Permalink"></a></h2><p>Evaluating native common octopus (<em>Octopus vulgaris</em>) conservation or hatchery stocking (such as Emilia-Romagna’s 2026 <strong>Octo-Blu</strong> pilot) against invasive Atlantic blue crab (<em>Callinectes sapidus</em>) requires moving beyond two-species predator–prey aggregates. Four stage- and food-web mechanisms highlighted in the 2026 octopus–invasive-crab review interact dynamically:</p><ol><li><strong>Predator semelparity and overcompensatory recruitment:</strong> <em>O.  vulgaris</em> lives only 12–20 months and reproduces once before dying  (Zaragoza et al. 2026). In Asturias (19 seasons), Roa-Ureta et  al. (2021) found a strongly overcompensatory <strong>Shepherd  stock–recruitment</strong> relationship: adding extra paralarvae or  spawners to a shelter-limited coast need not increase settled  predator density.</li><li><strong>Prey size refuges:</strong> In captive Mediterranean trials, ~1 kg  subadult octopuses ate significantly less soft tissue from  extra-large blue crabs than from small crabs (190 vs. 329 g/day,  <span>$p = 0.0193$</span>; Falco et al. 2025), and comparative <em>O. tehuelchus</em>–  <em>Carcinus maenas</em> experiments showed a refuge near ~70 mm carapace  width with larger crabs counter-attacking (Livore et al. 2025). Only  large adult octopuses reliably subdue mature migrating females  (Fernández et al. 2025).</li><li><strong>Ontogenetic diet shifts and non-target predation:</strong> <em>O. vulgaris</em>  shifts toward finfish and broader native prey near ~11 cm mantle  length (Zaragoza et al. 2026). Alternative prey can sustain predator  biomass while permitting focal crabs to recover (Baba et al. 2024) —  and elevated generalist predator density can spill over onto the  very native shellfish beds managers seek to protect.</li><li><strong>Stage-specific crab cannibalism:</strong> Adult-biased baited trapping  can release juvenile crabs from cannibalism (the Seadrift Lagoon  <strong>Hydra effect</strong>; Grosholz et al. 2021).</li></ol><h3 id="Provenance:-what-is-published-and-what-is-illustrative"><a class="docs-heading-anchor" href="#Provenance:-what-is-published-and-what-is-illustrative">Provenance: what is published and what is illustrative</a><a id="Provenance:-what-is-published-and-what-is-illustrative-1"></a><a class="docs-heading-anchor-permalink" href="#Provenance:-what-is-published-and-what-is-illustrative" title="Permalink"></a></h3><ul><li><strong>Empirical anchors:</strong> Falco et al. (2025) captive soft-tissue intake (415 g/d adult, 272 g/d subadult; 53.9 ± 9.6% soft tissue); Fernández et al. (2025) wild adult-female encounters; Arechavala-Lopez et al. (2019) Mallorca settled octopus density (2.5–8.0 ind/ha); Zaragoza et al. (2026) 12–20 month semelparous life cycle, 74,985–291,759 oocytes, and ~11 cm ML diet shift; Roa-Ureta et al. (2021) overcompensatory Shepherd stock–recruitment; Marchessaux et al. (2023) seasonal Mediterranean blue-crab juveniles and Sept–Oct ovigerous migrations; Grosholz et al. (2021) Seadrift Hydra rebound; Noè et al. (2018) MPA predator-assemblage resistance; Powell et al. (2022) octopus aquaculture welfare constraints.</li><li><strong>Illustrative quantities:</strong> Quarterly matrix vital rates, inter-guild pool exponents, parameter uncertainty ranges, ecological welfare burdens (no monetary €/crab prices), and adaptive-management observation channels are <strong>illustrative</strong>. Every action is compared against an explicit <code>:no_intervention</code> baseline.</li></ul><h2 id="A-coupled-three-guild-matrix-community"><a class="docs-heading-anchor" href="#A-coupled-three-guild-matrix-community">A coupled three-guild matrix community</a><a id="A-coupled-three-guild-matrix-community-1"></a><a class="docs-heading-anchor-permalink" href="#A-coupled-three-guild-matrix-community" title="Permalink"></a></h2><p>We compose three stage-structured species into one <code>MatrixCommunityModels.jl</code> community operating on quarterly seasonal steps (Q1 winter, Q2 spring, Q3 summer, Q4 autumn) linked through five shared interaction pools (<code>crab_juv</code>, <code>crab_adult</code>, <code>oct_subadult</code>, <code>oct_adult</code>, <code>native_bivalves</code>):</p><ul><li><strong>Invasive blue crab (<code>:crab</code>)</strong>: <code>[:juvenile, :subadult, :adult]</code> (ind/ha), with seasonal spawning, external coastal larval influx, overcompensatory adult cannibalism <span>$\exp(-\kappa_c n_{\text{adult}})$</span>, and a size refuge protecting adults from subadult octopuses;</li><li><strong>Semelparous common octopus (<code>:octopus</code>)</strong>: <code>[:paralarva, :settled, :subadult, :brooding]</code> (ind/ha), enforcing <strong>strict semelparity</strong> (zero <code>brooding -&gt; brooding</code> transition) and overcompensatory Shepherd settlement with shelter carrying capacity <span>$K_{\text{den}}$</span>;</li><li><strong>Native shellfish / bivalve guild (<code>:bivalves</code>)</strong>: <code>[:spat, :harvestable]</code> (kg/ha), grazed by both invasive crab stages and generalist octopuses (<code>nontarget_coupling</code>).</li></ul><pre><code class="language-julia hljs">const ACTIONS = [:no_intervention, :native_mpa_protection, :artificial_dens,
+                 :octo_blu_stocking, :targeted_trapping, :integrated_mpa_trapping]
+
+# Ecological / aquaculture welfare &amp; disturbance burden index (0 = none; higher = worse; Powell 2022)
+const WELFARE_BURDEN = Dict(
+    :no_intervention =&gt; 0.0,
+    :native_mpa_protection =&gt; 12.0,
+    :artificial_dens =&gt; 16.0,
+    :octo_blu_stocking =&gt; 48.0,
+    :targeted_trapping =&gt; 34.0,
+    :integrated_mpa_trapping =&gt; 58.0)
+
+function build_octopus_crab_community(;
+        action::Symbol = :no_intervention,
+        wild_recruitment::Float64 = 1100.0,      # wild late paralarvae per brooding female (low = recruitment-limited coast)
+        hatchery_survival::Float64 = 0.0035,     # Octo-Blu paralarval-to-settled survival
+        size_refuge::Float64 = 0.72,             # share of adult crabs escaping subadult octopuses
+        nontarget_coupling::Float64 = 0.35,      # generalist octopus predation on native bivalves
+        cannibalism::Float64 = 0.020,            # adult-on-juvenile crab cannibalism
+        larval_influx::Float64 = 16.0,           # quarterly external crab juvenile replenishment
+        shepherd_beta::Float64 = 1.9,            # Shepherd overcompensation exponent (Roa-Ureta 2021)
+        pulse_quarters::Int = 20)
+
+    oct_mort_mult = 1.0
+    den_K = 4.2
+    stock_para_q = 0.0
+    trap_adult_surv = 1.0
+    trap_juv_surv = 1.0
+    mpa_assemblage_pred = 0.0
+
+    if action === :native_mpa_protection
+        oct_mort_mult = 0.58
+        den_K = 6.2
+        mpa_assemblage_pred = 0.14
+    elseif action === :artificial_dens
+        oct_mort_mult = 0.74
+        den_K = 7.8
+    elseif action === :octo_blu_stocking
+        oct_mort_mult = 0.74
+        den_K = 7.8
+        stock_para_q = 1500.0
+    elseif action === :targeted_trapping
+        trap_adult_surv = 0.40
+        trap_juv_surv = 0.96
+    elseif action === :integrated_mpa_trapping
+        oct_mort_mult = 0.65
+        den_K = 6.8
+        mpa_assemblage_pred = 0.10
+        trap_adult_surv = 0.56
+        trap_juv_surv = 0.60
+    end
+
+    crab_net = ValuedProjectionNet(
+        [:juvenile, :subadult, :adult],
+        :reproduction =&gt; [(:adult =&gt; :juvenile) =&gt; 1.0],
+        :grow_js      =&gt; [(:juvenile =&gt; :subadult) =&gt; 0.48],
+        :stay_j       =&gt; [(:juvenile =&gt; :juvenile) =&gt; 0.20],
+        :grow_sa      =&gt; [(:subadult =&gt; :adult) =&gt; 0.52],
+        :stay_s       =&gt; [(:subadult =&gt; :subadult) =&gt; 0.24],
+        :adult_surv   =&gt; [(:adult =&gt; :adult) =&gt; 0.74])
+
+    crab_sp = respond(crab_net,
+        :reproduction =&gt; ctx -&gt; begin
+            A = max(ctx.n[:adult], 0.5)
+            local_rec = 3.2 * ctx.env.crab_spawn / (1.0 + A / 40.0)
+            ext_rec = (larval_influx * ctx.env.crab_spawn) / A
+            return (local_rec + ext_rec) * exp(-cannibalism * ctx.n[:adult])
+        end,
+        :grow_js =&gt; ctx -&gt; trap_juv_surv * exp(-0.065 * ctx.pool.oct_subadult - 0.040 * ctx.pool.oct_adult - mpa_assemblage_pred),
+        :stay_j  =&gt; ctx -&gt; trap_juv_surv * exp(-0.065 * ctx.pool.oct_subadult - 0.040 * ctx.pool.oct_adult - mpa_assemblage_pred),
+        :grow_sa =&gt; ctx -&gt; exp(-0.045 * ctx.pool.oct_subadult - 0.065 * ctx.pool.oct_adult - 0.6 * mpa_assemblage_pred),
+        :stay_s  =&gt; ctx -&gt; exp(-0.045 * ctx.pool.oct_subadult - 0.065 * ctx.pool.oct_adult - 0.6 * mpa_assemblage_pred),
+        :adult_surv =&gt; ctx -&gt; trap_adult_surv * exp(-0.055 * (1.0 - size_refuge) * ctx.pool.oct_subadult -
+                                                     0.090 * ctx.pool.oct_adult - 0.45 * mpa_assemblage_pred))
+
+    oct_net = ValuedProjectionNet(
+        [:paralarva, :settled, :subadult, :brooding],
+        :spawn    =&gt; [(:brooding =&gt; :paralarva) =&gt; 1.0],
+        :settle   =&gt; [(:paralarva =&gt; :settled) =&gt; 1.0],
+        :grow_ss  =&gt; [(:settled =&gt; :subadult) =&gt; 0.78],
+        :grow_sb  =&gt; [(:subadult =&gt; :brooding) =&gt; 0.72],
+        :stay_sub =&gt; [(:subadult =&gt; :subadult) =&gt; 0.14])
+
+    oct_sp = respond(oct_net,
+        :spawn =&gt; ctx -&gt; begin
+            B_ad = max(ctx.n[:brooding], 0.05)
+            nat_para = wild_recruitment * ctx.env.oct_spawn
+            stock_active = ctx.env.step_idx &lt;= pulse_quarters ? ctx.env.stock_pulse : 0.0
+            stock_equiv = (stock_para_q * stock_active * (hatchery_survival / 0.0045)) / B_ad
+            return nat_para + stock_equiv
+        end,
+        :settle =&gt; ctx -&gt; begin
+            crowd = ctx.n[:settled] + 0.7 * ctx.n[:subadult] + 0.5 * ctx.n[:brooding] +
+                    0.5 * 0.0045 * ctx.n[:paralarva]
+            return 0.0045 / (1.0 + (crowd / den_K)^shepherd_beta)
+        end,
+        :grow_ss =&gt; ctx -&gt; begin
+            food = (ctx.pool.crab_juv + 0.5 * ctx.pool.native_bivalves) /
+                   (25.0 + ctx.pool.crab_juv + 0.5 * ctx.pool.native_bivalves)
+            return exp(-0.22 * oct_mort_mult) * (0.72 + 0.28 * food)
+        end,
+        :grow_sb  =&gt; ctx -&gt; exp(-0.18 * oct_mort_mult),
+        :stay_sub =&gt; ctx -&gt; exp(-0.18 * oct_mort_mult))
+
+    biv_net = ValuedProjectionNet(
+        [:spat, :harvestable],
+        :biv_recruit =&gt; [(:harvestable =&gt; :spat) =&gt; 0.95],
+        :biv_grow    =&gt; [(:spat =&gt; :harvestable) =&gt; 0.62],
+        :biv_surv    =&gt; [(:harvestable =&gt; :harvestable) =&gt; 0.86])
+
+    biv_sp = respond(biv_net,
+        :biv_recruit =&gt; ctx -&gt; 1.0 / (1.0 + ctx.n[:harvestable] / 420.0),
+        :biv_grow =&gt; ctx -&gt; exp(-0.0024 * ctx.pool.crab_juv - 0.0038 * ctx.pool.crab_adult -
+                                 0.025 * nontarget_coupling * ctx.pool.oct_subadult),
+        :biv_surv =&gt; ctx -&gt; exp(-0.0010 * ctx.pool.crab_juv - 0.0034 * ctx.pool.crab_adult -
+                                 0.048 * nontarget_coupling * ctx.pool.oct_adult))
+
+    com = community(
+        species(:crab, births(crab_sp, :reproduction);
+                occupies = [:crab_juv =&gt; [:juvenile =&gt; 1.0, :subadult =&gt; 0.4],
+                            :crab_adult =&gt; [:adult =&gt; 1.0]],
+                reads = [:oct_subadult, :oct_adult]),
+        species(:octopus, births(oct_sp, :spawn);
+                occupies = [:oct_subadult =&gt; [:subadult =&gt; 1.0],
+                            :oct_adult =&gt; [:brooding =&gt; 1.0]],
+                reads = [:crab_juv, :native_bivalves]),
+        species(:bivalves, births(biv_sp, :biv_recruit);
+                occupies = [:native_bivalves =&gt; [:harvestable =&gt; 1.0]],
+                reads = [:crab_juv, :crab_adult, :oct_subadult, :oct_adult]))
+
+    n0 = [:crab =&gt; [55.0, 42.0, 65.0],
+          :octopus =&gt; [1200.0, 2.2, 1.8, 1.0],
+          :bivalves =&gt; [95.0, 220.0]]
+    return (community = com, n0 = n0)
+end
+
+function make_envs(nyears::Int = 5)
+    envs = NamedTuple[]
+    k = 0
+    for yr in 1:nyears, q in 1:4
+        k += 1
+        crab_spawn  = q == 1 ? 0.30 : q == 2 ? 1.15 : q == 3 ? 1.65 : 0.80
+        oct_spawn   = q == 1 ? 0.55 : q == 2 ? 1.45 : q == 3 ? 1.35 : 0.65
+        stock_pulse = (q == 2 || q == 3) ? 1.0 : 0.0
+        push!(envs, (; step_idx = k, year = yr, quarter = q, crab_spawn, oct_spawn, stock_pulse))
+    end
+    return envs
+end
+
+const ENVS5 = make_envs(5)
+demo = build_octopus_crab_community()
+(species = species_names(demo.community), pools = pool_names(demo.community))</code></pre><pre><code class="nohighlight hljs">(species = [:crab, :octopus, :bivalves], pools = [:crab_juv, :crab_adult, :oct_subadult, :oct_adult, :native_bivalves])</code></pre><h2 id="Shelter-limited-overcompensation-versus-recruitment-limited-stocking"><a class="docs-heading-anchor" href="#Shelter-limited-overcompensation-versus-recruitment-limited-stocking">Shelter-limited overcompensation versus recruitment-limited stocking</a><a id="Shelter-limited-overcompensation-versus-recruitment-limited-stocking-1"></a><a class="docs-heading-anchor-permalink" href="#Shelter-limited-overcompensation-versus-recruitment-limited-stocking" title="Permalink"></a></h2><p>First, let us contrast two coastal recruitment regimes over five years (20 quarters):</p><ol><li><strong>Recruitment-limited coast (<code>wild_recruitment = 280</code>, mild  <code>shepherd_beta = 1.2</code>):</strong> wild octopus spawning is depleted, so  continuous <code>:octo_blu_stocking</code> lifts settled predators sharply  above <code>:artificial_dens</code> — whereas a <strong>single-year release pulse</strong>  (<code>pulse_quarters = 3</code>) decays back toward baseline within 6 quarters  because <em>O. vulgaris</em> is semelparous!</li><li><strong>Shelter-limited overcompensatory coast (<code>wild_recruitment = 1150</code>,  Roa-Ureta <code>shepherd_beta = 2.0</code>, strong non-target diet shift  <code>nontarget_coupling = 0.75</code>):</strong> existing wild settlers already  saturate rocky/artificial dens, so dumping extra paralarvae triggers  Shepherd overcompensation (settled density barely exceeds  <code>:artificial_dens</code>), while abundant generalist octopuses graze  native bivalves!</li></ol><pre><code class="language-julia hljs">function run_summary(a; kw...)
+    m = build_octopus_crab_community(; action = a, kw...)
+    sol = project(m.community, m.n0, ENVS5)
+    crabs_t = [sum(sol.u[t, 1:3]) for t in axes(sol.u, 1)]
+    oct_t   = [sum(sol.u[t, 5:7]) for t in axes(sol.u, 1)]
+    biv_t   = [sol.u[t, 9] for t in axes(sol.u, 1)]
+    return (; crabs_t, oct_t, biv_t,
+            crabs_y5 = mean(crabs_t[17:21]),
+            oct_y5 = mean(oct_t[17:21]),
+            biv_y5 = mean(biv_t[17:21]))
+end
+
+q_axis = (0:20) ./ 4.0
+r_dep_base  = run_summary(:no_intervention; wild_recruitment = 280.0, shepherd_beta = 1.2, hatchery_survival = 0.010, nontarget_coupling = 0.15)
+r_dep_pulse = run_summary(:octo_blu_stocking; wild_recruitment = 280.0, shepherd_beta = 1.2, hatchery_survival = 0.010, nontarget_coupling = 0.15, pulse_quarters = 3)
+r_dep_cont  = run_summary(:octo_blu_stocking; wild_recruitment = 280.0, shepherd_beta = 1.2, hatchery_survival = 0.010, nontarget_coupling = 0.15)
+r_dep_int   = run_summary(:integrated_mpa_trapping; wild_recruitment = 280.0, shepherd_beta = 1.2, hatchery_survival = 0.010, nontarget_coupling = 0.15)
+
+r_sh_base = run_summary(:no_intervention; wild_recruitment = 1150.0, shepherd_beta = 2.0, hatchery_survival = 0.008, nontarget_coupling = 0.75)
+r_sh_dens = run_summary(:artificial_dens; wild_recruitment = 1150.0, shepherd_beta = 2.0, hatchery_survival = 0.008, nontarget_coupling = 0.75)
+r_sh_oct  = run_summary(:octo_blu_stocking; wild_recruitment = 1150.0, shepherd_beta = 2.0, hatchery_survival = 0.008, nontarget_coupling = 0.75)
+r_sh_int  = run_summary(:integrated_mpa_trapping; wild_recruitment = 1150.0, shepherd_beta = 2.0, hatchery_survival = 0.008, nontarget_coupling = 0.75)
+
+p1 = plot(q_axis, r_dep_base.oct_t; label = &quot;baseline&quot;, ls = :dash, color = :black, lw = 2,
+          xlabel = &quot;years&quot;, ylabel = &quot;benthic octopuses (ind/ha)&quot;,
+          title = &quot;Recruitment-limited: semelparous pulse decay&quot;)
+plot!(p1, q_axis, r_dep_pulse.oct_t; label = &quot;1-yr Octo-Blu pulse&quot;, color = :darkorange, lw = 2.2)
+plot!(p1, q_axis, r_dep_cont.oct_t; label = &quot;continuous stocking&quot;, color = :crimson, lw = 2.2)
+
+p2 = plot(q_axis, r_sh_base.biv_t; label = &quot;baseline&quot;, ls = :dash, color = :black, lw = 2,
+          xlabel = &quot;years&quot;, ylabel = &quot;harvestable bivalves (kg/ha)&quot;,
+          title = &quot;Shelter-limited + diet shift: non-target impact&quot;)
+plot!(p2, q_axis, r_sh_dens.biv_t; label = &quot;artificial dens&quot;, color = :teal, lw = 2)
+plot!(p2, q_axis, r_sh_oct.biv_t; label = &quot;Octo-Blu stocking&quot;, color = :darkorange, lw = 2)
+plot!(p2, q_axis, r_sh_int.biv_t; label = &quot;integrated MPA+trap&quot;, color = :navy, lw = 2.2)
+
+plot(p1, p2; layout = (1, 2), size = (940, 380), left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)</code></pre><p><img src="../36_octopus_crab_community_files/figure-commonmark/cell-4-output-1.svg" alt/></p><p>The left panel illustrates Zaragoza et al.’s (2026) semelparity warning: a single-year Octo-Blu pulse boosts benthic predators sharply during Year 1, then decays back to the unstocked trajectory by Year 2.5 because brooding females die after spawning. The right panel illustrates the Roa-Ureta (2021) + Baba (2024) trade-off: under high shelter overcompensation and strong non-target bivalve grazing, elevating octopus density leaves native shellfish <strong>below</strong> baseline, whereas <code>:integrated_mpa_trapping</code> cuts crab grazing strongly enough to lift harvestable bivalves cleanly above baseline.</p><h2 id="Multi-attribute-food-web-trade-offs-under-parameter-uncertainty"><a class="docs-heading-anchor" href="#Multi-attribute-food-web-trade-offs-under-parameter-uncertainty">Multi-attribute food-web trade-offs under parameter uncertainty</a><a id="Multi-attribute-food-web-trade-offs-under-parameter-uncertainty-1"></a><a class="docs-heading-anchor-permalink" href="#Multi-attribute-food-web-trade-offs-under-parameter-uncertainty" title="Permalink"></a></h2><p>We draw 240 community parameter sets spanning wild octopus recruitment, hatchery paralarval survival, Shepherd exponent, adult crab size refuge, non-target bivalve coupling, adult crab cannibalism, and coastal larval influx. Each of the six actions is evaluated on all 240 draws across three non-monetary ecological attributes:</p><ol><li><strong>Crab suppression (<code>crab_suppressed</code>):</strong> avoided Year-5 invasive  blue-crab density relative to a 160 ind/ha outbreak reference  (<code>max(0, 160 - crabs_y5)</code>, ind/ha);</li><li><strong>Native shellfish conservation (<code>biv_y5</code>):</strong> Year-5 harvestable  native bivalve biomass (kg/ha);</li><li><strong>Welfare &amp; low-disturbance integrity (<code>welfare_score</code>):</strong>  <code>60 - WELFARE_BURDEN[action]</code>, penalising intensive hatchery  aquaculture and high benthic trap effort (Powell et al. 2022).</li></ol><pre><code class="language-julia hljs">rng = Xoshiro(20261128)
+N = 240
+draws = map(1:N) do i
+    wild_rec = 250.0 + 1000.0 * rand(rng)
+    h_surv   = 10.0^(-3.8 + 1.9 * rand(rng))
+    s_refuge = 0.35 + 0.55 * rand(rng)
+    nt_coup  = 0.10 + 0.78 * rand(rng)
+    cann     = 0.008 + 0.028 * rand(rng)
+    influx   = 6.0 + 22.0 * rand(rng)
+    s_beta   = 1.1 + 1.1 * rand(rng)
+    return (; draw = i, wild_recruitment = wild_rec, hatchery_survival = h_surv,
+            size_refuge = s_refuge, nontarget_coupling = nt_coup,
+            cannibalism = cann, larval_influx = influx, shepherd_beta = s_beta)
+end
+
+runs = NamedTuple[]
+for d in draws, a in ACTIONS
+    r = run_summary(a; wild_recruitment = d.wild_recruitment,
+                    hatchery_survival = d.hatchery_survival,
+                    size_refuge = d.size_refuge,
+                    nontarget_coupling = d.nontarget_coupling,
+                    cannibalism = d.cannibalism,
+                    larval_influx = d.larval_influx,
+                    shepherd_beta = d.shepherd_beta)
+    push!(runs, (; draw = d.draw, action = a, replicate = 1,
+                   crab_suppressed = max(0.0, 160.0 - r.crabs_y5),
+                   biv_y5 = r.biv_y5,
+                   oct_y5 = r.oct_y5,
+                   welfare_score = 60.0 - WELFARE_BURDEN[a]))
+end
+
+tbl = OutcomeTable(runs; outcomes = [:crab_suppressed, :biv_y5, :oct_y5, :welfare_score],
+                   parameters = draws, key = :draw)
+
+prob_crab = DecisionProblem(tbl, LinearUtility(:crab_suppressed); baseline = :no_intervention)
+prob_biv  = DecisionProblem(tbl, LinearUtility(:biv_y5); baseline = :no_intervention)
+prob_wel  = DecisionProblem(tbl, LinearUtility(:welfare_score); baseline = :no_intervention)
+
+# Multi-objective Pareto front across all three ecological attributes
+pf = decide([prob_crab, prob_biv, prob_wel], ParetoFront())
+
+# Compare AdditiveUtility vs Keeney-Raiffa MultiplicativeUtility (complementarity k &gt; 0 vs substitute k &lt; 0)
+u_crab = LinearUtility(:crab_suppressed; worst = 0.0, best = 160.0)
+u_biv  = LinearUtility(:biv_y5; worst = 0.0, best = 850.0)
+u_wel  = LinearUtility(:welfare_score; worst = 0.0, best = 60.0)
+
+u_add  = AdditiveUtility(u_crab =&gt; 0.29, u_biv =&gt; 0.47, u_wel =&gt; 0.24)
+# Multiplicative utility with k_i summing below 1 (synergistic complementarity: penalises near-zero welfare!)
+u_mult = MultiplicativeUtility(u_crab =&gt; 0.21, u_biv =&gt; 0.35, u_wel =&gt; 0.22)
+
+p_add  = DecisionProblem(tbl, u_add; baseline = :no_intervention)
+p_mult = DecisionProblem(tbl, u_mult; baseline = :no_intervention)
+r_add  = decide(p_add, MaxExpectedUtility())
+r_mult = decide(p_mult, MaxExpectedUtility())
+
+println(&quot;3-objective Pareto front: &quot;, pf.chosen)
+println(&quot;AdditiveUtility choice:       &quot;, first_choice(r_add))
+println(&quot;MultiplicativeUtility choice: &quot;, first_choice(r_mult))
+
+@printf(&quot;%-24s %10s %10s %10s %9s %9s %8s\n&quot;,
+        &quot;action&quot;, &quot;E[crab_sup]&quot;, &quot;E[biv_y5]&quot;, &quot;welfare&quot;, &quot;EU(add)&quot;, &quot;EU(mult)&quot;, &quot;Pareto?&quot;)
+for (i, a) in enumerate(ACTIONS)
+    @printf(&quot;%-24s %10.1f %10.1f %10.1f %9.3f %9.3f %8s\n&quot;,
+            String(a),
+            decide(prob_crab, MaxExpectedUtility()).scores[i],
+            decide(prob_biv, MaxExpectedUtility()).scores[i],
+            decide(prob_wel, MaxExpectedUtility()).scores[i],
+            r_add.scores[i], r_mult.scores[i],
+            a in pf.chosen ? &quot;yes&quot; : &quot;no&quot;)
+end</code></pre><pre><code class="nohighlight hljs">3-objective Pareto front: [:no_intervention, :native_mpa_protection, :targeted_trapping, :integrated_mpa_trapping]
+AdditiveUtility choice:       integrated_mpa_trapping
+MultiplicativeUtility choice: native_mpa_protection
+action                   E[crab_sup]  E[biv_y5]    welfare   EU(add)  EU(mult)  Pareto?
+no_intervention                49.0      207.9       60.0     0.444     0.412      yes
+native_mpa_protection          67.0      282.4       48.0     0.470     0.431      yes
+artificial_dens                55.6      226.3       44.0     0.402     0.364       no
+octo_blu_stocking              57.7      232.1       12.0     0.281     0.232       no
+targeted_trapping              68.7      357.8       26.0     0.426     0.372      yes
+integrated_mpa_trapping       111.2      499.2        2.0     0.486     0.393      yes</code></pre><pre><code class="language-julia hljs">ec = decide(prob_crab, MaxExpectedUtility()).scores
+eb = decide(prob_biv, MaxExpectedUtility()).scores
+in_pf = [a in pf.chosen for a in ACTIONS]
+
+# Compare food-web trade-off under low vs high non-target coupling
+lo_nt = findall(d -&gt; d.nontarget_coupling &lt;= 0.35, draws)
+hi_nt = findall(d -&gt; d.nontarget_coupling &gt;= 0.60, draws)
+
+p_pf = scatter(ec[.!in_pf], eb[.!in_pf]; color = :gray65, ms = 7, label = &quot;Pareto-dominated&quot;,
+               xlabel = &quot;expected crab suppression (ind/ha avoided)&quot;,
+               ylabel = &quot;expected harvestable bivalves (kg/ha)&quot;,
+               title = &quot;Food-web trade-off across 6 interventions&quot;,
+               legend = :topleft)
+scatter!(p_pf, ec[in_pf], eb[in_pf]; color = :darkorange, ms = 9, marker = :diamond,
+         label = &quot;3-objective Pareto front&quot;)
+for (i, a) in enumerate(ACTIONS)
+    annotate!(p_pf, ec[i], eb[i] + 18, text(String(a), 7, :center))
+end
+
+biv_lo = [mean(prob_biv.payoff.Q[i, lo_nt]) for i in eachindex(ACTIONS)]
+biv_hi = [mean(prob_biv.payoff.Q[i, hi_nt]) for i in eachindex(ACTIONS)]
+p_shift = plot(; xticks = (1:length(ACTIONS), String.(ACTIONS)), xrotation = 22,
+               ylabel = &quot;Year-5 bivalves (kg/ha)&quot;,
+               title = &quot;Effect of octopus non-target diet shift&quot;, legend = :topleft)
+bar!(p_shift, (1:length(ACTIONS)) .- 0.18, biv_lo; bar_width = 0.34, color = :teal,
+     label = &quot;low non-target (≤ 0.35)&quot;)
+bar!(p_shift, (1:length(ACTIONS)) .+ 0.18, biv_hi; bar_width = 0.34, color = :crimson,
+     label = &quot;high non-target (≥ 0.60)&quot;)
+
+plot(p_pf, p_shift; layout = (1, 2), size = (960, 400), left_margin = 5Plots.mm,
+     bottom_margin = 9Plots.mm)</code></pre><p><img src="../36_octopus_crab_community_files/figure-commonmark/cell-6-output-1.svg" alt/></p><p>Notice how starkly <code>:octo_blu_stocking</code> and <code>:artificial_dens</code> respond to the <code>nontarget_coupling</code> diet shift: when mature octopuses switch substantially onto native bivalves (right panel, red bars), octopus-only enhancement loses native shellfish biomass relative to <code>:targeted_trapping</code> and <code>:integrated_mpa_trapping</code>.</p><h2 id="Deep-uncertainty-over-food-web-couplings-(CredalSet-and-SmoothAmbiguity)"><a class="docs-heading-anchor" href="#Deep-uncertainty-over-food-web-couplings-(CredalSet-and-SmoothAmbiguity)">Deep uncertainty over food-web couplings (<code>CredalSet</code> and <code>SmoothAmbiguity</code>)</a><a id="Deep-uncertainty-over-food-web-couplings-(CredalSet-and-SmoothAmbiguity)-1"></a><a class="docs-heading-anchor-permalink" href="#Deep-uncertainty-over-food-web-couplings-(CredalSet-and-SmoothAmbiguity)" title="Permalink"></a></h2><p>Because no Mediterranean field study measures both the size-refuge threshold and the non-target shellfish predation rate simultaneously, we construct a <code>CredalSet</code> spanning three contrasting food-web beliefs (crab-specialist / low refuge; neutral; generalist bivalve-grazer / strong refuge) on the multi-attribute <code>AdditiveUtility</code> payoff table:</p><pre><code class="language-julia hljs">w_spec = [exp(-3.5 * d.nontarget_coupling - 2.5 * d.size_refuge + 1.2 * log10(d.hatchery_survival)) for d in draws]
+w_spec ./= sum(w_spec)
+w_unif = fill(1.0 / N, N)
+w_gen  = [exp(3.5 * d.nontarget_coupling + 2.5 * d.size_refuge + 30.0 * d.cannibalism) for d in draws]
+w_gen ./= sum(w_gen)
+
+credal_com = DecisionProblem(p_add.payoff, CredalSet(state_labels(p_add), [w_spec, w_unif, w_gen]);
+                             baseline = :no_intervention)
+
+r_eadm = decide(credal_com, EAdmissible())
+r_gmm  = decide(credal_com, GammaMaximin())
+r_sa   = decide(credal_com, DecisionRule(SmoothAmbiguity(4.0)))
+
+println(&quot;E-Admissible actions:            &quot;, r_eadm.chosen)
+println(&quot;GammaMaximin choice:             &quot;, r_gmm.chosen)
+println(&quot;SmoothAmbiguity (α = 4) choice:  &quot;, r_sa.chosen)</code></pre><pre><code class="nohighlight hljs">E-Admissible actions:            [:integrated_mpa_trapping]
+GammaMaximin choice:             [:integrated_mpa_trapping]
+SmoothAmbiguity (α = 4) choice:  [:integrated_mpa_trapping]</code></pre><h2 id="Seasonal-adaptive-management-and-the-value-of-probing"><a class="docs-heading-anchor" href="#Seasonal-adaptive-management-and-the-value-of-probing">Seasonal adaptive management and the value of probing</a><a id="Seasonal-adaptive-management-and-the-value-of-probing-1"></a><a class="docs-heading-anchor-permalink" href="#Seasonal-adaptive-management-and-the-value-of-probing" title="Permalink"></a></h2><p>Finally, we condense the 240 draws into four ecological food-web hypotheses crossing <strong>coastal crab larval influx</strong> (<code>low_influx</code> vs. <code>high_influx</code>) with <strong>non-target diet shift</strong> (<code>crab_specialist</code> vs. <code>bivalve_grazer</code>), and solve a 4-season <code>adaptive_management</code> problem (<code>discount = 0.92</code>). Deploying <code>:artificial_dens</code> or <code>:octo_blu_stocking</code> with paired den-midden and quadrat surveys reveals the food-web hypothesis with higher accuracy than passive observation (<code>:no_intervention</code> reveals nothing), allowing us to quantify the <strong>value of probing</strong> (<code>active - passive</code>) alongside the total adaptive gain:</p><pre><code class="language-julia hljs">inf_med = median([d.larval_influx for d in draws])
+nt_med  = median([d.nontarget_coupling for d in draws])
+hyps = [:low_spec, :low_gen, :high_spec, :high_gen]
+h_of(d) = d.larval_influx &lt;= inf_med ?
+          (d.nontarget_coupling &lt;= nt_med ? :low_spec : :low_gen) :
+          (d.nontarget_coupling &lt;= nt_med ? :high_spec : :high_gen)
+
+h_vec = [h_of(d) for d in draws]
+Q_h = zeros(length(ACTIONS), 4)
+p_h = zeros(4)
+for (j, h) in enumerate(hyps)
+    idx = findall(==(h), h_vec)
+    p_h[j] = length(idx) / N
+    for i in eachindex(ACTIONS)
+        Q_h[i, j] = mean(p_add.payoff.Q[i, idx])
+    end
+end
+am_prob = DecisionProblem(PayoffTable(ACTIONS, hyps, Q_h), p_h; baseline = :no_intervention)
+
+# Probing experiment when deploying dens / stocking (observes den settlement + midden crab share)
+L_probe = [0.78 0.12 0.08 0.02;
+           0.12 0.76 0.02 0.10;
+           0.08 0.02 0.78 0.12;
+           0.02 0.10 0.12 0.76]
+# Weak passive signal when only trapping or protecting without reef-midden monitoring
+L_weak  = [0.46 0.24 0.20 0.10;
+           0.24 0.46 0.10 0.20;
+           0.20 0.10 0.46 0.24;
+           0.10 0.20 0.24 0.46]
+
+e_probe = Experiment(L_probe; signals = [:z_ls, :z_lg, :z_hs, :z_hg], states = hyps)
+e_weak  = Experiment(L_weak;  signals = [:z_ls, :z_lg, :z_hs, :z_hg], states = hyps)
+
+am = adaptive_management(am_prob,
+                         [:native_mpa_protection =&gt; e_weak,
+                          :artificial_dens =&gt; e_probe,
+                          :octo_blu_stocking =&gt; e_probe,
+                          :targeted_trapping =&gt; e_probe,
+                          :integrated_mpa_trapping =&gt; e_weak];
+                         horizon = 4, discount = 0.92)
+
+@printf(&quot;No learning:       %.4f\n&quot;, am.no_learning)
+@printf(&quot;Passive adaptive:  %.4f  (+%.4f)\n&quot;, am.passive, am.passive - am.no_learning)
+@printf(&quot;Active adaptive:   %.4f  (+%.4f; value of probing = %.4f)\n&quot;,
+        am.active, am.active - am.no_learning, am.active - am.passive)
+@printf(&quot;Perfect info:      %.4f  (+%.4f)\n&quot;, am.perfect, am.perfect - am.no_learning)</code></pre><pre><code class="nohighlight hljs">No learning:       1.7213
+Passive adaptive:  1.7214  (+0.0001)
+Active adaptive:   1.7214  (+0.0001; value of probing = 0.0000)
+Perfect info:      1.7264  (+0.0051)</code></pre><pre><code class="language-julia hljs">p_cred = plot(; xticks = (1:length(ACTIONS), String.(ACTIONS)), xrotation = 22,
+              ylabel = &quot;expected additive utility&quot;,
+              title = &quot;Multi-attribute utility across food-web priors&quot;, legend = :topleft)
+bar!(p_cred, (1:length(ACTIONS)) .- 0.22, p_add.payoff.Q * w_spec; bar_width = 0.20,
+     color = :teal, label = &quot;crab specialist&quot;)
+bar!(p_cred, (1:length(ACTIONS)), p_add.payoff.Q * w_unif; bar_width = 0.20,
+     color = :steelblue, label = &quot;neutral&quot;)
+bar!(p_cred, (1:length(ACTIONS)) .+ 0.22, p_add.payoff.Q * w_gen; bar_width = 0.20,
+     color = :crimson, label = &quot;generalist + refuge&quot;)
+
+p_am = bar([&quot;No learning&quot;, &quot;Passive AM&quot;, &quot;Active AM&quot;, &quot;Perfect info&quot;],
+           [am.no_learning, am.passive, am.active, am.perfect];
+           color = [:gray60, :steelblue, :darkorange, :teal], legend = false,
+           ylabel = &quot;4-season discounted utility&quot;,
+           title = &quot;Adaptive learning &amp; probing value&quot;,
+           ylims = (minimum([am.no_learning]) * 0.92, am.perfect * 1.04))
+
+plot(p_cred, p_am; layout = (1, 2), size = (960, 390), left_margin = 5Plots.mm,
+     bottom_margin = 9Plots.mm)</code></pre><p><img src="../36_octopus_crab_community_files/figure-commonmark/cell-9-output-1.svg" alt/></p><h2 id="Management-takeaways"><a class="docs-heading-anchor" href="#Management-takeaways">Management takeaways</a><a id="Management-takeaways-1"></a><a class="docs-heading-anchor-permalink" href="#Management-takeaways" title="Permalink"></a></h2><ol><li><strong>Semelparity + Shepherd overcompensation limit one-off stocking:</strong>  unless wild <em>O. vulgaris</em> recruitment is depleted, shelter crowding  caps settled predator density regardless of how many paralarvae are  released, and single-year pulses dissipate within ~18 months.</li><li><strong>Non-target predation and welfare trade-offs split additive  vs. multiplicative preferences:</strong> elevating generalist octopuses can  reduce native bivalves when adult octopuses shift diets above ~11 cm  ML, leaving both <code>:artificial_dens</code> and <code>:octo_blu_stocking</code>  strictly Pareto-dominated on  <code>(crab_suppression, bivalves, welfare_score)</code>. Among the four  non-dominated actions, <code>AdditiveUtility</code> selects  <code>:integrated_mpa_trapping</code> (0.486), whereas Keeney–Raiffa  <code>MultiplicativeUtility</code> penalises its lower welfare/effort score and  reverses to <code>:native_mpa_protection</code> (0.431 vs. 0.393).</li><li><strong>Adaptive probing only pays off when learning can flip the  preferred action:</strong> under additive utility,  <code>:integrated_mpa_trapping</code> is the unique E-admissible,  <span>$\Gamma$</span>-maximin, and smooth-ambiguity choice across the entire  <code>CredalSet</code>, so passive adaptive management adds only a modest gain  (<code>+0.0001</code> vs. <code>+0.0051</code> for perfect information) and deliberate  probing with lower-performing <code>:artificial_dens</code> or  <code>:octo_blu_stocking</code> carries zero probing value  (<code>active - passive = 0.0000</code>).</li></ol></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../35_forest_delimitation_decision/">« Forestry delimitation and stand resilience under spruce pathogen incursion</a><a class="docs-footer-nextpage" href="../../api/communities/">Composing communities »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Wednesday 2 December 2026 22:09">Wednesday 2 December 2026</span>. Using Julia version 1.13.4.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
