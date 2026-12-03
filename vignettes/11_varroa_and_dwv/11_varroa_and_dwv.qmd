@@ -221,8 +221,8 @@ there until the bee would have emerged, where BEEHAVE releases them at once.
 
 ## References
 
-Martin, S. J. (1998). *Ecological Modelling* 109, 267-281; (2001) *Journal of Applied
-Ecology* 38, 1082-1093. Becher, M. A. et al. (2014). *Journal of Applied Ecology* 51,
-470-482. Genersch, E. et al. (2010). *Apidologie* 41, 332-352. Harris, J. W. et al. (2003).
-*Environmental Entomology* 32, 1305-1312. Schödl, I. et al. (2022).
-*Ecology and Evolution* 12, e9456.
+- Martin, S. J. (1998). *Ecological Modelling* 109, 267-281; (2001) *Journal of Applied Ecology* 38, 1082-1093.
+- Becher, M. A. et al. (2014). *Journal of Applied Ecology* 51, 470-482.
+- Genersch, E. et al. (2010). *Apidologie* 41, 332-352.
+- Harris, J. W. et al. (2003). *Environmental Entomology* 32, 1305-1312.
+- Schödl, I. et al. (2022). *Ecology and Evolution* 12, e9456.

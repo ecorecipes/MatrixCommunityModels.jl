@@ -829,8 +829,7 @@ end
     lter5  Acropora recruitment reaches the cap of 348 in none of these years; colonies in 2049:   4 132  21
 
 *Pocillopora* levels off within a decade, held by its own density
-dependence. *Acropora* keeps increasing on the north shore (LTER 1 and
-2) and the east (LTER 4), fastest at LTER 1, but from an empty reef it
+dependence. *Acropora* keeps increasing on the north shore (LTER 1 and 2) and the east (LTER 4), fastest at LTER 1, but from an empty reef it
 does not reach the cap within 40 years. Nor does it in the runs from the
 assemblages observed in 2015, by 2020 (above). Kayal et al. (2018)
 report that north-shore *Acropora* did reach it in those runs. Without

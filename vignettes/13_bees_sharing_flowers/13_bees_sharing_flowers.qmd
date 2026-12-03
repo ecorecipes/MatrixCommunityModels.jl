@@ -225,13 +225,16 @@ species' model.
 
 ## References
 
-Alger, S. A. et al. (2019). *PLoS ONE* 14, e0217822. Baude, M. et al. (2016). *Nature*
-530, 85-88. Burnham, P. A. et al. (2021). *Ecology* 102, e03310. Fürst, M. A. et al.
-(2014). *Nature* 506, 364-366. Gusachenko, O. N. et al. (2020). *Scientific Reports* 10,
-16847. Henry, M. & Rodet, G. (2018). *Scientific Reports* 8, 9308. Hicks, D. M. et al.
-(2016). *PLoS ONE* 11, e0158117. Lytle, D. A. & Tonkin, J. D. (2023). *npj Biodiversity*
-2, 26. Mallinger, R. E., Gaines-Day, H. R. & Gratton, C. (2017). *PLoS ONE* 12, e0189268.
-Manley, R. et al. (2019). *Ecology Letters* 22, 1306-1315. McMahon, D. P. et al. (2015).
-*Journal of Animal Ecology* 84, 615-624. Streicher, T. et al. (2024). *Proceedings of the
-Royal Society B* 291, 20232293. Timberlake, T. P., Vaughan, I. P. & Memmott, J. (2019).
-*Journal of Applied Ecology* 56, 1585-1596.
+- Alger, S. A. et al. (2019). *PLoS ONE* 14, e0217822.
+- Baude, M. et al. (2016). *Nature* 530, 85-88.
+- Burnham, P. A. et al. (2021). *Ecology* 102, e03310.
+- Fürst, M. A. et al. (2014). *Nature* 506, 364-366.
+- Gusachenko, O. N. et al. (2020). *Scientific Reports* 10, 16847.
+- Henry, M. & Rodet, G. (2018). *Scientific Reports* 8, 9308.
+- Hicks, D. M. et al. (2016). *PLoS ONE* 11, e0158117.
+- Lytle, D. A. & Tonkin, J. D. (2023). *npj Biodiversity* 2, 26.
+- Mallinger, R. E., Gaines-Day, H. R. & Gratton, C. (2017). *PLoS ONE* 12, e0189268.
+- Manley, R. et al. (2019). *Ecology Letters* 22, 1306-1315.
+- McMahon, D. P. et al. (2015). *Journal of Animal Ecology* 84, 615-624.
+- Streicher, T. et al. (2024). *Proceedings of the Royal Society B* 291, 20232293.
+- Timberlake, T. P., Vaughan, I. P. & Memmott, J. (2019). *Journal of Applied Ecology* 56, 1585-1596.

@@ -544,8 +544,7 @@ mean year, and the longest time here is 119 years. IPMdoit, run on the
 same 200 sequences (seeds 1 to 200, a check outside this vignette),
 gives the same year of exclusion for every grass and sequence as this
 package, with medians of 39, 11 and 41 years; in one sequence of the 200
-needle-and-thread lasts 905 years, and in the others none lasts beyond
-270. Started instead from the state of the full model after the 300
+needle-and-thread lasts 905 years, and in the others none lasts beyond 270. Started instead from the state of the full model after the 300
 drawn years of the figure above, and measured against that starting
 cover, the grasses go sooner still (medians 25, 5 and 30 years over the
 same 200 sequences, also a check outside this vignette). A likely reason

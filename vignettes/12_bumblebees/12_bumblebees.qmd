@@ -145,7 +145,8 @@ quarter of colonies produced any queens). `BUMBLEBEE_PARAMETERS` and the comment
 
 ## References
 
-Becher, M. A. et al. (2018). Bumble-BEEHAVE. *Journal of Applied Ecology* 55, 2790-2801.
-Cresswell, J. E. (2017). *Ecological Entomology* 42, 221-229. Crone, E. E. & Williams, N.
-M. (2016). *Ecology Letters* 19, 460-468. Banks, H. T. et al. (2017). *Ecological
-Modelling* 351, 14-23. Knight, M. E. et al. (2005). *Molecular Ecology* 14, 1811-1820.
+- Becher, M. A. et al. (2018). Bumble-BEEHAVE. *Journal of Applied Ecology* 55, 2790-2801.
+- Cresswell, J. E. (2017). *Ecological Entomology* 42, 221-229.
+- Crone, E. E. & Williams, N. M. (2016). *Ecology Letters* 19, 460-468.
+- Banks, H. T. et al. (2017). *Ecological Modelling* 351, 14-23.
+- Knight, M. E. et al. (2005). *Molecular Ecology* 14, 1811-1820.

@@ -153,8 +153,7 @@ list every value with its source.
 
 ## References
 
-Khoury, D. S., Myerscough, M. R. & Barron, A. B. (2011). *PLoS ONE* 6, e18491; (2013)
-*PLoS ONE* 8, e59084. Russell, S., Barron, A. B. & Harris, D. (2013). *Ecological
-Modelling* 265, 158-169. Schmickl, T. & Crailsheim, K. (2007). HoPoMo. *Ecological
-Modelling* 204, 219-245. Becher, M. A. et al. (2014). BEEHAVE. *Journal of Applied
-Ecology* 51, 470-482.
+- Khoury, D. S., Myerscough, M. R. & Barron, A. B. (2011). *PLoS ONE* 6, e18491; (2013) *PLoS ONE* 8, e59084.
+- Russell, S., Barron, A. B. & Harris, D. (2013). *Ecological Modelling* 265, 158-169.
+- Schmickl, T. & Crailsheim, K. (2007). HoPoMo. *Ecological Modelling* 204, 219-245.
+- Becher, M. A. et al. (2014). BEEHAVE. *Journal of Applied Ecology* 51, 470-482.
