@@ -107,7 +107,7 @@ hline!(p2, [1]; ls = :dash, color = :gray)
 plot(p1, p2; layout = (2, 1), size = (700, 550))
 ```
 
-![](26_resilience_files/figure-commonmark/cell-4-output-1.svg)
+![Two vertically stacked panels against c_pa: top scatter shows equilibrium giving way to period-2 cycles and chaos; bottom curve shows spectral radius crossing 1 at the bifurcation.](26_resilience_files/figure-commonmark/cell-4-output-1.svg)
 
 The equilibrium is unstable at every `c_pa` (`ρ(J) > 1`,
 `resilience < 0`): with this many adults dying, the population never

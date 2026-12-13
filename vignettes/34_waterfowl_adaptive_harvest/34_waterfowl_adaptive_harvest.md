@@ -262,7 +262,14 @@ p1 = plot(; xlabel = "Compensation parameter (0 = additive, 1 = compensatory)",
           title = "Regulation payoff vs. harvest compensation", legend = :topleft)
 idx_sort = sortperm(draws.compensation)
 x_sorted = draws.compensation[idx_sort]
+reg_styles = (
+    ("#777777", :solid, :circle),
+    ("#0072B2", :dash, :square),
+    ("#009E73", :dot, :diamond),
+    ("#D55E00", :dashdot, :utriangle),
+)
 for (i, a) in enumerate(action_labels(prob_comp))
+    col, ls, mk = reg_styles[i]
     # Smooth bin means in 8 compensation bins for clean readability
     bins = range(0.0, 1.0; length = 9)
     xm = Float64[]; ym = Float64[]
@@ -271,12 +278,12 @@ for (i, a) in enumerate(action_labels(prob_comp))
         push!(xm, 0.5 * (bins[b] + bins[b + 1]))
         push!(ym, mean(prob_comp.payoff.Q[i, mask]))
     end
-    plot!(p1, xm, ym; lw = 2.5, marker = :circle, label = String(a))
+    plot!(p1, xm, ym; lw = 2.5, color = col, ls = ls, marker = mk, label = String(a))
 end
 
 p2 = scatter([mean(prob_breed.payoff.Q[i, :]) for i in 1:4],
              [mean(prob_harv.payoff.Q[i, :]) for i in 1:4];
-             ms = 7, color = :steelblue, label = "Regulations",
+             ms = 7, color = "#0072B2", label = "Regulations",
              xlabel = "Mean terminal breeding stock (M)",
              ylabel = "Mean 10-yr harvest (M)",
              title = "Harvest–breeding Pareto frontier")
@@ -288,7 +295,7 @@ plot(p1, p2; layout = (1, 2), size = (920, 380),
      left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 ```
 
-![](34_waterfowl_adaptive_harvest_files/figure-commonmark/cell-7-output-1.svg)
+![Two side-by-side plots. The left panel plots composite score against compensation (0 additive to 1 compensatory) for four regulations distinguished by colour, line style, and marker: closed (grey solid circles) and restrictive (blue dashed squares) lead at low compensation, while moderate (green dotted diamonds) overtakes them above compensation 0.65 and liberal (orange dash-dot triangles) stays lowest. The right panel plots mean terminal breeding stock against mean 10-year harvest, showing all four regulations forming a downward-sloping Pareto frontier from closed (3.04 M breeding, 0 M harvest) to liberal (1.19 M breeding, 2.49 M harvest).](34_waterfowl_adaptive_harvest_files/figure-commonmark/cell-7-output-1.svg)
 
 Notice the biological crossover in the left panel: when mortality is
 **additive** (`compensation` near 0), higher harvest depresses
@@ -308,9 +315,13 @@ tot_evpi = evpi(prob_comp, SampleAverage())
 @printf("EVPI (composite objective): %.4f M duck-equivalents (SE = %.4f)\n",
         tot_evpi.value, tot_evpi.standard_error)
 
+evppi_sp = Dict{Symbol, Any}()
+evppi_gp = Dict{Symbol, Any}()
 for par in (:compensation, :fecundity_mult, :parasitism_mult)
     sp = evppi(prob_comp, par, SplineRegression())
     gp = evppi(prob_comp, par, GaussianProcessRegression())
+    evppi_sp[par] = sp
+    evppi_gp[par] = gp
     @printf("%-16s  Spline EVPPI = %.4f (SE %.4f)  |  GP EVPPI = %.4f (SE %.4f)\n",
             par, sp.value, sp.standard_error, gp.value, gp.standard_error)
 end
@@ -320,6 +331,13 @@ end
     compensation      Spline EVPPI = 0.1757 (SE 0.0118)  |  GP EVPPI = 0.1743 (SE 0.0118)
     fecundity_mult    Spline EVPPI = 0.0058 (SE 0.0057)  |  GP EVPPI = 0.0000 (SE 0.0000)
     parasitism_mult   Spline EVPPI = 0.0000 (SE 0.0000)  |  GP EVPPI = 0.0000 (SE 0.0000)
+
+Total EVPI on the composite objective is 0.1825 ± 0.0112 M
+duck-equivalents (about 3.9% of `:restrictive`’s mean composite score of
+4.672 M). Nearly all of that value — 0.1757 M by spline regression and
+0.1743 M by GP regression (`~` 96% of total EVPI) — comes from resolving
+`compensation`, whereas `fecundity_mult` (0.0058 / 0.0000 M) and
+`parasitism_mult` (0.0000 M) carry negligible decision value.
 
 ## Passive vs. active adaptive harvest management (`adaptive_management`)
 
@@ -333,10 +351,12 @@ informative**:
   compensatory mortality (no harvest occurs, so both hypotheses predict
   the same winter survival);
 - A `:restrictive` season gives weak contrast;
-- `:moderate` and `:liberal` seasons create strong, distinguishable
-  shifts in next-May canvasback breeding counts (`:low_count`,
-  `:mid_count`, `:high_count`), so probing with higher harvest
-  accelerates learning!
+- `:moderate` and `:liberal` seasons create stronger contrast in
+  next-May breeding-count signals (`:decline`, `:stable`, `:increase`),
+  which in principle allows higher harvest to generate more diagnostic
+  information per year — though whether that extra information justifies
+  deviating from the myopic best regulation depends on the horizon and
+  payoff differences.
 
 We extract the four-model structural payoff table directly from the live
 `waterfowl_community` evaluated at the four canonical structural
@@ -430,29 +450,31 @@ end
     H=5  static=restrictive  active_1st=restrictive  no_learn=2.067  passive=2.074  active=2.074  VoL=0.0076  probing=0.0006
 
 ``` julia
-p_am = plot(horizons, [r.vol for r in am_rows]; lw = 2.5, marker = :circle,
+p_am = plot(horizons, [r.vol for r in am_rows]; lw = 2.5, marker = :circle, color = "#0072B2",
             label = "Total value of learning (active − no learning)",
             xlabel = "Management horizon (years)",
             ylabel = "Value (M duck-equivalents, discounted)",
             title = "Passive learning vs. active probing in adaptive harvest")
 plot!(p_am, horizons, [r.passive - r.no_learning for r in am_rows];
-      lw = 2.5, marker = :square, ls = :dash,
+      lw = 2.5, marker = :square, ls = :dash, color = "#009E73",
       label = "Passive adaptive gain (passive − no learning)")
 plot!(p_am, horizons, [r.probing for r in am_rows];
-      lw = 2.5, marker = :diamond, ls = :dot,
+      lw = 2.5, marker = :diamond, ls = :dot, color = "#D55E00",
       label = "Value of active probing (active − passive)")
 p_am
 ```
 
-![](34_waterfowl_adaptive_harvest_files/figure-commonmark/cell-11-output-1.svg)
+![Line plot of discounted value in millions of duck-equivalents against management horizon from 1 to 5 years for three series distinguished by colour, line style, and marker. Total value of learning (blue solid circles) and passive adaptive gain (green dashed squares) rise almost identically from 0 at H = 1 to 0.0076 and 0.0070 M at H = 5, while value of active probing (orange dotted diamonds) stays at 0.0000 for H = 1 to 4 and ticks up to 0.0006 M at H = 5.](34_waterfowl_adaptive_harvest_files/figure-commonmark/cell-11-output-1.svg)
 
-The decomposition mirrors Williams & Johnson (2015): passive adaptive
-management (updating beliefs after each May survey without deliberately
-selecting informative actions) captures the bulk of the value of
-learning, while active probing (`value_of_probing = active - passive`)
-measures the extra gain from intentionally tilting early harvest
-regulations toward more informative contrast when the management horizon
-is long enough to recoup experimental risk.
+Here the total value of learning is very small — at most 0.37% of the
+no-learning value (0.0076 M out of 2.067 M at `H = 5`, i.e., `≤ 0.4%`).
+Passive adaptive management captures almost all of that small gain (93%
+at `H = 5`), whereas active probing
+(`value_of_probing = active - passive`) is identically `0.0000` for
+`H = 1` through `4` and reaches only 0.0006 M (0.03% of baseline) at
+`H = 5`, never changing the optimal first-year `:restrictive`
+regulation. Under this payoff structure, deliberate experimental probing
+does not repay its short-term risk over a 1–5 year horizon.
 
 ## Structural ambiguity across stakeholder priors (`CredalSet` & `SmoothAmbiguity`)
 
@@ -471,14 +493,24 @@ credal_wf = CredalSet(struct_states, [
 prob_credal = DecisionProblem(payoff_am, credal_wf; baseline = :closed)
 r_evpi = robust_evpi(prob_credal; rule = GammaMaximin())
 
-(gamma_maximin = decide(prob_credal, GammaMaximin()).chosen,
- smooth_amb = decide(prob_credal, DecisionRule(SmoothAmbiguity(4.0))).chosen,
- e_admissible = decide(prob_credal, EAdmissible()).chosen,
+gmm_wf = decide(prob_credal, GammaMaximin()).chosen
+sa_wf = decide(prob_credal, DecisionRule(SmoothAmbiguity(4.0))).chosen
+eadm_wf = decide(prob_credal, EAdmissible()).chosen
+(gamma_maximin = gmm_wf,
+ smooth_amb = sa_wf,
+ e_admissible = eadm_wf,
  robust_evpi_rule = round(r_evpi.value; digits = 4),
  evpi_envelope = (round(r_evpi.lower; digits = 4), round(r_evpi.upper; digits = 4)))
 ```
 
     (gamma_maximin = [:closed], smooth_amb = [:restrictive], e_admissible = [:closed, :restrictive, :moderate], robust_evpi_rule = 0.0396, evpi_envelope = (0.0187, 0.0429))
+
+Across the three stakeholder priors, ambiguity-averse `GammaMaximin`
+chooses :closed, `SmoothAmbiguity(4.0)` chooses :restrictive, and
+`EAdmissible` retains closed, restrictive, moderate (eliminating only
+`:liberal`). The `GammaMaximin` robust EVPI is 0.0396 M
+duck-equivalents/yr, with the single-prior EVPI envelope spanning 0.0187
+to 0.0429 M/yr.
 
 ## Summary
 
@@ -486,13 +518,15 @@ r_evpi = robust_evpi(prob_credal; rule = GammaMaximin())
   a full `DecisionAnalysis.jl` pipeline: `outcomes` over uncertain
   compensation, productivity and brood parasitism, `ParetoFront` over
   breeding stock vs. harvest, and `SplineRegression` /
-  `GaussianProcessRegression` EVPPI.
+  `GaussianProcessRegression` EVPPI showing that `compensation` accounts
+  for ~96% of the 0.1825 M duck-equivalent EVPI.
 - Extracting the structural hypothesis table from the same community
-  model enables exact multi-year `adaptive_management`, cleanly
-  separating passive updating from active experimental probing
-  (`value_of_probing`) when harvest regulations differ in how cleanly
-  they reveal additive vs. compensatory mortality.
-- Under stakeholder disagreement (`CredalSet`), `EAdmissible`,
-  `GammaMaximin`, `SmoothAmbiguity` and `robust_evpi` bracket the
-  decision and the value of resolving structural mortality uncertainty
-  without forcing a single consensus prior.
+  model enables exact multi-year `adaptive_management`; here the total
+  value of learning is small (`≤` 0.37% through `H = 5`) and active
+  probing adds zero up to `H = 4` (0.0006 M at `H = 5`), confirming that
+  passive updating captures nearly all available learning gain.
+- Under stakeholder disagreement (`CredalSet`), `GammaMaximin`
+  (:closed), `SmoothAmbiguity(4.0)` (:restrictive), `EAdmissible`
+  (closed, restrictive, moderate), and `robust_evpi` (0.0396 M/yr;
+  envelope 0.0187–0.0429) bracket the decision and value of structural
+  information without forcing a single prior.

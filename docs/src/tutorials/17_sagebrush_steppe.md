@@ -103,7 +103,7 @@ plot(area, W.growth; xscale = :log10, lw = 2, xlabel = "Area of the genet (cm²)
      label = permutedims([names[k] for k in kinds]), legend = :right, title = "Crowding of H. comata")
 ```
 
-![](17_sagebrush_steppe_files/figure-commonmark/cell-3-output-1.svg)
+![Four-line plot on a logarithmic genet-area axis showing how strongly each species crowds H. comata growth.](17_sagebrush_steppe_files/figure-commonmark/cell-3-output-1.svg)
 
 Crowding by its own species falls as a genet grows, because its
 conspecifics must stand further away; crowding by the other species does
@@ -240,7 +240,7 @@ end
 plot!()
 ```
 
-![](17_sagebrush_steppe_files/figure-commonmark/cell-7-output-1.svg)
+![Four-line plot of percent cover over 1,000 years with overlaid IPMdoit scatter points showing close agreement as all four species reach equilibrium.](17_sagebrush_steppe_files/figure-commonmark/cell-7-output-1.svg)
 
 ``` julia
 apart = maximum(maximum(abs.(cover(four, sol.u[r.year + 1, :]) ./ r.cover .- 1)) for r in ref if r.year <= 1000)
@@ -356,7 +356,7 @@ plot(0:600, 100 .* lost; lw = 2, yscale = :log10, ylims = (1e-4, 10), xlabel = "
      ylabel = "Cover (%)", label = permutedims([names[k] for k in kinds]), legend = :bottomleft)
 ```
 
-![](17_sagebrush_steppe_files/figure-commonmark/cell-12-output-1.svg)
+![Four-line plot of log10 percent cover over 600 years showing competitive exclusion once niche differences are removed.](17_sagebrush_steppe_files/figure-commonmark/cell-12-output-1.svg)
 
 ``` julia
 for (j, k) in enumerate(kinds[2:end])
@@ -433,7 +433,7 @@ end
 plot!()
 ```
 
-![](17_sagebrush_steppe_files/figure-commonmark/cell-15-output-1.svg)
+![Four-line plot of fluctuating percent cover over 300 years closely matching overlaid IPMdoit stochastic reference points.](17_sagebrush_steppe_files/figure-commonmark/cell-15-output-1.svg)
 
 ``` julia
 (largest_relative_difference_from_IPMdoit = maximum(maximum(abs.(cover(four, wild.u[r.year + 1, :]) ./ r.cover .- 1)) for r in ref),

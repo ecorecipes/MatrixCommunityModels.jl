@@ -209,17 +209,19 @@ pf = decide((; honeybees = payoff_hb, bumblebees = payoff_bb), belief, ParetoFro
 ```
 
 ```{julia}
+#| fig-cap: "Mean net healthy honey bee workers (uninfected minus infected in year-3 summer) versus hibernating bumblebee queens per km² across 36 draws for five pollinator management actions."
+#| fig-alt: "Scatter plot of net healthy honey bee workers on the horizontal axis against hibernating bumblebee queens per km² on the vertical axis for five actions. Only integrated is Pareto-efficient (blue circle at top right, ~30,614 net workers and 400.6 queens); autumn_miticide sits immediately beside it as a dominated grey cross, while no_intervention, cap_hives, and floral_strips cluster far to the left at negative net healthy honey bees (~-16,105) and 388 to 396 bumblebee queens."
 mh = [mean(Float64.(payoff_hb.Q[ai, :])) for ai in 1:na]
 mb = [mean(bb_queens_Q[ai, :]) for ai in 1:na]
 is_pf = [a in pf.chosen for a in action_names]
 
-plt_pf = scatter(mh[is_pf], mb[is_pf]; markersize = 8, color = :darkorange,
+plt_pf = scatter(mh[is_pf], mb[is_pf]; markersize = 8, color = "#0072B2",
                  label = "Pareto-efficient",
                  xlabel = "Honey bee net healthy workers (uninfected − infected, yr 3 summer)",
                  ylabel = "Bumblebee hibernating queens / km² (end yr 3)",
                  title = "Honey bee vs. bumblebee trade-off across 36 draws (illustrative)",
                  titlefontsize = 10, legend = :bottomright)
-scatter!(plt_pf, mh[.!is_pf], mb[.!is_pf]; markersize = 6, color = :gray60,
+scatter!(plt_pf, mh[.!is_pf], mb[.!is_pf]; markersize = 6, color = "#777777",
          marker = :xcross, label = "Dominated")
 for (x, y, a) in zip(mh, mb, action_names)
     annotate!(plt_pf, x + 250, y + 2.5, text(String(a), 8, :left))
@@ -227,10 +229,18 @@ end
 plt_pf
 ```
 
-Miticide alone rescues the honey bee colony and clears DWV from flowers, yet leaves four
-hives per km² drawing down farmland nectar and pollen; capping hives or sowing wildflower
-strips relieves floral competition for bumblebees, while `:integrated` balances both
-guilds simultaneously.
+Under `:scramble` competition at this baseline forage, the effect of `:cap_hives` and
+`:floral_strips` alone on bumblebee queens is small — lifting hibernating queens by less
+than 2%, from `{julia} @sprintf("%.1f", mb[1])` under `:no_intervention` to
+`{julia} @sprintf("%.1f", mb[3])` (`:cap_hives`) and `{julia} @sprintf("%.1f", mb[4])`
+(`:floral_strips`) queens/km² (while cutting peak infected bumblebee workers from
+`{julia} @sprintf("%.1f", mean(bb_inf_Q[1, :]))` to `{julia} @sprintf("%.1f", mean(bb_inf_Q[3, :]))`–`{julia} @sprintf("%.1f", mean(bb_inf_Q[4, :]))`),
+and leaving untreated honey bee colonies heavily infected. Applying `:autumn_miticide`
+rescues honey bees (`{julia} @sprintf("%.0f", mean(hb_healthy_Q[2, :]))` healthy workers)
+and raises bumblebee queens to `{julia} @sprintf("%.1f", mb[2])`, while `:integrated` edges
+ahead on both axes (`{julia} @sprintf("%.0f", mean(hb_healthy_Q[5, :]))` healthy workers,
+`{julia} @sprintf("%.1f", mb[5])` queens/km²) and therefore forms the sole Pareto-efficient
+action (`{julia} join(string.(pf.chosen), ", ")`).
 
 ## Which biological uncertainty matters most (`evppi`)?
 
@@ -252,16 +262,32 @@ prob_bb_organic = DecisionProblem(payoff_bb, belief;
                                   feasible = [:no_intervention, :cap_hives, :floral_strips],
                                   baseline = :no_intervention)
 evpi_bb = evpi(prob_bb_organic, SampleAverage())
+evppi_bb_sp = Dict{Symbol, Any}()
+evppi_bb_gp = Dict{Symbol, Any}()
 @printf("%-20s %16s %16s\n", "parameter (BB queens)", "Spline EVPPI", "GP EVPPI")
 for par in (:mites0, :deposit_scale, :infected_hazard)
     e1 = evppi(prob_bb_organic, par, SplineRegression())
     e2 = evppi(prob_bb_organic, par, GaussianProcessRegression())
+    evppi_bb_sp[par] = e1
+    evppi_bb_gp[par] = e2
     @printf("%-20s %7.3f ± %-6.3f %7.3f ± %-6.3f\n",
             par, Float64(e1.value), e1.standard_error,
             Float64(e2.value), e2.standard_error)
 end
 @printf("%-20s %7.3f ± %-6.3f\n", "all (EVPI)", Float64(evpi_bb.value), evpi_bb.standard_error)
 ```
+
+Even in the treatment-free subset (`[:no_intervention, :cap_hives, :floral_strips]`), total
+EVPI is negligible (`{julia} @sprintf("%.3f ± %.3f", Float64(evpi_bb.value), evpi_bb.standard_error)`
+queens/km² out of ~`{julia} @sprintf("%.0f", mb[3])` queens/km²) because `:cap_hives` leads
+across almost every draw. Notice a small-sample Monte Carlo caveat: at `N = 36` draws, the
+`SplineRegression` EVPPI for `infected_hazard`
+(`{julia} @sprintf("%.3f ± %.3f", Float64(evppi_bb_sp[:infected_hazard].value), evppi_bb_sp[:infected_hazard].standard_error)` queens)
+slightly exceeds the sample-average total EVPI (`{julia} @sprintf("%.3f ± %.3f", Float64(evpi_bb.value), evpi_bb.standard_error)` queens).
+In exact expectation partial EVPPI cannot exceed total EVPI; this tiny overshoot reflects
+finite-sample spline-regression noise (`GaussianProcessRegression` estimates
+`{julia} @sprintf("%.3f ± %.3f", Float64(evppi_bb_gp[:infected_hazard].value), evppi_bb_gp[:infected_hazard].standard_error)`),
+confirming that resolving these parameters has virtually zero decision value here.
 
 ## Pre-treatment mite-wash surveillance across apiaries (`survey_or_act`)
 
@@ -311,9 +337,14 @@ sel_never = select_under_budget(units, 20.0; option = :act_now, method = :exact)
         sel_never.value, sel_never.cost, join(string.(first.(apiaries[sel_never.selected])), ", "))
 ```
 
-Low- and moderate-risk apiaries (`p_hi ≤ 0.75`) pass the exact survey-first condition
-`d C (1 - p) > M` (Lean `survey_first_iff`), saving effort-hours on low-mite hives so the
-fixed 20-hour budget protects strictly more workers than treating blindly.
+Low- and moderate-risk apiaries (`p_hi ≤ 0.75`) satisfy the survey-first cost-effectiveness
+threshold $d C (1 - p) > M$ (sensitivity $d$, treatment effort $C = 6$ hrs, survey effort
+$M = 1$ hr), whereas high-risk `:valley_farm` (`p_hi = 0.90`) is treated immediately.
+Reallocating saved inspection hours across the 20-hour budget protects
+`{julia} @sprintf("%.0f", sel_exact.value)` workers across `{julia} length(sel_exact.selected)`
+apiaries (`{julia} @sprintf("%.2f", sel_exact.cost)` hrs), compared with
+`{julia} @sprintf("%.0f", sel_never.value)` workers across `{julia} length(sel_never.selected)`
+apiaries (`{julia} @sprintf("%.2f", sel_never.cost)` hrs) when treating without surveying.
 
 ## Structural ambiguity across the four floral-competition couplings
 
@@ -382,6 +413,8 @@ end
 ```
 
 ```{julia}
+#| fig-cap: "Smooth-ambiguity certainty-equivalent pollinator index (0–100) across ambiguity aversion λ for five actions over the four floral-competition couplings."
+#| fig-alt: "Line plot of certainty-equivalent pollinator index against ambiguity aversion lambda from 0.001 to 1.5 for five management actions distinguished by colour, line style, and marker shape. integrated (orange dashed-dot star) and autumn_miticide (blue solid circle) sit near the top around 90–100, well above no_intervention, cap_hives, and floral_strips which sit near 55."
 # Plot expected multi-taxon score under each of the four structural competition couplings
 # alongside the SmoothAmbiguity certainty equivalent as ambiguity aversion λ increases.
 lambdas = [0.001, 0.02, 0.05, 0.1, 0.2, 0.4, 0.8, 1.5]
@@ -389,18 +422,28 @@ plt_amb = plot(; xlabel = "Ambiguity aversion λ (SmoothAmbiguity)",
                ylabel = "Certainty-equivalent pollinator index (0–100)",
                title = "Ambiguity over the 4 floral-competition couplings (illustrative)",
                titlefontsize = 10, legend = :bottomright)
+amb_styles = (
+    ("#999999", :solid, :circle),
+    ("#0072B2", :dash, :square),
+    ("#009E73", :dot, :diamond),
+    ("#CC79A7", :dashdot, :utriangle),
+    ("#D55E00", :solid, :star5),
+)
 for (ai, act) in enumerate(action_names)
+    col, ls, mk = amb_styles[ai]
     vals_λ = [Float64(aggregate(SmoothAmbiguity(λ), prob_struct)[ai]) for λ in lambdas]
-    plot!(plt_amb, lambdas, vals_λ; lw = 2, marker = :circle, ms = 3, label = String(act))
+    plot!(plt_amb, lambdas, vals_λ; lw = 2, color = col, ls = ls, marker = mk, ms = 4, label = String(act))
 end
 plt_amb
 ```
 
-Pruning the two interior mixtures leaves the exact four-vertex credal set unchanged
-(backed by Lean `prune_redundant_lowerExpectedUtility` and `prune_redundant_isEAdmissible`),
-while `SmoothAmbiguity(λ)` traces the continuous bridge from the uniform model-averaged
-expectation ($\lambda \to 0^+$) toward the worst-case competition coupling (`GammaMaximin`,
-$\lambda \to \infty$, Lean `smoothAmbiguityMap_bounds`).
+Pruning the two interior mixtures reduces the credal set from
+`{julia} length(credal_raw.points)` to its `{julia} length(credal_min.points)` extreme-point
+generators without changing lower expected utilities or E-admissibility. Across all four
+floral-competition models, `:integrated` wins `GammaMaximin`, `AlphaMaxmin(0.5)`, and
+`SmoothAmbiguity(λ)` at every $\lambda$ tested (tracing the continuous bridge from uniform
+model averaging as $\lambda \to 0^+$ toward worst-case `GammaMaximin` as $\lambda \to \infty$),
+while `EAdmissible` keeps `{julia} join(string.(decide(prob_struct, EAdmissible()).chosen), ", ")`.
 
 ## What is measured and what is assumed
 

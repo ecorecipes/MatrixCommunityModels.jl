@@ -144,7 +144,7 @@ plot(exp.(x), [alone.n f]; xscale = :log10, lw = 2, label = ["all plants" "flowe
      xlabel = "Root crown diameter (mm)", ylabel = "Plants per cell")
 ```
 
-![](14_thistles_and_weevil_files/figure-commonmark/cell-8-output-1.svg)
+![Two-line plot of plants per cell against logarithmic root-crown diameter (mm), showing all rosettes and the larger flowering subset.](14_thistles_and_weevil_files/figure-commonmark/cell-8-output-1.svg)
 
 ## Flower heads and weevil eggs are pools
 
@@ -232,7 +232,7 @@ plot(years[1:20], on_13mm(eggs_per_head)[1:20]; yscale = :log10, lw = 2, label =
 scatter!(first.(observed), exp.(last.(observed) .+ 1.71 * log(13)); label = "observed (Rose et al. 2005)")
 ```
 
-![](14_thistles_and_weevil_files/figure-commonmark/cell-12-output-1.svg)
+![Line plot on a logarithmic vertical axis comparing modelled weevil eggs per 13 mm plant over 20 years with scatter points of field observations from Rose et al. (2005).](14_thistles_and_weevil_files/figure-commonmark/cell-12-output-1.svg)
 
 The projected egg loads stay within a factor of two of those observed.
 The loads of 1994 to 2000 were not used to set any parameter. The one
@@ -265,7 +265,7 @@ plot(years, [thistles[1:60] abundance(evenly, :platte_thistle)[1:60]]; lw = 2, x
      ylabel = "Thistle plants on 720 m²", label = ["eggs spread unevenly, as observed" "eggs spread evenly"])
 ```
 
-![](14_thistles_and_weevil_files/figure-commonmark/cell-14-output-1.svg)
+![Two-line plot of thistle counts over 60 years showing slower decline and higher persistence under aggregated egg loads compared with even egg distribution.](14_thistles_and_weevil_files/figure-commonmark/cell-14-output-1.svg)
 
 ``` julia
 (thistles_2002_if_even = round(Int, abundance(evenly, :platte_thistle)[10]),
@@ -410,7 +410,7 @@ hline!(p2, [sum(settled.n[1:100])]; ls = :dash, label = "before")
 plot(p1, p2; layout = (1, 2), size = (800, 320), left_margin = 4Plots.mm, bottom_margin = 4Plots.mm)
 ```
 
-![](14_thistles_and_weevil_files/figure-commonmark/cell-23-output-1.svg)
+![Two side-by-side line plots over 40 years after musk thistle arrival, showing rising weevil egg loads above the dashed pre-invasion baseline and a corresponding drop in native thistles.](14_thistles_and_weevil_files/figure-commonmark/cell-23-output-1.svg)
 
 ``` julia
 (eggs_per_native_head = (before = round(before; digits = 1), first_year = round(load[1]; digits = 1), year_20 = round(load[20]; digits = 1)),
@@ -440,7 +440,7 @@ plot([0.0; [r.weed for r in runs]], [sum(settled.n[1:100]); [r.native for r in r
      xlabel = "Bolting musk thistles per m²", ylabel = "Native thistle plants at equilibrium", ylims = (0, 150))
 ```
 
-![](14_thistles_and_weevil_files/figure-commonmark/cell-25-output-1.svg)
+![Line plot with circular markers showing equilibrium native thistle counts declining monotonically toward low numbers as musk thistle density increases.](14_thistles_and_weevil_files/figure-commonmark/cell-25-output-1.svg)
 
 Little weed is needed: most of the effect is there at 0.1 bolting plants
 per m².
@@ -495,7 +495,7 @@ three = ensemble(trio, [whole(all3.n[1:100], rng); round.(all3.n[101:105])], cen
 (thistle_and_weevil = outcome(two), with_the_weed = outcome(three))
 ```
 
-    (thistle_and_weevil = (median_plants = 144.5, nine_in_ten_between = [96.0, 219.39999999999986], thistle_lost = 0, weevil_lost = 10), with_the_weed = (median_plants = 74.0, nine_in_ten_between = [38.95, 112.09999999999997], thistle_lost = 1, weevil_lost = 0))
+    (thistle_and_weevil = (median_plants = 149.0, nine_in_ten_between = [100.89999999999999, 223.19999999999993], thistle_lost = 0, weevil_lost = 8), with_the_weed = (median_plants = 68.0, nine_in_ten_between = [33.95, 109.14999999999995], thistle_lost = 0, weevil_lost = 0))
 
 Over a century, starting from the settled communities, the native
 thistle is almost never lost, with or without the weed. Where it is the
@@ -510,13 +510,13 @@ plot(1993 .+ (0:100), abundance(even, :platte_thistle)[1:30, :]'; label = "", lw
      xlabel = "Year", ylabel = "Thistle plants on 720 m²")
 ```
 
-![](14_thistles_and_weevil_files/figure-commonmark/cell-28-output-1.svg)
+![Spaghetti plot of 30 translucent blue stochastic trajectories of thistle counts over 100 years illustrating demographic and environmental variability.](14_thistles_and_weevil_files/figure-commonmark/cell-28-output-1.svg)
 
 ``` julia
 outcome(even)
 ```
 
-    (median_plants = 572.5, nine_in_ten_between = [0.0, 703.2499999999999], thistle_lost = 24, weevil_lost = 200)
+    (median_plants = 571.5, nine_in_ten_between = [0.0, 692.0], thistle_lost = 20, weevil_lost = 200)
 
 The weevil always dies out, and usually before the last thistle does.
 The thistle then recovers from a handful of plants. In the field weevils

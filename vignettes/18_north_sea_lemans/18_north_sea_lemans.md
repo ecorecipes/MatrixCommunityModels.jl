@@ -150,7 +150,7 @@ end
 plot(a, b; layout = (1, 2), size = (800, 340), bottom_margin = 6Plots.mm, left_margin = 6Plots.mm)
 ```
 
-![](18_north_sea_lemans_files/figure-commonmark/cell-4-output-1.svg)
+![Two side-by-side line plots against fish length (cm) showing per-step growth fractions declining with length and logarithmic body weight rising steeply with length.](18_north_sea_lemans_files/figure-commonmark/cell-4-output-1.svg)
 
 Each class also has a *ration*: the food a fish needs in a step to put
 on the weight that growth requires, its gain in weight divided by a
@@ -174,7 +174,7 @@ heatmap(Int.(LEMANS_NORTH_SEA.diet[order, order]); yflip = true, color = cgrad([
         xlabel = "prey", ylabel = "predator", title = "Diet matrix (NS_tau)")
 ```
 
-![](18_north_sea_lemans_files/figure-commonmark/cell-5-output-1.svg)
+![21-by-21 binary heatmap of predators on the vertical axis and prey on the horizontal axis shaded blue where predation occurs and white where absent.](18_north_sea_lemans_files/figure-commonmark/cell-5-output-1.svg)
 
 Ten species eat fish of the model; the other eleven eat only the food
 outside it. Cod and whiting eat almost every species. A cod in its
@@ -192,7 +192,7 @@ end
 plot!()
 ```
 
-![](18_north_sea_lemans_files/figure-commonmark/cell-6-output-1.svg)
+![Multi-line plot with small markers showing unimodal suitability curves peaking at preferred prey lengths for a mid-sized cod.](18_north_sea_lemans_files/figure-commonmark/cell-6-output-1.svg)
 
 The predation mortality of prey class $q$ in a step is
 
@@ -243,7 +243,7 @@ pools = pool_totals(c, n0, (recruiting = false, effort = (;)))
  cod_class_20 = (needs_g = pools.ration[row], finds_g = pools.prey[row]))
 ```
 
-    (pools = [:ration, :prey], values_per_pool = 250, states = 250, cod_class_20 = (needs_g = 1344.4042465327302, finds_g = 15414.148020212391))
+    (pools = [:ration, :prey], values_per_pool = 250, states = 250, cod_class_20 = (needs_g = 1344.4042465327302, finds_g = 15414.148020212388))
 
 No species refers to another, and a community of any subset of the
 species is composed in the same way. The solvers log a vector pool for
@@ -285,7 +285,7 @@ end
 plot!()
 ```
 
-![](18_north_sea_lemans_files/figure-commonmark/cell-8-output-1.svg)
+![Multi-line plot of biomass in tonnes (logarithmic vertical axis) over 100 years matching overlaid LeMaRns scatter points.](18_north_sea_lemans_files/figure-commonmark/cell-8-output-1.svg)
 
 The lines are this package, the points LeMaRns (every ten years). From
 the small starting biomass the species grow for about ten years,
@@ -331,7 +331,7 @@ end
 plot!(; title = "Year 100: predation (solid), background (dotted)", titlefontsize = 11)
 ```
 
-![](18_north_sea_lemans_files/figure-commonmark/cell-10-output-1.svg)
+![Multi-line plot of mortality per year against length (cm) showing high predation mortality on small fish falling sharply with body size.](18_north_sea_lemans_files/figure-commonmark/cell-10-output-1.svg)
 
 The size spectrum of the whole community, numbers per length class
 summed over species, rises a little up to about 20 cm, where most
@@ -344,7 +344,7 @@ plot(p.mid, spectrum(settled); xscale = :log10, yscale = :log10, marker = :circl
      xlabel = "Length (cm)", ylabel = "Fish in the class", label = "unfished, year 100")
 ```
 
-![](18_north_sea_lemans_files/figure-commonmark/cell-11-output-1.svg)
+![Log-log line plot of total fish abundance per length class declining roughly as a power law across fish length.](18_north_sea_lemans_files/figure-commonmark/cell-11-output-1.svg)
 
 ## Fishing
 
@@ -365,7 +365,7 @@ end
 plot!()
 ```
 
-![](18_north_sea_lemans_files/figure-commonmark/cell-12-output-1.svg)
+![Multi-line plot with markers showing sigmoid or domed selectivity curves rising with length for each species and gear type.](18_north_sea_lemans_files/figure-commonmark/cell-12-output-1.svg)
 
 From the unfished state at year 100, the community is fished for 50
 years with every fleet at an effort of one, and, separately, with the
@@ -388,7 +388,7 @@ vline!([0.1]; color = :black, ls = :dash, label = "a tenth")
 vline!([1.0]; color = :grey, ls = :dot, label = "")
 ```
 
-![](18_north_sea_lemans_files/figure-commonmark/cell-13-output-1.svg)
+![Horizontal dot plot of relative spawning stock biomass for 21 species comparing all-fleet fishing (circles) and otter-trawl-only fishing (diamonds) against a dashed 10% threshold line.](18_north_sea_lemans_files/figure-commonmark/cell-13-output-1.svg)
 
 ``` julia
 println("species                 all fleets   otter alone")
@@ -443,7 +443,7 @@ plot!(p.mid, spectrum(fished.u[end, :]); lw = 1.5, label = "all fleets at effort
 plot!(p.mid, spectrum(otter.u[end, :]); lw = 1.5, label = "otter trawl at 1.5")
 ```
 
-![](18_north_sea_lemans_files/figure-commonmark/cell-15-output-1.svg)
+![Three-line log-log plot of fish abundance per length class showing steep depletion of large fish (&gt; 40 cm) under fishing.](18_north_sea_lemans_files/figure-commonmark/cell-15-output-1.svg)
 
 ``` julia
 function large_fish_indicator(n)
@@ -497,7 +497,7 @@ println("steps with recruitment over 100 years:                                 
 
     weights, growth, rations, maturity, M1, catchability, starting state (250 classes): 4.8e-15
     suitabilities (1680 pairs):                                                   1.0e-15
-    predation mortality at the starting state:                                    8.9e-16
+    predation mortality at the starting state:                                    1.0e-15
     steps with recruitment over 100 years:                                        the same
     unfished, 1000 steps, biomass and spawning stock biomass:                     2.7e-15
     unfished, numbers in every class at step 1000:                                2.9e-15

@@ -74,6 +74,8 @@ spares the prey,
 $$\mu_{p,j}(w_p) = \sum_i \theta_{ij} \sum_w \phi_i(w/w_p)\,(1 - f_i(w))\,\gamma_i w^q N_i(w)\,\Delta w.$$
 
 ```{julia}
+#| fig-cap: "Weight-specific feeding level (left) and predation mortality rate (right) across North Sea fish species in the mizer size-spectrum model."
+#| fig-alt: "Two side-by-side multi-line plots on a logarithmic weight axis showing feeding levels near saturation and predation mortality declining sharply with body weight."
 c = mizer_community(p)
 n0 = state_vector(c, mizer_state(p)...)
 stored = (effort = d.effort,)
@@ -125,6 +127,8 @@ the step they are laid, as in mizer, so `spawning` reaches every class, in propo
 `T[j, 1]`.
 
 ```{julia}
+#| fig-cap: "One-step (0.1 year) weight-transition probability distributions for Atlantic cod starting from several size classes."
+#| fig-alt: "Multi-line plot with circular markers on a logarithmic weight axis showing discrete mass-transfer probabilities over a 0.1-year step."
 cod = R[:cod]
 T = MatrixCommunityModels._mizer_step_matrix(p, cod.e_growth, cod.mort)
 classes = [20, 40, 60, 80]
@@ -245,6 +249,8 @@ The biomass of every species in every year, and the numbers in every class at th
 of each run and at both steady states, agree with mizer to 2e-12 or better.
 
 ```{julia}
+#| fig-cap: "30-year North Sea species biomass trajectories (log scale) under unfished (solid) and tripled otter-trawl effort (dashed) compared with mizer reference points."
+#| fig-alt: "Multi-line plot of biomass in tonnes (log vertical axis) over 30 years with overlaid mizer reference scatter points for both fishing scenarios."
 years = 0:30
 B0 = mizer_biomass(p, sols["unfished"]) ./ 1e6
 Bo = mizer_biomass(p, sols["otter_1.5"]) ./ 1e6
@@ -265,6 +271,8 @@ species at the end of the runs.
 ## Fishing and the size spectrum
 
 ```{julia}
+#| fig-cap: "Community fish and resource size spectra (log–log scale) comparing unfished, steady stored effort, and tripled otter-trawl effort after 30 years."
+#| fig-alt: "Log-log line plot of fish abundance per gram across body weight showing resource spectrum (dotted) and truncation of large fish under heavy otter trawling."
 spectrum(n) = [sum(n[c.layout[sp]][j] for sp in p.species) / p.dw[j] for j in 1:100]
 plot(p.w, spectrum(sols["unfished"].u[end, :]); xscale = :log10, yscale = :log10, lw = 2, label = "unfished, 30 years",
      xlabel = "Weight (g)", ylabel = "Fish per g (all species)", legend = :bottomleft)

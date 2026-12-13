@@ -81,10 +81,12 @@ adults = reduce(hcat, [sol[sp][:, 2] .* m.density[sp][2] .+ sol[sp][:, 3] .* m.d
 rel = adults ./ sum(adults; dims = 2)
 yrs = [m.years; m.years[end] + 1]
 plot(yrs[2:end], rel[2:end, :]; label = permutedims(String.(species_names(fish))),
+     color = ["#0072B2" "#E69F00" "#009E73" "#CC79A7" "#56B4E9" "#D55E00" "#000000"],
+     ls = [:solid :dash :dot :dashdot :solid :dash :dot],
      xlabel = "Year", ylabel = "Relative abundance (stages 2 and 3)", lw = 2, legend = :outerright)
 ```
 
-![](02_verde_fish_files/figure-commonmark/cell-7-output-1.svg)
+![Multi-line time series of relative abundance (stages 2 and 3) across years for seven Verde River fish species distinguished by colourblind-safe hues and line styles, with legend outside on the right.](02_verde_fish_files/figure-commonmark/cell-7-output-1.svg)
 
 ## Agreement with the original R code
 
@@ -113,7 +115,7 @@ plot(m.years, sol.pools[1:end-1, 1]; label = "total biomass", xlabel = "Year", y
 hline!([47660]; label = "K", ls = :dash)
 ```
 
-![](02_verde_fish_files/figure-commonmark/cell-9-output-1.svg)
+![Line plot of total fish biomass in grams across years remaining below a horizontal dashed carrying-capacity line at 47,660 g.](02_verde_fish_files/figure-commonmark/cell-9-output-1.svg)
 
 Freezing a species at a year type and a biomass gives an ordinary
 `MatrixProjectionModel`, so the tools of MatrixProjectionModels.jl
@@ -159,7 +161,7 @@ plot(yrs, [sum(sol[:CACL]; dims = 2) sum(alone[:CACL]; dims = 2)];
      label = ["CACL, full community" "CACL, natives only"], xlabel = "Year", ylabel = "Biomass (g)", lw = 2)
 ```
 
-![](02_verde_fish_files/figure-commonmark/cell-11-output-1.svg)
+![Line plot comparing desert sucker (CACL) biomass in grams across years in the full community versus with non-native fish removed, showing higher biomass without non-natives.](02_verde_fish_files/figure-commonmark/cell-11-output-1.svg)
 
 ## Reference
 

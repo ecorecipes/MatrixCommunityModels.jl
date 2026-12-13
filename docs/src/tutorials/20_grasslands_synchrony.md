@@ -247,7 +247,7 @@ plot!()
     ENVINTER    largest relative difference from the authors' saved covers, years 501 to 2500: 3.5e-07
     ENVNOINTER  largest relative difference from the authors' saved covers, years 501 to 2500: 2.9e-07
 
-![](20_grasslands_synchrony_files/figure-commonmark/cell-8-output-2.svg)
+![Two vertically stacked multi-line plots of percent cover over years 1000 to 1200 showing stronger compensatory fluctuations when interspecific competition is active.](20_grasslands_synchrony_files/figure-commonmark/cell-8-output-2.svg)
 
 ``` julia
 growth_rates(C) = log.(C[2:end, :] ./ C[1:(end - 1), :])

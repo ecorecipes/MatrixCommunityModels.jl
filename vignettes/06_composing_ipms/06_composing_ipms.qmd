@@ -91,6 +91,8 @@ eq = equilibrium(perennial, n0, nothing)
 ```
 
 ```{julia}
+#| fig-cap: "Equilibrium size distribution of the standalone perennial plant integral projection model."
+#| fig-alt: "Line plot of individuals per mesh cell across plant size showing a smooth unimodal equilibrium size distribution."
 plot(z, eq.n; xlabel = "Size", ylabel = "Individuals per mesh cell", label = "equilibrium size distribution", lw = 2)
 ```
 
@@ -102,6 +104,8 @@ stage, `project` solves the community with IntegralProjectionModels.jl, the shru
 population of three discrete classes.
 
 ```{julia}
+#| fig-cap: "Total abundances of the size-structured perennial (IPM) and stage-structured shrub (MPM) competing for shared space."
+#| fig-alt: "Two-line plot of total individuals over years for the composed IPM perennial and matrix-model shrub settling to coexistence."
 shrub_life = ValuedProjectionNet([:seedling, :juvenile, :adult],
     :establishing => [(:seedling => :juvenile) => 0.30], :maturing => [(:juvenile => :adult) => 0.50],
     :persisting => [(:adult => :adult) => 0.95], :seeding => [(:adult => :seedling) => 3.0])
@@ -158,6 +162,8 @@ eq_slow = equilibrium(slow, n0, nothing)
 ```
 
 ```{julia}
+#| fig-cap: "Equilibrium size distribution of the perennial IPM when growth is unaffected by crowding versus slowed by crowding."
+#| fig-alt: "Two-line plot comparing individuals per mesh cell across size with and without crowding-slowed growth, showing a shift toward smaller sizes under crowding."
 plot(z, [eq.n eq_slow.n]; xlabel = "Size", ylabel = "Individuals per mesh cell",
      label = ["growth unaffected" "growth slowed by crowding"], lw = 2)
 ```

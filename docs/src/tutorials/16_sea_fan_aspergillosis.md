@@ -76,7 +76,7 @@ plot(height.(x)[shown], [survival.(x)[shown] infected_survival.(x)[shown]]; lw =
      xlabel = "Height (cm)", ylabel = "Chance of surviving a year", ylims = (0, 1), legend = :bottomright)
 ```
 
-![](16_sea_fan_aspergillosis_files/figure-commonmark/cell-3-output-1.svg)
+![Two-line plot of annual survival probability against colony height (1 to 100 cm) showing survival increasing with size and lower for infected fans.](16_sea_fan_aspergillosis_files/figure-commonmark/cell-3-output-1.svg)
 
 Small fans die more often than large ones, and among small fans the
 infected die far more often than the healthy. No storm struck during the
@@ -337,7 +337,7 @@ scatter!([6, 14, 22, 32, 40, 60, 75, 100], [0.045, 0.09, 0.14, 0.115, 0.105, 0.0
          label = "endemic risks: read from their Fig. 5B")
 ```
 
-![](16_sea_fan_aspergillosis_files/figure-commonmark/cell-14-output-1.svg)
+![Line and scatter plot of infected share against sea fan height showing prevalence rising with size and tracking published peak and endemic points.](16_sea_fan_aspergillosis_files/figure-commonmark/cell-14-output-1.svg)
 
 At the peak more than half of the largest fans were infected, and these
 are the fans that produce the recruits. The paper’s curve for the
@@ -392,7 +392,7 @@ scatter!(1995:2008, [18, 20.5, 19, 17, 14.5, 12.5, 11, 9.5, 8.5, 7.5, 6.5, 6, 5.
          label = "infected: read from Fig. 8A of Bruno et al.")
 ```
 
-![](16_sea_fan_aspergillosis_files/figure-commonmark/cell-16-output-1.svg)
+![Line and scatter plot of percentage infected and resistant sea fans from 1994 to 2008 showing epidemic decline as resistance spreads, closely matching published observations.](16_sea_fan_aspergillosis_files/figure-commonmark/cell-16-output-1.svg)
 
 ``` julia
 (infected_1996 = round(share(sol, :infected)[3]; digits = 1), infected_2008 = round(share(sol, :infected)[end]; digits = 1),
@@ -510,7 +510,7 @@ plot(factors, [[prevalence(sp, factor) for factor in factors] for sp in sources]
 scatter!([0.5, 1.0, 1.5], [3.65, 7.05, 10.3]; marker = :square, label = "read from Fig. E3D of Bruno et al.")
 ```
 
-![](16_sea_fan_aspergillosis_files/figure-commonmark/cell-21-output-1.svg)
+![Three-line plot with markers plus published reference squares showing equilibrium infection percentage rising with relative risk, with steeper thresholds under internal transmission.](16_sea_fan_aspergillosis_files/figure-commonmark/cell-21-output-1.svg)
 
 If all infection comes from outside, prevalence rises and falls with the
 risk, as in the paper. If all of it comes from other fans there is a

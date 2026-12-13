@@ -164,6 +164,8 @@ the covers of their last 2000 years, with and without interspecific interactions
 same years are run here:
 
 ```{julia}
+#| fig-cap: "200-year stochastic grass and forb cover trajectories with (top) and without (bottom) interspecific competition."
+#| fig-alt: "Two vertically stacked multi-line plots of percent cover over years 1000 to 1200 showing stronger compensatory fluctuations when interspecific competition is active."
 saved = reference("grassland_kansas_saved.csv")
 long = Dict{Bool, Matrix{Float64}}()
 for (run, inter) in (("ENVINTER", true), ("ENVNOINTER", false))

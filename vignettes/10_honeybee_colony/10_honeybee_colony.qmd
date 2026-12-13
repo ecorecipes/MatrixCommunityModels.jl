@@ -104,6 +104,8 @@ The time step is a day and the environment of each step is the day number. The c
 starts on 1 January with 10,000 workers and 25 kg of honey (the BEEHAVE default).
 
 ```{julia}
+#| fig-cap: "Seasonal dynamics of honey bee brood, hive bees, and foragers across multiple years."
+#| fig-alt: "Three-line plot of bee counts over years showing regular annual summer peaks and winter troughs for brood, hive bees, and foragers."
 sol = project(colony, honeybee_state(colony), 1:(365 * 3))
 days = sol.t ./ 365
 adults = stage_total(sol, :honeybee, [:hive, :forager])
@@ -123,6 +125,8 @@ and rear 120,000 to 150,000 workers a year (Seeley; Russell et al. 2013). The mo
 is a little below that range; the other two are within it.
 
 ```{julia}
+#| fig-cap: "Colony honey and pollen stores (kg) over the multi-year simulation."
+#| fig-alt: "Two-line plot of honey and pollen stores in kilograms over years showing summer accumulation and winter drawdown."
 plot(days, [stage_total(sol, :honeybee, :honey) ./ 1000 stage_total(sol, :honeybee, :pollen) ./ 1000];
      label = ["honey (kg)" "pollen (kg)"], xlabel = "Year", ylabel = "Stores", lw = 2)
 ```

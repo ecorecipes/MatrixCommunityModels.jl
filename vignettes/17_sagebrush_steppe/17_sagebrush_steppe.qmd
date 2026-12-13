@@ -62,6 +62,8 @@ The reference files in `test/reference` hold that equilibrium as IPMdoit reached
 other runs of IPMdoit (`test/reference/R/run_sagebrush_reference.R`).
 
 ```{julia}
+#| fig-cap: "Neighbourhood growth-crowding weights experienced by Hesperostipa comata across genet areas from all four sagebrush-steppe species."
+#| fig-alt: "Four-line plot on a logarithmic genet-area axis showing how strongly each species crowds H. comata growth."
 reference(file) = [split(l, ",") for l in readlines(joinpath(pkgdir(MatrixCommunityModels), "test", "reference", file))[2:end]]
 number(x) = parse(Float64, x)
 kinds = (:artr, :heco, :pose, :pssp)
@@ -168,6 +170,8 @@ The community is started as IPMdoit's Idaho example starts it, with 0.001 genets
 for each unit of log area in every cell, and run through 1000 mean years.
 
 ```{julia}
+#| fig-cap: "1,000-year deterministic cover trajectories of the four sagebrush-steppe species compared with IPMdoit reference points."
+#| fig-alt: "Four-line plot of percent cover over 1,000 years with overlaid IPMdoit scatter points showing close agreement as all four species reach equilibrium."
 start = state_vector(four, (k => sagebrush_state(k) for k in kinds)...)
 sol = project(four, start, fill(nothing, 1000))
 covers = reduce(vcat, permutedims(cover(four, row)) for row in eachrow(sol.u))
@@ -260,6 +264,8 @@ excludes the other two, and the shrub cannot then invade it. Started at the equi
 the full model, the community without niche differences loses its grasses:
 
 ```{julia}
+#| fig-cap: "Log-scale cover trajectories over 600 years when interspecific niche differences are removed."
+#| fig-alt: "Four-line plot of log10 percent cover over 600 years showing competitive exclusion once niche differences are removed."
 flat = sagebrush_community(; niche_differences = false)
 decline = project(flat, together, fill(nothing, 600))
 lost = reduce(vcat, permutedims(cover(flat, row)) for row in eachrow(decline.u))
@@ -316,6 +322,8 @@ survival and recruitment. Drawing a year at random for each step gives a fluctua
 environment. The R script drew a sequence of 600 years, which is used here too:
 
 ```{julia}
+#| fig-cap: "300-year stochastic cover trajectories of the four sagebrush-steppe species compared with IPMdoit stochastic reference points."
+#| fig-alt: "Four-line plot of fluctuating percent cover over 300 years closely matching overlaid IPMdoit stochastic reference points."
 years = [parse(Int, r[2]) for r in reference("sagebrush_years.csv")]
 wild = project(four, start, years[1:300])
 wild_covers = reduce(vcat, permutedims(cover(four, row)) for row in eachrow(wild.u))

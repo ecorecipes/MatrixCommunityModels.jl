@@ -163,6 +163,8 @@ the latent population: the paper estimates that it misses 23% of canvasbacks and
 redheads.
 
 ```{julia}
+#| fig-cap: "1961–2020 breeding abundances of canvasbacks (left) and redheads (right): IPM posterior fit with 90% interval, deterministic projection, and breeding survey counts."
+#| fig-alt: "Two side-by-side time-series plots of breeding birds in millions from 1961 to 2020 showing shaded IPM posterior intervals, deterministic projections, and survey scatter points."
 yrs = 1961:2021
 figs = map((:canvasback, :redhead)) do sp
     a = getproperty(p.abundance, sp)
@@ -320,6 +322,8 @@ end
 ```
 
 ```{julia}
+#| fig-cap: "Counterfactual 1961–2020 canvasback and redhead trajectories (log scale) toggling density dependence, harvest, and nest-parasitism feedbacks."
+#| fig-alt: "Two side-by-side log-scale multi-line plots comparing the fitted breeding trajectories (black) against counterfactual runs under altered feedback assumptions."
 figs = map((:canvasback, :redhead)) do sp
     plt = plot(yrs, fit(sp); label = "fit", color = :black, lw = 2, yscale = :log10, title = String(sp),
                xlabel = "Year", ylabel = "Breeding birds (millions)", legend = :bottomleft, ylims = (1e-3, 1e2))

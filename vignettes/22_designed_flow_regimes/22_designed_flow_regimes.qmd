@@ -81,6 +81,8 @@ parameterised on the Bill Williams River; as in the authors' code, Verde flows a
 by 0.35 to that river.
 
 ```{julia}
+#| fig-cap: "Fifteen-year daily abundance trajectories of mayfly, dragonfly, and ostracod across the four Tonkin et al. (2021) flow regimes."
+#| fig-alt: "Four-panel (2x2) grid of multi-line plots showing percentage of maximum carrying capacity over 15 years under natural, fish, plants, and invertebrates flow prescriptions."
 regimes = Dict(s => tonkin_scenario(s) for s in TONKIN_SCENARIOS)
 inv = Dict(s => project(bugs, regimes[s].invertebrate_n0, regimes[s].invertebrates) for s in TONKIN_SCENARIOS)
 years = (0:365 * 30) ./ 365
@@ -181,6 +183,8 @@ The ratios agree with the paper except for fish under the natural regime, 74% ag
 without a seed; the paper's runs used other draws.
 
 ```{julia}
+#| fig-cap: "Relative performance (share of best score) of fish, riparian plant, and invertebrate targets across the four benchmark flow regimes."
+#| fig-alt: "Heatmap with viridis colourbar showing each ecological target group across the four flow regimes, highlighting the three-way trade-off."
 groups = [:plants, :fish, :invertebrates]
 share = [getproperty(T[s], g) / maximum(getproperty(T[x], g) for x in TONKIN_SCENARIOS) for s in TONKIN_SCENARIOS, g in groups]
 heatmap(string.(groups), collect(string.(TONKIN_SCENARIOS)), share; c = :viridis, clims = (0, 1),
@@ -217,6 +221,8 @@ can be widened to magnitude and frequency together, for the mean of the two targ
 the last 20 of 30 years:
 
 ```{julia}
+#| fig-cap: "Mean winged-invertebrate abundance (mayfly and dragonfly) across flood-pulse return intervals and peak flow magnitudes."
+#| fig-alt: "Heatmap with viridis colourbar of mean mayfly and dragonfly abundance across pulse intervals on the horizontal axis and peak flow on the vertical axis."
 everys = [30, 61, 91, 182, 365]
 sizes = [10, 25, 50, 100, 250]
 grid = [begin

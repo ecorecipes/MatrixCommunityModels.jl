@@ -257,13 +257,13 @@ mh = [mean(Float64.(payoff_hb.Q[ai, :])) for ai in 1:na]
 mb = [mean(bb_queens_Q[ai, :]) for ai in 1:na]
 is_pf = [a in pf.chosen for a in action_names]
 
-plt_pf = scatter(mh[is_pf], mb[is_pf]; markersize = 8, color = :darkorange,
+plt_pf = scatter(mh[is_pf], mb[is_pf]; markersize = 8, color = "#0072B2",
                  label = "Pareto-efficient",
                  xlabel = "Honey bee net healthy workers (uninfected − infected, yr 3 summer)",
                  ylabel = "Bumblebee hibernating queens / km² (end yr 3)",
                  title = "Honey bee vs. bumblebee trade-off across 36 draws (illustrative)",
                  titlefontsize = 10, legend = :bottomright)
-scatter!(plt_pf, mh[.!is_pf], mb[.!is_pf]; markersize = 6, color = :gray60,
+scatter!(plt_pf, mh[.!is_pf], mb[.!is_pf]; markersize = 6, color = "#777777",
          marker = :xcross, label = "Dominated")
 for (x, y, a) in zip(mh, mb, action_names)
     annotate!(plt_pf, x + 250, y + 2.5, text(String(a), 8, :left))
@@ -271,12 +271,18 @@ end
 plt_pf
 ```
 
-![](33_pollinator_varroa_decision_files/figure-commonmark/cell-7-output-1.svg)
+![Scatter plot of net healthy honey bee workers on the horizontal axis against hibernating bumblebee queens per km² on the vertical axis for five actions. Only integrated is Pareto-efficient (blue circle at top right, ~30,614 net workers and 400.6 queens); autumn_miticide sits immediately beside it as a dominated grey cross, while no_intervention, cap_hives, and floral_strips cluster far to the left at negative net healthy honey bees (~-16,105) and 388 to 396 bumblebee queens.](33_pollinator_varroa_decision_files/figure-commonmark/cell-7-output-1.svg)
 
-Miticide alone rescues the honey bee colony and clears DWV from flowers,
-yet leaves four hives per km² drawing down farmland nectar and pollen;
-capping hives or sowing wildflower strips relieves floral competition
-for bumblebees, while `:integrated` balances both guilds simultaneously.
+Under `:scramble` competition at this baseline forage, the effect of
+`:cap_hives` and `:floral_strips` alone on bumblebee queens is small —
+lifting hibernating queens by less than 2%, from 388.4 under
+`:no_intervention` to 395.5 (`:cap_hives`) and 394.1 (`:floral_strips`)
+queens/km² (while cutting peak infected bumblebee workers from 101.6 to
+49.7–62.4), and leaving untreated honey bee colonies heavily infected.
+Applying `:autumn_miticide` rescues honey bees (31984 healthy workers)
+and raises bumblebee queens to 399.9, while `:integrated` edges ahead on
+both axes (31988 healthy workers, 400.6 queens/km²) and therefore forms
+the sole Pareto-efficient action (integrated).
 
 ## Which biological uncertainty matters most (`evppi`)?
 
@@ -301,10 +307,14 @@ prob_bb_organic = DecisionProblem(payoff_bb, belief;
                                   feasible = [:no_intervention, :cap_hives, :floral_strips],
                                   baseline = :no_intervention)
 evpi_bb = evpi(prob_bb_organic, SampleAverage())
+evppi_bb_sp = Dict{Symbol, Any}()
+evppi_bb_gp = Dict{Symbol, Any}()
 @printf("%-20s %16s %16s\n", "parameter (BB queens)", "Spline EVPPI", "GP EVPPI")
 for par in (:mites0, :deposit_scale, :infected_hazard)
     e1 = evppi(prob_bb_organic, par, SplineRegression())
     e2 = evppi(prob_bb_organic, par, GaussianProcessRegression())
+    evppi_bb_sp[par] = e1
+    evppi_bb_gp[par] = e2
     @printf("%-20s %7.3f ± %-6.3f %7.3f ± %-6.3f\n",
             par, Float64(e1.value), e1.standard_error,
             Float64(e2.value), e2.standard_error)
@@ -312,13 +322,25 @@ end
 @printf("%-20s %7.3f ± %-6.3f\n", "all (EVPI)", Float64(evpi_bb.value), evpi_bb.standard_error)
 ```
 
-    Unrestricted pollinator index EVPI = -0.0000 ± 0.0000 (zero because :integrated dominates)
+    Unrestricted pollinator index EVPI = 0.0000 ± 0.0000 (zero because :integrated dominates)
 
     parameter (BB queens)     Spline EVPPI         GP EVPPI
-    mites0                 0.000 ± 0.000   -0.000 ± 0.000 
+    mites0                 0.000 ± 0.000    0.000 ± 0.000 
     deposit_scale          0.000 ± 0.000    0.000 ± 0.000 
     infected_hazard        0.006 ± 0.003    0.000 ± 0.003 
     all (EVPI)             0.003 ± 0.003 
+
+Even in the treatment-free subset
+(`[:no_intervention, :cap_hives, :floral_strips]`), total EVPI is
+negligible (0.003 ± 0.003 queens/km² out of ~395 queens/km²) because
+`:cap_hives` leads across almost every draw. Notice a small-sample Monte
+Carlo caveat: at `N = 36` draws, the `SplineRegression` EVPPI for
+`infected_hazard` (0.006 ± 0.003 queens) slightly exceeds the
+sample-average total EVPI (0.003 ± 0.003 queens). In exact expectation
+partial EVPPI cannot exceed total EVPI; this tiny overshoot reflects
+finite-sample spline-regression noise (`GaussianProcessRegression`
+estimates 0.000 ± 0.003), confirming that resolving these parameters has
+virtually zero decision value here.
 
 ## Pre-treatment mite-wash surveillance across apiaries (`survey_or_act`)
 
@@ -382,10 +404,13 @@ sel_never = select_under_budget(units, 20.0; option = :act_now, method = :exact)
     Budget 20 effort-hours — survey-or-act exact: 24485 workers saved (19.34 hrs, sites orchard_east, hedgerow_west, arable_south, heath_ridge, valley_farm)
     Budget 20 effort-hours — never-survey exact:  21700 workers saved (18.00 hrs, sites hedgerow_west, arable_south, valley_farm)
 
-Low- and moderate-risk apiaries (`p_hi ≤ 0.75`) pass the exact
-survey-first condition `d C (1 - p) > M` (Lean `survey_first_iff`),
-saving effort-hours on low-mite hives so the fixed 20-hour budget
-protects strictly more workers than treating blindly.
+Low- and moderate-risk apiaries (`p_hi ≤ 0.75`) satisfy the survey-first
+cost-effectiveness threshold $d C (1 - p) > M$ (sensitivity $d$,
+treatment effort $C = 6$ hrs, survey effort $M = 1$ hr), whereas
+high-risk `:valley_farm` (`p_hi = 0.90`) is treated immediately.
+Reallocating saved inspection hours across the 20-hour budget protects
+24485 workers across 5 apiaries (19.34 hrs), compared with 21700 workers
+across 3 apiaries (18.00 hrs) when treating without surveying.
 
 ## Structural ambiguity across the four floral-competition couplings
 
@@ -475,22 +500,31 @@ plt_amb = plot(; xlabel = "Ambiguity aversion λ (SmoothAmbiguity)",
                ylabel = "Certainty-equivalent pollinator index (0–100)",
                title = "Ambiguity over the 4 floral-competition couplings (illustrative)",
                titlefontsize = 10, legend = :bottomright)
+amb_styles = (
+    ("#999999", :solid, :circle),
+    ("#0072B2", :dash, :square),
+    ("#009E73", :dot, :diamond),
+    ("#CC79A7", :dashdot, :utriangle),
+    ("#D55E00", :solid, :star5),
+)
 for (ai, act) in enumerate(action_names)
+    col, ls, mk = amb_styles[ai]
     vals_λ = [Float64(aggregate(SmoothAmbiguity(λ), prob_struct)[ai]) for λ in lambdas]
-    plot!(plt_amb, lambdas, vals_λ; lw = 2, marker = :circle, ms = 3, label = String(act))
+    plot!(plt_amb, lambdas, vals_λ; lw = 2, color = col, ls = ls, marker = mk, ms = 4, label = String(act))
 end
 plt_amb
 ```
 
-![](33_pollinator_varroa_decision_files/figure-commonmark/cell-11-output-1.svg)
+![Line plot of certainty-equivalent pollinator index against ambiguity aversion lambda from 0.001 to 1.5 for five management actions distinguished by colour, line style, and marker shape. integrated (orange dashed-dot star) and autumn_miticide (blue solid circle) sit near the top around 90–100, well above no_intervention, cap_hives, and floral_strips which sit near 55.](33_pollinator_varroa_decision_files/figure-commonmark/cell-11-output-1.svg)
 
-Pruning the two interior mixtures leaves the exact four-vertex credal
-set unchanged (backed by Lean `prune_redundant_lowerExpectedUtility` and
-`prune_redundant_isEAdmissible`), while `SmoothAmbiguity(λ)` traces the
-continuous bridge from the uniform model-averaged expectation
-($\lambda \to 0^+$) toward the worst-case competition coupling
-(`GammaMaximin`, $\lambda \to \infty$, Lean
-`smoothAmbiguityMap_bounds`).
+Pruning the two interior mixtures reduces the credal set from 6 to its 4
+extreme-point generators without changing lower expected utilities or
+E-admissibility. Across all four floral-competition models,
+`:integrated` wins `GammaMaximin`, `AlphaMaxmin(0.5)`, and
+`SmoothAmbiguity(λ)` at every $\lambda$ tested (tracing the continuous
+bridge from uniform model averaging as $\lambda \to 0^+$ toward
+worst-case `GammaMaximin` as $\lambda \to \infty$), while `EAdmissible`
+keeps autumn_miticide, integrated.
 
 ## What is measured and what is assumed
 

@@ -110,7 +110,7 @@ densities = [0, 2, 5, 10]
 compare(:scramble, densities)
 ```
 
-![](13_bees_sharing_flowers_files/figure-commonmark/cell-7-output-1.svg)
+![Two side-by-side multi-line plots over six years for 0, 2, 5, and 10 hives/km² under scramble competition, showing hive collapse at high density followed by bumblebee recovery.](13_bees_sharing_flowers_files/figure-commonmark/cell-7-output-1.svg)
 
 **Standing crop.** The supply is a stock that flowers refill each day
 and from which half of what is not taken carries over. Heavy use today
@@ -120,7 +120,7 @@ leaves less tomorrow. This adds a `flowers` species to the community.
 compare(:standing_crop, densities)
 ```
 
-![](13_bees_sharing_flowers_files/figure-commonmark/cell-8-output-1.svg)
+![Two side-by-side multi-line plots over six years for 0, 2, 5, and 10 hives/km² under standing-crop competition with daily carryover.](13_bees_sharing_flowers_files/figure-commonmark/cell-8-output-1.svg)
 
 **Partitioned.** Half of the supply is open to both; the rest is split
 into flowers only honey bees use and flowers only bumblebees use.
@@ -129,7 +129,7 @@ into flowers only honey bees use and flowers only bumblebees use.
 compare(:partitioned, densities)
 ```
 
-![](13_bees_sharing_flowers_files/figure-commonmark/cell-9-output-1.svg)
+![Two side-by-side multi-line plots over six years for 0, 2, 5, and 10 hives/km² under partitioned flowers, showing bumblebees unaffected when holding an exclusive floral share.](13_bees_sharing_flowers_files/figure-commonmark/cell-9-output-1.svg)
 
 **Pre-emptive.** Honey bees, which recruit nestmates to rich patches,
 take what they want first; bumblebees get what is left, plus a refuge of
@@ -140,13 +140,13 @@ none:
 compare(:preemptive, densities)
 ```
 
-![](13_bees_sharing_flowers_files/figure-commonmark/cell-10-output-1.svg)
+![Two side-by-side multi-line plots over six years for 0, 2, 5, and 10 hives/km² under pre-emptive competition with a 20% refuge protecting bumblebee queens.](13_bees_sharing_flowers_files/figure-commonmark/cell-10-output-1.svg)
 
 ``` julia
 compare(:preemptive, densities; refuge = 0.0)
 ```
 
-![](13_bees_sharing_flowers_files/figure-commonmark/cell-11-output-1.svg)
+![Two side-by-side multi-line plots over six years for 0, 2, 5, and 10 hives/km² under pre-emptive competition with zero refuge, showing severe bumblebee suppression at high hive densities.](13_bees_sharing_flowers_files/figure-commonmark/cell-11-output-1.svg)
 
 The four couplings tell different stories from the same two species:
 
@@ -220,7 +220,7 @@ plot(spill.t ./ 365, [hb_prev bb_prev]; label = ["honey bee adults with virus" "
      xlabel = "Year", ylabel = "Proportion", lw = 2)
 ```
 
-![](13_bees_sharing_flowers_files/figure-commonmark/cell-14-output-1.svg)
+![Two-line plot of viral prevalence over six years showing bumblebee prevalence tracking seasonal honey bee virus waves until the untreated hive collapses.](13_bees_sharing_flowers_files/figure-commonmark/cell-14-output-1.svg)
 
 ``` julia
 summer = 365 .* (0:5) .+ 200
@@ -285,16 +285,18 @@ without touching either species’ model.
 
 ## References
 
-- Alger, S. A. et al. (2019). *PLoS ONE* 14, e0217822.
-- Baude, M. et al. (2016). *Nature* 530, 85-88.
-- Burnham, P. A. et al. (2021). *Ecology* 102, e03310.
-- Fürst, M. A. et al. (2014). *Nature* 506, 364-366.
-- Gusachenko, O. N. et al. (2020). *Scientific Reports* 10, 16847.
+- Alger, S. A. et al. (2019). *PLoS ONE* 14, e0217822.
+- Baude, M. et al. (2016). *Nature* 530, 85-88.
+- Burnham, P. A. et al. (2021). *Ecology* 102, e03310.
+- Fürst, M. A. et al. (2014). *Nature* 506, 364-366.
+- Gusachenko, O. N. et al. (2020). *Scientific Reports* 10, 16847.
 - Henry, M. & Rodet, G. (2018). *Scientific Reports* 8, 9308.
-- Hicks, D. M. et al. (2016). *PLoS ONE* 11, e0158117.
+- Hicks, D. M. et al. (2016). *PLoS ONE* 11, e0158117.
 - Lytle, D. A. & Tonkin, J. D. (2023). *npj Biodiversity* 2, 26.
-- Mallinger, R. E., Gaines-Day, H. R. & Gratton, C. (2017). *PLoS ONE* 12, e0189268.
-- Manley, R. et al. (2019). *Ecology Letters* 22, 1306-1315.
-- McMahon, D. P. et al. (2015). *Journal of Animal Ecology* 84, 615-624.
-- Streicher, T. et al. (2024). *Proceedings of the Royal Society B* 291, 20232293.
-- Timberlake, T. P., Vaughan, I. P. & Memmott, J. (2019). *Journal of Applied Ecology* 56, 1585-1596.
+- Mallinger, R. E., Gaines-Day, H. R. & Gratton, C. (2017). *PLoS ONE*
+  12, e0189268.
+- Manley, R. et al. (2019). *Ecology Letters* 22, 1306-1315.
+- McMahon, D. P. et al. (2015). *Journal of Animal Ecology* 84, 615-624.
+- Streicher, T. et al. (2024). *Proceedings of the Royal Society B* 291, 20232293.
+- Timberlake, T. P., Vaughan, I. P. & Memmott, J. (2019). *Journal of
+  Applied Ecology* 56, 1585-1596.

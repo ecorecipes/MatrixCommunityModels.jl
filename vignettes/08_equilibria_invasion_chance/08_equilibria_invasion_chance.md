@@ -29,7 +29,9 @@ values of a vital rate. In a constant environment with a stable
 equilibrium `n*`, the same derivative follows from the model’s Jacobian
 `J` at `n*`:
 
-$$\frac{d n^*}{d\theta} = (I - J)^{-1} \frac{\partial f}{\partial \theta}$$
+$$
+\frac{d n^*}{d\theta} = (I - J)^{-1} \frac{\partial f}{\partial \theta}
+$$
 
 where `f` is one time step. `equilibrium_sensitivity` does this. For a
 shrub alone in 1000 units of space, with seed production `f` per adult:
@@ -234,7 +236,7 @@ plot!(p, floored.t, log10.(total(floored, :candidum) .+ 1); lw = 2, color = :fir
 p
 ```
 
-![](08_equilibria_invasion_chance_files/figure-commonmark/cell-10-output-1.svg)
+![Line plot of log10(C. candidum + 1) over years showing translucent grey stochastic replicates alongside a solid black deterministic trajectory and a red rounded-down trajectory.](08_equilibria_invasion_chance_files/figure-commonmark/cell-10-output-1.svg)
 
 ``` julia
 extinct(sol, sp) = something(findfirst(==(0), total(sol, sp)), 102) - 1
@@ -244,7 +246,7 @@ extinct(sol, sp) = something(findfirst(==(0), total(sol, sp)), 102) - 1
  parviflorum_median_extinction_year = median(extinct(s, :parviflorum) for s in runs))
 ```
 
-    (rounded_down = (candidum = 30, parviflorum = 69), candidum_extinct_by_100 = 0, parviflorum_extinct_by_100 = 196, parviflorum_median_extinction_year = 62.0)
+    (rounded_down = (candidum = 30, parviflorum = 69), candidum_extinct_by_100 = 0, parviflorum_extinct_by_100 = 192, parviflorum_median_extinction_year = 63.0)
 
 Rounding down every year removes a fraction of an individual from every
 stage every year, which is a steady extra mortality, and drives *C.

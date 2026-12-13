@@ -115,7 +115,7 @@ plots = [plot(years, [inv[s][x][:, 1] for x in (:mayfly, :dragonfly, :ostracod)]
 plot(plots...; layout = (2, 2), size = (850, 600))
 ```
 
-![](22_designed_flow_regimes_files/figure-commonmark/cell-5-output-1.svg)
+![Four-panel (2x2) grid of multi-line plots showing percentage of maximum carrying capacity over 15 years under natural, fish, plants, and invertebrates flow prescriptions.](22_designed_flow_regimes_files/figure-commonmark/cell-5-output-1.svg)
 
 ## Agreement with the authors’ code
 
@@ -240,7 +240,7 @@ annotate!([(j - 0.5, i - 0.5, text(@sprintf("%.2f", share[i, j]), 10, share[i, j
            for i in 1:4, j in 1:3][:])
 ```
 
-![](22_designed_flow_regimes_files/figure-commonmark/cell-9-output-1.svg)
+![Heatmap with viridis colourbar showing each ecological target group across the four flow regimes, highlighting the three-way trade-off.](22_designed_flow_regimes_files/figure-commonmark/cell-9-output-1.svg)
 
 ## Searching for designed flows
 
@@ -299,7 +299,7 @@ heatmap(string.(everys), string.(sizes), grid; xlabel = "Days between pulses", y
         title = "Mean of mayfly and dragonfly", c = :viridis)
 ```
 
-![](22_designed_flow_regimes_files/figure-commonmark/cell-11-output-1.svg)
+![Heatmap with viridis colourbar of mean mayfly and dragonfly abundance across pulse intervals on the horizontal axis and peak flow on the vertical axis.](22_designed_flow_regimes_files/figure-commonmark/cell-11-output-1.svg)
 
 ``` julia
 best = argmax(grid)

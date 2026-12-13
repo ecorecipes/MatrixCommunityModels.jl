@@ -113,12 +113,15 @@ println("missing: ", count(isnan, p.alpha), "; on the diagonal: ", count(isnan, 
 `annual_plant_community` composes the two with their coefficients:
 
 ```{julia}
+#| fig-cap: "Seed-bank trajectories of Centaurea melitensis invading resident Hemizonia congesta over 300 years on a log scale."
+#| fig-alt: "Line plot of seeds in the soil (logarithmic vertical axis) over 300 years for C. melitensis (blue solid line, rising from 1 seed to equilibrium) and H. congesta (orange dashed line, dipping slightly from 1,000 seeds and settling into stable coexistence)."
 c = annual_plant_community(p; codes = (:ceme, :heco))
 println(c)
 n0 = vcat(annual_plant_state(:ceme, 1.0), annual_plant_state(:heco, 1000.0))
 sol = project(c, n0, fill(nothing, 300))
 seeds(sp) = vec(sum(sol[sp]; dims = 2))
 plot(sol.t, [seeds(:ceme) seeds(:heco)]; label = ["C. melitensis" "H. congesta"], yscale = :log10,
+     color = ["#0072B2" "#D55E00"], ls = [:solid :dash],
      xlabel = "year", ylabel = "seeds in the soil before germination", lw = 2, size = (700, 350))
 ```
 
@@ -186,14 +189,19 @@ Twelve pairs, with `1 - ρ` from -1.6 down to -7.1, lie off the left edge; all a
 priority effects:
 
 ```{julia}
+#| fig-cap: "Average fitness ratio versus stabilising niche difference (1 - ρ) across all 153 serpentine annual plant pairs, coded by predicted outcome (coexistence, exclusion, or priority effect)."
+#| fig-alt: "Scatter plot of stabilising niche difference on the horizontal axis (-1.6 to 1) against logarithmic fitness ratio on the vertical axis for 153 species pairs. Outcomes are distinguished by both colour and marker shape: coexistence as blue circles below the solid kappa = 1/rho boundary, priority effects as orange diamonds below the dashed kappa = rho boundary for negative niche differences, and competitive exclusion as grey crosses above the boundaries."
 nd = [x.niche_difference for x in pairs]
 fr = [fitter(x) for x in pairs]
-colour = Dict(:coexistence => :forestgreen, :exclusion => :grey55, :priority_effect => :firebrick)
+colour = Dict(:coexistence => "#0072B2", :exclusion => "#888888", :priority_effect => "#D55E00")
+shape = Dict(:coexistence => :circle, :exclusion => :xcross, :priority_effect => :diamond)
+msize = Dict(:coexistence => 5, :exclusion => 3.8, :priority_effect => 5)
 plt = plot(; xlabel = "stabilising niche difference 1 - ρ", ylabel = "fitness ratio (fitter / less fit)",
            yscale = :log10, legend = :topleft, size = (700, 450), xlims = (-1.6, 1))
 for o in (:exclusion, :priority_effect, :coexistence)
     k = [x.outcome === o for x in pairs]
-    scatter!(plt, nd[k], fr[k]; label = replace(String(o), "_" => " "), color = colour[o], ms = 4, msw = 0)
+    scatter!(plt, nd[k], fr[k]; label = replace(String(o), "_" => " "),
+             color = colour[o], marker = shape[o], ms = msize[o], msw = o === :exclusion ? 0.9 : 0)
 end
 d = range(-1.6, 0.995; length = 400)
 plot!(plt, d, 1 ./ (1 .- d); color = :black, label = "κ = 1/ρ")

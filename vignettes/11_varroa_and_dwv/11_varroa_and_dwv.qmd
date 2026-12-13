@@ -59,6 +59,8 @@ pool_names(c)
 `brood` all the brood, and `phoretic` the mites on adults.
 
 ```{julia}
+#| fig-cap: "Multi-year growth of Varroa mite numbers (log10 scale) in an untreated honey bee colony."
+#| fig-alt: "Line plot of log10(mites + 1) over years showing seasonal sawtooth waves superimposed on multi-year mite buildup."
 sol = project(c, honeybee_state(c; mites = 20), 1:(365 * 3))
 years = sol.t ./ 365
 mites = abundance(sol, :varroa)
@@ -141,6 +143,8 @@ filter(t -> occursin("_to_", String(t)), transition_names(system(varroa(virus = 
 ```
 
 ```{julia}
+#| fig-cap: "Total adult honey bees, pupally infected adults, and virus carriers in an untreated Varroa-infested colony."
+#| fig-alt: "Three-line plot of bee numbers over years showing colony collapse as deformed wing virus infections overtake healthy adults."
 function colony(; treatment = day -> 0.0, years = 5)
     c = community(honeybee(virus = true), varroa(virus = true, treatment = treatment))
     project(c, honeybee_state(c; mites = 20, viral = 0.1), 1:(365 * years))
@@ -176,6 +180,8 @@ A treatment is an extra mortality of phoretic mites over a window of days. Two w
 40 days, each year:
 
 ```{julia}
+#| fig-cap: "Adult honey bee trajectories comparing an untreated colony with early (days 200–240) and late (days 270–310) miticide treatments."
+#| fig-alt: "Three-line plot of adult bee counts over years contrasting collapse in the untreated colony against survival under early and late autumn treatments."
 late = colony(treatment = day -> 270 <= day < 310 ? 0.115 : 0.0)
 early = colony(treatment = day -> 200 <= day < 240 ? 0.115 : 0.0)
 plot(untreated.t ./ 365, [adults(untreated) adults(early) adults(late)];

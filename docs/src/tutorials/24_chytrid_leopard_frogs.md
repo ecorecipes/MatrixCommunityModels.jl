@@ -127,7 +127,7 @@ plot!(p2, x, x; color = :black, ls = :dot, label = "no change")
 plot(p1, p2; layout = (1, 2), size = (820, 340), bottom_margin = 5Plots.mm, left_margin = 5Plots.mm)
 ```
 
-![](24_chytrid_leopard_frogs_files/figure-commonmark/cell-4-output-1.svg)
+![Two side-by-side line plots showing clearance probability falling steeply with log Bd load across sites and next-week mean log load shifting downward at warmer water temperatures.](24_chytrid_leopard_frogs_files/figure-commonmark/cell-4-output-1.svg)
 
 With $b = 0.5$ the load does not grow without bound: it settles where
 the mean next week equals the load now, at $2(a + a_T(T - 15))$, about
@@ -200,7 +200,7 @@ end
 plot(p1, p2; layout = (1, 2), size = (860, 340), bottom_margin = 5Plots.mm, left_margin = 4Plots.mm)
 ```
 
-![](24_chytrid_leopard_frogs_files/figure-commonmark/cell-6-output-1.svg)
+![Two side-by-side panels: left shows seasonal water temperatures across four sites with dashed zoospore survival; right shows horizontal aquatic-period bars and red star breeding dates per site.](24_chytrid_leopard_frogs_files/figure-commonmark/cell-6-output-1.svg)
 
 ## Ten years at four locations
 
@@ -237,7 +237,7 @@ end
 plot(panels...; layout = (2, 2), size = (860, 600))
 ```
 
-![](24_chytrid_leopard_frogs_files/figure-commonmark/cell-7-output-1.svg)
+![Four-panel (2x2) log-scale time series for LA, PA, VT, and AZ comparing MatrixCommunityModels frog stages against overlaid Python reference points for infected frogs.](24_chytrid_leopard_frogs_files/figure-commonmark/cell-7-output-1.svg)
 
 The lines are this package and the points the authors’ code. In
 Pennsylvania and Louisiana infection settles into a yearly cycle within
@@ -296,7 +296,7 @@ end
 plot!()
 ```
 
-![](24_chytrid_leopard_frogs_files/figure-commonmark/cell-9-output-1.svg)
+![Four-line plot of infected frogs per cell against log Bd load comparing peak fungal burden distributions across sites.](24_chytrid_leopard_frogs_files/figure-commonmark/cell-9-output-1.svg)
 
 ## Persistence with demographic stochasticity
 
@@ -348,7 +348,7 @@ for site in (:LA, :TN, :PA)
 end
 ```
 
-    LA: Bd kept for ten years in   77% of 30 runs (authors:  76% of 500)
+    LA: Bd kept for ten years in   70% of 30 runs (authors:  76% of 500)
     TN: Bd kept for ten years in   27% of 30 runs (authors:  22% of 500)
     PA: Bd kept for ten years in    0% of 30 runs (authors:   0% of 500)
 

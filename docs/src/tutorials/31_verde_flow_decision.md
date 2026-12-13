@@ -149,10 +149,11 @@ regime_labels = [:natural, :fish_annual, :flood_2yr, :flood_3yr, :flood_4yr,
      :inverts_pulses
      :natural_remove
 
-Three sources of uncertainty are drawn together across `N = 200`
-parameter sets (all illustrative, apart from the initial adult fish
-biomass draws which come from the negative binomial distributions
-`TONKIN_FISH_INITIAL` of Tonkin et al. 2021):
+Three ecological and hydrological parameters plus independent initial
+fish biomass draws are sampled together across `N = 200` parameter sets
+(all illustrative, apart from the initial adult fish biomass draws which
+come from the negative binomial distributions `TONKIN_FISH_INITIAL` of
+Tonkin et al. 2021):
 
 - `K_scale`: fish carrying capacity multiplier (log-normal, median 1,
   roughly 0.6 to 1.7), capturing reach-scale productivity uncertainty;
@@ -357,14 +358,17 @@ pf.chosen
 mean_fish = [mean(Float64.(payoff_fish.Q[ai, :])) for ai in eachindex(regime_labels)]
 mean_cot = [mean(cottonwood_Q[ai, :]) for ai in eachindex(regime_labels)]
 mean_inv = [mean(invert_Q[ai, :]) for ai in eachindex(regime_labels)]
+mean_riv = [mean(Float64.(payoff_river.Q[ai, :])) for ai in eachindex(regime_labels)]
+col_idx_tbl = findfirst(==(:collapsed), outcome_names(fish_table))
+mean_col = [mean(fish_table.values[ai, :, 1, col_idx_tbl]) for ai in eachindex(regime_labels)]
 is_pareto = [r in pf.chosen for r in regime_labels]
 
-plt = scatter(mean_fish[is_pareto], mean_cot[is_pareto]; markersize = 8, color = :teal,
+plt = scatter(mean_fish[is_pareto], mean_cot[is_pareto]; markersize = 8, color = "#0072B2",
               label = "Pareto-efficient", xlabel = "Mean native fish biomass (% of K)",
               ylabel = "Mean non-seedling cottonwood (% of space)",
               title = "Verde River flow regimes across 200 uncertain draws (illustrative)",
               titlefontsize = 10, legend = :topright)
-scatter!(plt, mean_fish[.!is_pareto], mean_cot[.!is_pareto]; markersize = 6, color = :gray60,
+scatter!(plt, mean_fish[.!is_pareto], mean_cot[.!is_pareto]; markersize = 6, color = "#777777",
          marker = :xcross, label = "Dominated")
 for (x, y, r) in zip(mean_fish, mean_cot, regime_labels)
     annotate!(plt, x + 0.8, y + 1.2, text(String(r), 8, :left))
@@ -372,22 +376,31 @@ end
 plt
 ```
 
-![](31_verde_flow_decision_files/figure-commonmark/cell-8-output-1.svg)
+![Scatter plot of mean native fish biomass on the horizontal axis against mean non-seedling cottonwood cover on the vertical axis for eight flow regimes. Seven Pareto-efficient regimes are plotted as blue circles and one dominated regime (natural) as a grey cross; fish_annual sits at high fish and low cottonwood, flood_3yr and plants_6yr sit at high cottonwood and very low fish, inverts_pulses sits near the origin on both axes, and flood_2yr and natural_remove sit in the middle.](31_verde_flow_decision_files/figure-commonmark/cell-8-output-1.svg)
 
-Notice how `:natural_remove` pushes the natural hydrograph upwards in
-native fish biomass without sacrificing cottonwood or aquatic
-invertebrates, while `:flood_2yr` and `:flood_3yr` trace intermediate
-compromise points between the two extremes of Tonkin et al. (2021).
+Only `:natural` is Pareto-dominated: pairing the natural hydrograph with
+30% non-native fish removal (`:natural_remove`) lifts mean native fish
+biomass from 40.4% to 45.1% of $K$ and cuts fish collapse probability
+from 9% to 4% without reducing cottonwood cover (38.2%) or winged
+invertebrates (52.0). All seven remaining regimes sit on the
+three-objective Pareto frontier (fish_annual, flood_2yr, flood_3yr,
+flood_4yr, plants_6yr, inverts_pulses, natural_remove). Among the cyclic
+schedules, `:flood_2yr` (no imposed drought) acts as a genuine
+intermediate compromise (41.1% native fish, 39.1% cottonwood, 9%
+collapse). By contrast, `:flood_3yr` is *not* an intermediate
+compromise: imposing a drought year before every third-year flood drops
+native fish to 6.0% of $K$ with a 96% collapse rate while yielding the
+highest cottonwood cover of any regime (49.1%, exceeding even
+`:plants_6yr` at 47.2%).
 
 ## Comparing decision rules on the river index and native fish
 
-Next we compare five rules on both the three-taxon equal-weight index
-(`prob_river`) and native fish alone (`prob_fish`), including
-second-order stochastic dominance (`StochasticDominance(; order = 2)`)
-and Klibanoff–Marinacci–Mukerji smooth ambiguity (`SmoothAmbiguity`)
-across two climate priors (a wet-skewed prior weighting low
-`drought_shift` draws and a dry-skewed prior weighting high
-`drought_shift` draws):
+Next we compare four single-prior rules on both the three-taxon
+equal-weight index (`prob_river`) and native fish alone (`prob_fish`),
+including second-order stochastic dominance
+(`StochasticDominance(; order = 2)`), followed by two ambiguity-averse
+rules (`GammaMaximin` and Klibanoff–Marinacci–Mukerji `SmoothAmbiguity`)
+across wet- and dry-skewed climate priors:
 
 ``` julia
 prob_river = DecisionProblem(payoff_river, belief; baseline = :natural)
@@ -432,6 +445,14 @@ prob_ambig = DecisionProblem(payoff_river, credal; baseline = :natural)
 
     (gamma_maximin = [:natural_remove], smooth_ambiguity = [:natural_remove])
 
+On the three-taxon equal-weight river index (`prob_river`),
+`:natural_remove` (mean index 45.1) wins under expected utility,
+worst-20% `CVaR`, second-order stochastic dominance, `GammaMaximin`, and
+`SmoothAmbiguity(0.15)`; only `MinimaxRegret` switches to `:fish_annual`
+(avoiding the largest single-draw regret when carrying capacity is
+high). When the objective is native fish biomass alone (`prob_fish`),
+`:fish_annual` (70.3% of $K$, 0% collapse) dominates across every rule.
+
 ## Value of information and certainty-equivalent EVPI
 
 How much would it be worth (in three-taxon index points, or in native
@@ -462,9 +483,21 @@ end
     uncertainty             river index  native fish
     K_scale                  0.05 ± 0.10   0.00 ± 0.00
     drought_shift            0.00 ± 0.00   0.00 ± 0.00
-    cottonwood_S_scale      -0.00 ± 0.00   0.00 ± 0.00
+    cottonwood_S_scale       0.00 ± 0.00   0.00 ± 0.00
     all (EVPI)               0.82 ± 0.14   0.00 ± 0.00
     CE-EVPI (CARA 0.05)            0.83
+
+The value of information is essentially zero on both objectives: total
+EVPI is only 0.82 ± 0.14 points on the three-taxon river index (under
+1.8% of `:natural_remove`’s mean index of 45.1, with risk-averse
+`CE-EVPI =` 0.83) and 0.00 ± 0.00 % of $K$ for native fish alone. Each
+individual parameter (`K_scale`, `drought_shift`, `cottonwood_S_scale`)
+has near-zero EVPPI (0.05 or less on the river index, and `0.00` for
+native fish). Because `:natural_remove` (on the composite index) and
+`:fish_annual` (on native fish alone) already outperform their rivals in
+almost every parameter draw, resolving carrying capacity or future
+drought frequency before committing to a flow schedule would barely
+change the chosen regime.
 
 ## Scenario discovery: when does the natural regime fail native fish?
 
@@ -491,13 +524,13 @@ top_box = argmax(b -> b.density, prim.frontier)
 
 ``` julia
 plt = scatter(draws.drought_shift[.!nat_collapsed], draws.K_scale[.!nat_collapsed];
-              color = :steelblue, alpha = 0.7, label = "Native fish ≥ 15% K",
+              color = "#0072B2", alpha = 0.7, label = "Native fish ≥ 15% K",
               xlabel = "Extra drought probability (drought_shift)",
               ylabel = "Carrying-capacity multiplier (K_scale)",
               title = "PRIM vulnerability box under the natural hydrograph (illustrative)",
               titlefontsize = 10, legend = :topright)
 scatter!(plt, draws.drought_shift[nat_collapsed], draws.K_scale[nat_collapsed];
-         color = :crimson, marker = :diamond, label = "Native fish < 15% K")
+         color = "#D55E00", marker = :diamond, label = "Native fish < 15% K")
 if haskey(top_box.bounds, :drought_shift) && haskey(top_box.bounds, :K_scale)
     xlo, xhi = top_box.bounds[:drought_shift]
     ylo, yhi = top_box.bounds[:K_scale]
@@ -507,7 +540,17 @@ end
 plt
 ```
 
-![](31_verde_flow_decision_files/figure-commonmark/cell-13-output-1.svg)
+![Scatter plot of extra drought probability on the horizontal axis against carrying-capacity multiplier K_scale on the vertical axis across 200 draws. Non-collapsed draws are shown as blue circles and collapsed draws (&lt; 15% K) as orange diamonds; a dashed black rectangle outlines the PRIM box in the high-drought, low-K_scale lower-right corner.](31_verde_flow_decision_files/figure-commonmark/cell-13-output-1.svg)
+
+Under the baseline `:natural` hydrograph, native fish fall below 15% of
+nominal $K$ in 9.0% of the 200 draws. The top PRIM box isolates 14.5% of
+the draws in the high-drought, low-carrying-capacity corner
+(`drought_shift >=` 0.25 and `K_scale <=` 0.91), raising collapse
+density nearly five-fold to 44.8% and capturing 72.2% of all
+natural-regime collapses. (Note that `prim_boxes` searches over every
+column of `belief`, including the draw index `init_seed`, so its
+reported `init_seed` bound is an artefact of sampling order rather than
+a physical threshold.)
 
 ## What is measured and what is assumed
 

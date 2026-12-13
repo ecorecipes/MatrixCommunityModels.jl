@@ -223,17 +223,19 @@ pf.chosen
 ```
 
 ```{julia}
+#| fig-cap: "Mean annual landed catch biomass (thousand tonnes/yr) versus Large Fish Indicator (% community biomass > 40 cm) across 80 uncertain North Sea LeMans draws for six candidate fleet portfolios."
+#| fig-alt: "Scatter plot of mean annual catch biomass on the horizontal axis against the Large Fish Indicator on the vertical axis for six fleet portfolios. Four Pareto-efficient portfolios (unfished, cod_recovery, pelagic_focus, status_quo) appear as blue circles and two dominated portfolios (balanced_harvest, demersal_heavy) as grey crosses; pelagic_focus combines high catch near 1,088 kt with high LFI near 13.4%, whereas status_quo and demersal_heavy have very low LFI."
 mc = [mean(catch_Q[ai, :]) for ai in 1:na]
 ml = [mean(lfi_Q[ai, :]) for ai in 1:na]
 is_pf = [a in pf.chosen for a in action_names]
 
-plt_pf = scatter(mc[is_pf], ml[is_pf]; markersize = 8, color = :teal,
+plt_pf = scatter(mc[is_pf], ml[is_pf]; markersize = 8, color = "#0072B2",
                  label = "Pareto-efficient",
                  xlabel = "Mean annual catch biomass (thousand tonnes/yr)",
                  ylabel = "Large Fish Indicator (% biomass > 40 cm)",
                  title = "North Sea LeMans trade-off across 80 uncertain draws (illustrative)",
                  titlefontsize = 10, legend = :topright)
-scatter!(plt_pf, mc[.!is_pf], ml[.!is_pf]; markersize = 6, color = :gray60,
+scatter!(plt_pf, mc[.!is_pf], ml[.!is_pf]; markersize = 6, color = "#777777",
          marker = :xcross, label = "Dominated")
 for (x, y, a) in zip(mc, ml, action_names)
     annotate!(plt_pf, x + 25, y + 0.35, text(String(a), 8, :left))
@@ -274,6 +276,13 @@ for (label, rule) in rules
 end
 ```
 
+On the composite ecosystem–fishery index (`prob_comp`), `:pelagic_focus` wins under all
+five decision rules. On annual catch alone (`prob_catch`), `:status_quo` wins
+`MaxExpectedUtility`, `CVaR (worst 20%)` and `MinimaxRegret`, while both first- and
+second-order stochastic dominance retain
+`{julia} join(string.(decide(prob_catch, StochasticDominance(; order = 2)).chosen), ", ")`
+as undominated.
+
 `StochasticDominance(; order = 1)` removes portfolios that are beaten across the entire
 outcome distribution for *every* monotone utility, while `order = 2` (second-order
 stochastic dominance) additionally eliminates portfolios beaten for every risk-averse
@@ -291,11 +300,12 @@ On the composite index (`prob_comp`), `:pelagic_focus` second-order (and even fi
 stochastically dominates every competing portfolio across all 80 draws, so `evpi(prob_comp)`
 is identically zero — no biological survey could change the optimal fleet strategy under
 that ecosystem-weighted objective. By contrast, when the fishery objective is **annual
-landed catch biomass** (`prob_catch`, in thousand tonnes/yr), `:status_quo`,
-`:pelagic_focus` and `:cod_recovery` are all stochastically undominated: which fleet mix
-yields the largest tonnage depends on recruitment productivity, external food availability
-and adult natural mortality. We compute total EVPI alongside single-parameter and joint
-EVPPI on `prob_catch` using both `SplineRegression()` and `GaussianProcessRegression()`:
+landed catch biomass** (`prob_catch`, in thousand tonnes/yr),
+`{julia} join(string.(decide(prob_catch, StochasticDominance(; order = 2)).chosen), ", ")`
+are all stochastically undominated: which fleet mix yields the largest tonnage depends
+slightly on recruitment productivity, external food availability and adult natural
+mortality. We compute total EVPI alongside single-parameter and joint EVPPI on
+`prob_catch` using both `SplineRegression()` and `GaussianProcessRegression()`:
 
 ```{julia}
 evpi_comp = evpi(prob_comp, SampleAverage())
@@ -310,28 +320,42 @@ focal_sets = [
     ("(rec_scale, other_scale)",   [:rec_scale, :other_scale]),
 ]
 
+gp_evppi = Dict{String, Any}()
 @printf("%-26s %16s %16s\n", "uncertainty (catch, kt)", "Spline EVPPI", "GP EVPPI")
 for (label, f) in focal_sets
     e_sp = evppi(prob_catch, f, SplineRegression())
     e_gp = evppi(prob_catch, f, GaussianProcessRegression())
+    gp_evppi[label] = e_gp
     @printf("%-26s %7.2f ± %-6.2f %7.2f ± %-6.2f\n",
             label, Float64(e_sp.value), e_sp.standard_error,
             Float64(e_gp.value), e_gp.standard_error)
 end
+gp_joint = gp_evppi["(rec_scale, other_scale)"]
 @printf("%-26s %7.2f ± %-6.2f\n",
         "all parameters (EVPI)", Float64(evpi_catch.value), evpi_catch.standard_error)
 ```
 
-Comparing `SplineRegression()` and `GaussianProcessRegression()` shows how much landed
-tonnage could be gained by resolving each biological uncertainty before setting fleet
-quotas — and demonstrates that a dominant multi-objective strategy (`:pelagic_focus` on
-`prob_comp`) can render further parameter measurement unnecessary even when single-objective
-catch uncertainty remains substantial.
+Even on the single-objective catch problem, total EVPI is very small:
+`{julia} @sprintf("%.2f ± %.2f", Float64(evpi_catch.value), evpi_catch.standard_error)` kt
+out of `{julia} @sprintf("%.0f", mean(catch_Q[findfirst(==(:status_quo), action_names), :]))` kt
+mean `:status_quo` catch (about
+`{julia} @sprintf("%.2f%%", 100 * Float64(evpi_catch.value) / mean(catch_Q[findfirst(==(:status_quo), action_names), :]))`
+of landed tonnage), and every single-parameter EVPPI is essentially zero. Note also a
+finite-sample Monte Carlo caveat: with `N = 80` draws, the GP regression EVPPI for
+`(rec_scale, other_scale)` (`{julia} @sprintf("%.2f ± %.2f", Float64(gp_joint.value), gp_joint.standard_error)` kt)
+slightly exceeds the sample-average total EVPI (`{julia} @sprintf("%.2f ± %.2f", Float64(evpi_catch.value), evpi_catch.standard_error)` kt).
+In exact expectation partial EVPPI cannot exceed total EVPI; this overshoot reflects
+regression and Monte Carlo sampling error at small `N`, confirming that the true value of
+information for catch alone is at most a few thousand tonnes per year, while on `prob_comp`
+`:pelagic_focus` dominates every rival with zero EVPI.
 
 ## Scenario discovery: when does cod collapse under balanced harvest?
 
-Under `:balanced_harvest` (moderate fishing across all four fleets), cod remains viable on
-average, yet collapses below 15% of unfished spawning stock biomass in a vulnerable subset
+Under `:balanced_harvest` (moderate fishing across all four fleets), cod does **not**
+remain viable on average: mean cod spawning stock biomass is only
+`{julia} @sprintf("%.1f%%", mean(cod_Q[findfirst(==(:balanced_harvest), action_names), :]))`
+of unfished SSB — below the 15% collapse line — and cod falls below 15% in
+`{julia} @sprintf("%.1f%%", 100 * mean(collapse_Q[findfirst(==(:balanced_harvest), action_names), :]))`
 of the 80 draws. Patient Rule Induction Method (`prim_boxes`) isolates the interpretable
 hyper-rectangle in `(rec_scale, other_scale, Nmort)` space where cod collapse concentrates:
 
@@ -359,14 +383,16 @@ end
 ```
 
 ```{julia}
+#| fig-cap: "PRIM vulnerability box for cod collapse (< 15% of unfished spawning stock biomass) under the balanced_harvest portfolio across 80 draws."
+#| fig-alt: "Scatter plot of recruitment productivity multiplier rec_scale on the horizontal axis against adult background mortality Nmort on the vertical axis across 80 draws. Draws where cod stays above 15% SSB are blue circles and collapsed draws are orange diamonds; a dashed black box covers rec_scale <= 1.05 across the full Nmort range, where every draw collapses."
 plt_prim = scatter(draws.rec_scale[.!bh_collapsed], draws.Nmort[.!bh_collapsed];
-                   color = :steelblue, alpha = 0.75, label = "Cod above threshold",
+                   color = "#0072B2", alpha = 0.75, label = "Cod above threshold",
                    xlabel = "Recruitment productivity multiplier (rec_scale)",
                    ylabel = "Adult background mortality Nmort (1/yr)",
                    title = "PRIM vulnerability region under balanced harvest (illustrative)",
                    titlefontsize = 10, legend = :topright)
 scatter!(plt_prim, draws.rec_scale[bh_collapsed], draws.Nmort[bh_collapsed];
-         color = :crimson, marker = :diamond, label = "Cod vulnerable / collapsed")
+         color = "#D55E00", marker = :diamond, label = "Cod vulnerable / collapsed")
 if haskey(top_box.bounds, :rec_scale) && haskey(top_box.bounds, :Nmort)
     xlo, xhi = top_box.bounds[:rec_scale]
     ylo, yhi = top_box.bounds[:Nmort]
@@ -376,11 +402,13 @@ end
 plt_prim
 ```
 
-Cod vulnerability under moderate demersal harvest clusters sharply at low recruitment
-productivity (`rec_scale ≤ 1.05`, where 100% of draws inside the PRIM box fall below 15%
-of unfished cod SSB, capturing 78% of all cod collapses), pinpointing the biological
-regime in which demersal effort must be cut further toward `:cod_recovery` or
-`:pelagic_focus`.
+Cod collapse under `:balanced_harvest` clusters sharply at low recruitment productivity:
+inside the PRIM box (`rec_scale <=` `{julia} @sprintf("%.2f", top_box.bounds[:rec_scale][2])`,
+covering `{julia} @sprintf("%.1f%%", 100 * top_box.mass)` of draws),
+`{julia} @sprintf("%.1f%%", 100 * top_box.density)` of draws fall below 15% of unfished cod
+SSB, capturing `{julia} @sprintf("%.1f%%", 100 * top_box.coverage)` of all cod collapses and
+pinpointing the biological regime in which demersal effort must be cut further toward
+`:cod_recovery` or `:pelagic_focus`.
 
 ## What is measured and what is assumed
 

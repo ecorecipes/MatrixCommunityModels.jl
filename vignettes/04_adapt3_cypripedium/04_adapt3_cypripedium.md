@@ -67,7 +67,7 @@ plot(sol.t, log10.(totals .+ 1); label = ["C. candidum" "C. parviflorum"], xlabe
      ylabel = "log10(individuals + 1)", lw = 2)
 ```
 
-![](04_adapt3_cypripedium_files/figure-commonmark/cell-5-output-1.svg)
+![Two-line plot of log10(individuals + 1) over years for C. candidum and C. parviflorum sharing a density pool.](04_adapt3_cypripedium_files/figure-commonmark/cell-5-output-1.svg)
 
 With these Ricker terms recruitment is almost completely suppressed
 while any appreciable number of plants is present (`exp(-N)` with `N` in
@@ -130,7 +130,7 @@ plot(sol.t[1:end-1], log10.([sol.pools[1:end-1, 1] sola.pools[1:end-1, 1]] .+ 1)
      label = ["seed not counted" "seed counted"], xlabel = "Year", ylabel = "log10(density + 1)", lw = 2)
 ```
 
-![](04_adapt3_cypripedium_files/figure-commonmark/cell-9-output-1.svg)
+![Two-line plot of log10(density + 1) over years comparing the community density pool with seeds excluded versus counted.](04_adapt3_cypripedium_files/figure-commonmark/cell-9-output-1.svg)
 
 ## Reference
 

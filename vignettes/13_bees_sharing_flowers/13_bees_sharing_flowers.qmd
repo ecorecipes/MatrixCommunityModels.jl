@@ -88,6 +88,8 @@ densities = [0, 2, 5, 10]
 `min(1, supply / total demand)`.
 
 ```{julia}
+#| fig-cap: "Bumblebee overwintering queens (left) and honey bee adults (right) across apiary densities under scramble floral competition."
+#| fig-alt: "Two side-by-side multi-line plots over six years for 0, 2, 5, and 10 hives/km² under scramble competition, showing hive collapse at high density followed by bumblebee recovery."
 compare(:scramble, densities)
 ```
 
@@ -96,6 +98,8 @@ half of what is not taken carries over. Heavy use today leaves less tomorrow. Th
 `flowers` species to the community.
 
 ```{julia}
+#| fig-cap: "Bumblebee overwintering queens (left) and honey bee adults (right) across apiary densities under standing-crop floral competition."
+#| fig-alt: "Two side-by-side multi-line plots over six years for 0, 2, 5, and 10 hives/km² under standing-crop competition with daily carryover."
 compare(:standing_crop, densities)
 ```
 
@@ -103,6 +107,8 @@ compare(:standing_crop, densities)
 honey bees use and flowers only bumblebees use.
 
 ```{julia}
+#| fig-cap: "Bumblebee overwintering queens (left) and honey bee adults (right) across apiary densities under partitioned floral resources."
+#| fig-alt: "Two side-by-side multi-line plots over six years for 0, 2, 5, and 10 hives/km² under partitioned flowers, showing bumblebees unaffected when holding an exclusive floral share."
 compare(:partitioned, densities)
 ```
 
@@ -111,10 +117,14 @@ first; bumblebees get what is left, plus a refuge of deep flowers that honey bee
 use. With a refuge of 20%, and with none:
 
 ```{julia}
+#| fig-cap: "Bumblebee overwintering queens (left) and honey bee adults (right) under pre-emptive competition with a 20% bumblebee refuge."
+#| fig-alt: "Two side-by-side multi-line plots over six years for 0, 2, 5, and 10 hives/km² under pre-emptive competition with a 20% refuge protecting bumblebee queens."
 compare(:preemptive, densities)
 ```
 
 ```{julia}
+#| fig-cap: "Bumblebee overwintering queens (left) and honey bee adults (right) under pre-emptive competition with no floral refuge."
+#| fig-alt: "Two side-by-side multi-line plots over six years for 0, 2, 5, and 10 hives/km² under pre-emptive competition with zero refuge, showing severe bumblebee suppression at high hive densities."
 compare(:preemptive, densities; refuge = 0.0)
 ```
 
@@ -170,6 +180,8 @@ daily probability about equal to that fraction. Bumblebees have no mites, do not
 default) pass the virus on, and are not harmed by it unless `infected_hazard` is raised.
 
 ```{julia}
+#| fig-cap: "Deformed wing virus prevalence in untreated honey bee adults and sympatric bumblebee workers via shared flowers."
+#| fig-alt: "Two-line plot of viral prevalence over six years showing bumblebee prevalence tracking seasonal honey bee virus waves until the untreated hive collapses."
 cv, spill = landscape(:scramble; hives = 1, virus = true, treated = false)
 bb_prev = stage_total(spill, :bumblebee, :infected_worker) ./
           max.(stage_total(spill, :bumblebee, [:worker, :infected_worker]), 1e-9)

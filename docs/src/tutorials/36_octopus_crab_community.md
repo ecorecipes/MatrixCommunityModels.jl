@@ -14,7 +14,9 @@ Simon Frost
   `SmoothAmbiguity`)](#deep-uncertainty-over-food-web-couplings-credalset-and-smoothambiguity)
 - [Seasonal adaptive management and the value of
   probing](#seasonal-adaptive-management-and-the-value-of-probing)
-- [Management takeaways](#management-takeaways)
+- [Illustrative management
+  takeaways](#illustrative-management-takeaways)
+- [References](#references)
 
 ``` julia
 ENV["GKSwstype"] = "100"
@@ -54,9 +56,11 @@ interact dynamically:
     biomass while permitting focal crabs to recover (Baba et al. 2024) —
     and elevated generalist predator density can spill over onto the
     very native shellfish beds managers seek to protect.
-4.  **Stage-specific crab cannibalism:** Adult-biased baited trapping
-    can release juvenile crabs from cannibalism (the Seadrift Lagoon
-    **Hydra effect**; Grosholz et al. 2021).
+4.  **Stage-specific crab cannibalism (assumed by analogy with European
+    green crab):** Adult-biased baited trapping can release juvenile
+    crabs from cannibalism (demonstrated as the Seadrift Lagoon **Hydra
+    effect** in European green crab *Carcinus maenas*, Grosholz et
+    al. 2021; treated here as a modelling assumption for *C. sapidus*).
 
 ### Provenance: what is published and what is illustrative
 
@@ -68,9 +72,10 @@ interact dynamically:
   oocytes, and ~11 cm ML diet shift; Roa-Ureta et al. (2021)
   overcompensatory Shepherd stock–recruitment; Marchessaux et al. (2023)
   seasonal Mediterranean blue-crab juveniles and Sept–Oct ovigerous
-  migrations; Grosholz et al. (2021) Seadrift Hydra rebound; Noè et
-  al. (2018) MPA predator-assemblage resistance; Powell et al. (2022)
-  octopus aquaculture welfare constraints.
+  migrations; Grosholz et al. (2021) Seadrift Hydra rebound in European
+  green crab *Carcinus maenas* (analogy for stage-specific cannibalism
+  release); Noè et al. (2018) MPA predator-assemblage resistance; Powell
+  et al. (2022) octopus aquaculture welfare constraints.
 - **Illustrative quantities:** Quarterly matrix vital rates, inter-guild
   pool exponents, parameter uncertainty ranges, ecological welfare
   burdens (no monetary €/crab prices), and adaptive-management
@@ -263,9 +268,10 @@ First, let us contrast two coastal recruitment regimes over five years
 1.  **Recruitment-limited coast (`wild_recruitment = 280`, mild
     `shepherd_beta = 1.2`):** wild octopus spawning is depleted, so
     continuous `:octo_blu_stocking` lifts settled predators sharply
-    above `:artificial_dens` — whereas a **single-year release pulse**
-    (`pulse_quarters = 3`) decays back toward baseline within 6 quarters
-    because *O. vulgaris* is semelparous!
+    above `:artificial_dens` — whereas a **single-season Year-1 release
+    pulse** (`pulse_quarters = 3`, covering the Q2–Q3 stocking window of
+    Year 1) decays back toward baseline within ~1.5 years because *O.
+    vulgaris* is semelparous.
 2.  **Shelter-limited overcompensatory coast (`wild_recruitment = 1150`,
     Roa-Ureta `shepherd_beta = 2.0`, strong non-target diet shift
     `nontarget_coupling = 0.75`):** existing wild settlers already
@@ -301,20 +307,20 @@ r_sh_int  = run_summary(:integrated_mpa_trapping; wild_recruitment = 1150.0, she
 p1 = plot(q_axis, r_dep_base.oct_t; label = "baseline", ls = :dash, color = :black, lw = 2,
           xlabel = "years", ylabel = "benthic octopuses (ind/ha)",
           title = "Recruitment-limited: semelparous pulse decay")
-plot!(p1, q_axis, r_dep_pulse.oct_t; label = "1-yr Octo-Blu pulse", color = :darkorange, lw = 2.2)
-plot!(p1, q_axis, r_dep_cont.oct_t; label = "continuous stocking", color = :crimson, lw = 2.2)
+plot!(p1, q_axis, r_dep_pulse.oct_t; label = "1-yr Octo-Blu pulse", color = "#D55E00", ls = :dashdot, lw = 2.2)
+plot!(p1, q_axis, r_dep_cont.oct_t; label = "continuous stocking", color = "#0072B2", ls = :solid, lw = 2.2)
 
 p2 = plot(q_axis, r_sh_base.biv_t; label = "baseline", ls = :dash, color = :black, lw = 2,
           xlabel = "years", ylabel = "harvestable bivalves (kg/ha)",
           title = "Shelter-limited + diet shift: non-target impact")
-plot!(p2, q_axis, r_sh_dens.biv_t; label = "artificial dens", color = :teal, lw = 2)
-plot!(p2, q_axis, r_sh_oct.biv_t; label = "Octo-Blu stocking", color = :darkorange, lw = 2)
-plot!(p2, q_axis, r_sh_int.biv_t; label = "integrated MPA+trap", color = :navy, lw = 2.2)
+plot!(p2, q_axis, r_sh_dens.biv_t; label = "artificial dens", color = "#009E73", ls = :dot, lw = 2.2)
+plot!(p2, q_axis, r_sh_oct.biv_t; label = "Octo-Blu stocking", color = "#D55E00", ls = :dashdot, lw = 2.2)
+plot!(p2, q_axis, r_sh_int.biv_t; label = "integrated MPA+trap", color = "#0072B2", ls = :solid, lw = 2.2)
 
 plot(p1, p2; layout = (1, 2), size = (940, 380), left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 ```
 
-![](36_octopus_crab_community_files/figure-commonmark/cell-4-output-1.svg)
+![Two side-by-side five-year time-series line plots with distinct colours and line styles. Left panel shows benthic octopuses: baseline (black dashed) stays low, a Year-1 stocking pulse (orange dot-dashed) peaks in year 1 and decays back to baseline by year 2.5, and continuous stocking (blue solid) stays elevated. Right panel shows harvestable bivalves: artificial dens (green dotted) and Octo-Blu stocking (orange dot-dashed) fall below baseline (black dashed), whereas integrated MPA plus trapping (blue solid) rises cleanly above baseline.](36_octopus_crab_community_files/figure-commonmark/cell-4-output-1.svg)
 
 The left panel illustrates Zaragoza et al.’s (2026) semelparity warning:
 a single-year Octo-Blu pulse boosts benthic predators sharply during
@@ -436,12 +442,12 @@ in_pf = [a in pf.chosen for a in ACTIONS]
 lo_nt = findall(d -> d.nontarget_coupling <= 0.35, draws)
 hi_nt = findall(d -> d.nontarget_coupling >= 0.60, draws)
 
-p_pf = scatter(ec[.!in_pf], eb[.!in_pf]; color = :gray65, ms = 7, label = "Pareto-dominated",
+p_pf = scatter(ec[.!in_pf], eb[.!in_pf]; color = "#777777", ms = 7, label = "Pareto-dominated",
                xlabel = "expected crab suppression (ind/ha avoided)",
                ylabel = "expected harvestable bivalves (kg/ha)",
                title = "Food-web trade-off across 6 interventions",
                legend = :topleft)
-scatter!(p_pf, ec[in_pf], eb[in_pf]; color = :darkorange, ms = 9, marker = :diamond,
+scatter!(p_pf, ec[in_pf], eb[in_pf]; color = "#0072B2", ms = 9, marker = :diamond,
          label = "3-objective Pareto front")
 for (i, a) in enumerate(ACTIONS)
     annotate!(p_pf, ec[i], eb[i] + 18, text(String(a), 7, :center))
@@ -452,22 +458,22 @@ biv_hi = [mean(prob_biv.payoff.Q[i, hi_nt]) for i in eachindex(ACTIONS)]
 p_shift = plot(; xticks = (1:length(ACTIONS), String.(ACTIONS)), xrotation = 22,
                ylabel = "Year-5 bivalves (kg/ha)",
                title = "Effect of octopus non-target diet shift", legend = :topleft)
-bar!(p_shift, (1:length(ACTIONS)) .- 0.18, biv_lo; bar_width = 0.34, color = :teal,
+bar!(p_shift, (1:length(ACTIONS)) .- 0.18, biv_lo; bar_width = 0.34, color = "#0072B2",
      label = "low non-target (≤ 0.35)")
-bar!(p_shift, (1:length(ACTIONS)) .+ 0.18, biv_hi; bar_width = 0.34, color = :crimson,
+bar!(p_shift, (1:length(ACTIONS)) .+ 0.18, biv_hi; bar_width = 0.34, color = "#D55E00",
      label = "high non-target (≥ 0.60)")
 
 plot(p_pf, p_shift; layout = (1, 2), size = (960, 400), left_margin = 5Plots.mm,
      bottom_margin = 9Plots.mm)
 ```
 
-![](36_octopus_crab_community_files/figure-commonmark/cell-6-output-1.svg)
+![Two side-by-side plots. Left panel is a scatter plot of expected crab suppression against expected harvestable bivalves showing four Pareto-efficient actions as blue diamonds (no_intervention, native_mpa_protection, targeted_trapping, integrated_mpa_trapping) and two dominated actions (artificial_dens, octo_blu_stocking) as grey circles. Right panel is a paired bar chart comparing Year-5 bivalve biomass under low (&lt;= 0.35, blue left bars) and high (&gt;= 0.60, orange right bars) non-target coupling, showing sharp bivalve losses for octopus-only interventions under high non-target coupling.](36_octopus_crab_community_files/figure-commonmark/cell-6-output-1.svg)
 
 Notice how starkly `:octo_blu_stocking` and `:artificial_dens` respond
 to the `nontarget_coupling` diet shift: when mature octopuses switch
-substantially onto native bivalves (right panel, red bars), octopus-only
-enhancement loses native shellfish biomass relative to
-`:targeted_trapping` and `:integrated_mpa_trapping`.
+substantially onto native bivalves (right panel, orange right-hand
+bars), octopus-only enhancement loses native shellfish biomass relative
+to `:targeted_trapping` and `:integrated_mpa_trapping`.
 
 ## Deep uncertainty over food-web couplings (`CredalSet` and `SmoothAmbiguity`)
 
@@ -572,15 +578,15 @@ p_cred = plot(; xticks = (1:length(ACTIONS), String.(ACTIONS)), xrotation = 22,
               ylabel = "expected additive utility",
               title = "Multi-attribute utility across food-web priors", legend = :topleft)
 bar!(p_cred, (1:length(ACTIONS)) .- 0.22, p_add.payoff.Q * w_spec; bar_width = 0.20,
-     color = :teal, label = "crab specialist")
+     color = "#009E73", label = "crab specialist")
 bar!(p_cred, (1:length(ACTIONS)), p_add.payoff.Q * w_unif; bar_width = 0.20,
-     color = :steelblue, label = "neutral")
+     color = "#0072B2", label = "neutral")
 bar!(p_cred, (1:length(ACTIONS)) .+ 0.22, p_add.payoff.Q * w_gen; bar_width = 0.20,
-     color = :crimson, label = "generalist + refuge")
+     color = "#D55E00", label = "generalist + refuge")
 
 p_am = bar(["No learning", "Passive AM", "Active AM", "Perfect info"],
            [am.no_learning, am.passive, am.active, am.perfect];
-           color = [:gray60, :steelblue, :darkorange, :teal], legend = false,
+           color = ["#999999", "#0072B2", "#E69F00", "#009E73"], legend = false,
            ylabel = "4-season discounted utility",
            title = "Adaptive learning & probing value",
            ylims = (minimum([am.no_learning]) * 0.92, am.perfect * 1.04))
@@ -589,14 +595,19 @@ plot(p_cred, p_am; layout = (1, 2), size = (960, 390), left_margin = 5Plots.mm,
      bottom_margin = 9Plots.mm)
 ```
 
-![](36_octopus_crab_community_files/figure-commonmark/cell-9-output-1.svg)
+![Two side-by-side bar charts. Left panel shows grouped bars of expected additive utility for each of the six interventions under crab-specialist (green), neutral (blue), and generalist-plus-refuge (orange) priors, with integrated_mpa_trapping highest under all three priors. Right panel shows 4-season discounted utility for no learning, passive adaptive management, active adaptive management, and perfect information, all tightly clustered between 1.7213 and 1.7264.](36_octopus_crab_community_files/figure-commonmark/cell-9-output-1.svg)
 
-## Management takeaways
+## Illustrative management takeaways
+
+Because the quarterly vital rates, pool exponents, and welfare weights
+above are illustrative, these findings are model-based structural
+hypotheses rather than site-specific management prescriptions:
 
 1.  **Semelparity + Shepherd overcompensation limit one-off stocking:**
     unless wild *O. vulgaris* recruitment is depleted, shelter crowding
     caps settled predator density regardless of how many paralarvae are
-    released, and single-year pulses dissipate within ~18 months.
+    released, and a one-season Year-1 release pulse dissipates back
+    toward baseline by Year 2.5.
 2.  **Non-target predation and welfare trade-offs split additive
     vs. multiplicative preferences:** elevating generalist octopuses can
     reduce native bivalves when adult octopuses shift diets above ~11 cm
@@ -604,15 +615,52 @@ plot(p_cred, p_am; layout = (1, 2), size = (960, 390), left_margin = 5Plots.mm,
     strictly Pareto-dominated on
     `(crab_suppression, bivalves, welfare_score)`. Among the four
     non-dominated actions, `AdditiveUtility` selects
-    `:integrated_mpa_trapping` (0.486), whereas Keeney–Raiffa
+    :integrated_mpa_trapping (0.486), whereas Keeney–Raiffa
     `MultiplicativeUtility` penalises its lower welfare/effort score and
-    reverses to `:native_mpa_protection` (0.431 vs. 0.393).
+    reverses to :native_mpa_protection (0.431 vs. 0.393).
 3.  **Adaptive probing only pays off when learning can flip the
-    preferred action:** under additive utility,
-    `:integrated_mpa_trapping` is the unique E-admissible,
-    $\Gamma$-maximin, and smooth-ambiguity choice across the entire
-    `CredalSet`, so passive adaptive management adds only a modest gain
-    (`+0.0001` vs. `+0.0051` for perfect information) and deliberate
-    probing with lower-performing `:artificial_dens` or
+    preferred action:** under additive utility, :integrated_mpa_trapping
+    is the unique E-admissible, $\Gamma$-maximin, and smooth-ambiguity
+    choice across the entire `CredalSet`, so passive adaptive management
+    adds only a tiny gain (+0.0001 vs. +0.0051 for perfect information)
+    and deliberate probing with lower-performing `:artificial_dens` or
     `:octo_blu_stocking` carries zero probing value
-    (`active - passive = 0.0000`).
+    (`active - passive =` 0.0000).
+
+## References
+
+- Arechavala-Lopez, P., Minguito-Frutos, M., Follana-Berná, G., &
+  Palmer, M. (2019). Common octopus settled in human-altered
+  Mediterranean coastal waters: from individual home range to population
+  dynamics. *ICES Journal of Marine Science*, 76(2), 585–597.
+  <https://doi.org/10.1093/icesjms/fsy014>
+- Falco, S., et al. (2025). Predation by native Mediterranean species on
+  the invasive blue crab: experimental evidence from the common octopus
+  and the loggerhead sea turtle. *Animals*, 15(24), 3566.
+  <https://doi.org/10.3390/ani15243566>
+- Fernández, R., et al. (2025). First records of wild octopus (*Octopus
+  vulgaris*) preying on adult invasive blue crabs (*Callinectes
+  sapidus*). *Ecology and Evolution*, 15(2), e70989.
+  <https://doi.org/10.1002/ece3.70989>
+- Grosholz, T., Ashton, G., Bradley, M., Brown, C., Ceballos-Osuna, L.,
+  & Chang, A. (2021). Stage-specific overcompensation, the hydra effect,
+  and the failure to eradicate an invasive predator. *Proceedings of the
+  National Academy of Sciences*, 118(12), e2021491118.
+  <https://doi.org/10.1073/pnas.2021491118>
+- Marchessaux, G., Gjoni, V., & Sarà, G. (2023). Environmental drivers
+  of size-based population structure, sexual maturity and fecundity: a
+  study of the invasive blue crab *Callinectes sapidus* (Rathbun, 1896)
+  in the Mediterranean Sea. *PLOS ONE*, 18(8), e0289611.
+  <https://doi.org/10.1371/journal.pone.0289611>
+- Powell, A. L. (2022). Octopus aquaculture: welfare practices and
+  challenges. *The Canadian Veterinary Journal*, 63(10), 1072–1074.
+  PMCID: PMC9484201.
+- Roa-Ureta, R. H., Fernández-Rueda, M. P., Acuña, J. L., Rivera, A.,
+  González-Gil, R., & García-Flórez, L. (2021). Estimation of the
+  spawning stock and recruitment relationship of *Octopus vulgaris* in
+  Asturias (Bay of Biscay) with generalized depletion models:
+  implications for the applicability of MSY. *ICES Journal of Marine
+  Science*, 78(6), 2256–2270. <https://doi.org/10.1093/icesjms/fsab113>
+- *Additional cited studies pending full DOI verification*: Baba et
+  al. (2024), Livore et al. (2025), Noè et al. (2018), and Zaragoza et
+  al. (2026).

@@ -80,6 +80,8 @@ diagram(com)
 There is no environmental variation here, so the environment of each step is `nothing`.
 
 ```{julia}
+#| fig-cap: "Grass and shrub total abundances over time under the baseline open-space community."
+#| fig-alt: "Line plot of total individuals over years for grass and shrub competing for shared open space, showing both populations approaching steady densities."
 sol = project(com, [:grass => [50.0, 10.0], :shrub => [5.0, 0.0, 1.0]], fill(nothing, 400))
 
 plot(sol.t, [sum(sol[:grass]; dims = 2) sum(sol[:shrub]; dims = 2)];
@@ -93,6 +95,8 @@ the shrub keeps growing after the grass has stopped. The pool total used at each
 kept alongside the trajectory, and settles at that 89%:
 
 ```{julia}
+#| fig-cap: "Total occupied space over time relative to carrying capacity K."
+#| fig-alt: "Line plot of occupied space over years climbing toward and tracking a horizontal dashed reference line at carrying capacity K."
 plot(sol.t[1:end-1], sol.pools[1:end-1, 1]; label = "space in use", xlabel = "Year",
      ylabel = "Space", lw = 2)
 hline!([K]; label = "K", ls = :dash)
@@ -169,6 +173,8 @@ The environment is anything you like, one value per time step, handed to every r
 drought that halves grass survival in some years:
 
 ```{julia}
+#| fig-cap: "Grass and shrub trajectories when periodic disturbance clears standing individuals."
+#| fig-alt: "Line plot of grass and shrub abundances over years under periodic disturbance, showing repeated drops followed by recovery pulses."
 drought(ctx) = ctx.env.drought ? 0.5 : 1.0
 grass_d = species(:grass, respond(plant(grass_life), :establishing => drought, :persisting => drought);
                   occupies = [:space => [:seedling => 0.1, :adult => 1.0]])

@@ -81,7 +81,7 @@ plot(sol.t, log10.(mature .+ 1); label = permutedims(String.(guilds)), xlabel = 
      ylabel = "log10(stage-6 individuals + 1)", lw = 1.5)
 ```
 
-![](03_riparian_guilds_files/figure-commonmark/cell-6-output-1.svg)
+![Multi-line plot of log10(stage-6 individuals + 1) across years for the five riparian guilds showing differential responses to flood and drought sequences.](03_riparian_guilds_files/figure-commonmark/cell-6-output-1.svg)
 
 ## What the wiring shows
 
@@ -127,7 +127,7 @@ plot(sol.t, log10.([sol[:M][:, 6] corr[:M][:, 6] sol[:S][:, 6] corr[:S][:, 6]] .
      xlabel = "Year", ylabel = "log10(stage-6 individuals + 1)", lw = 1.5, ls = [:solid :dash :solid :dash])
 ```
 
-![](03_riparian_guilds_files/figure-commonmark/cell-9-output-1.svg)
+![Four-line plot comparing log10(stage-6 individuals + 1) over years for meadow and sagebrush under original (solid) and corrected (dashed) parameterisations.](03_riparian_guilds_files/figure-commonmark/cell-9-output-1.svg)
 
 Both variants are kept: the original as a regression target, the
 corrected one as the model the paper describes.
@@ -157,7 +157,7 @@ bar(repeat(String.(guilds); outer = 2), log10.([a; b] .+ 1);
     group = repeat(["natural", "floods rare"]; inner = 5), ylabel = "log10(mean stage-6 individuals + 1)")
 ```
 
-![](03_riparian_guilds_files/figure-commonmark/cell-10-output-1.svg)
+![Grouped bar chart comparing log10(mean stage-6 individuals + 1) across the five riparian guilds under natural flow versus rare-flood regimes.](03_riparian_guilds_files/figure-commonmark/cell-10-output-1.svg)
 
 ## Reference
 

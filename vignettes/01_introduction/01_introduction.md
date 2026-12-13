@@ -124,7 +124,7 @@ plot(sol.t, [sum(sol[:grass]; dims = 2) sum(sol[:shrub]; dims = 2)];
      label = ["grass" "shrub"], xlabel = "Year", ylabel = "Individuals", lw = 2)
 ```
 
-![](01_introduction_files/figure-commonmark/cell-6-output-1.svg)
+![Line plot of total individuals over years for grass and shrub competing for shared open space, showing both populations approaching steady densities.](01_introduction_files/figure-commonmark/cell-6-output-1.svg)
 
 The grass fills the space quickly; the slower shrub then displaces it.
 Nothing in the model says “shrub outcompetes grass”. The outcome follows
@@ -139,7 +139,7 @@ plot(sol.t[1:end-1], sol.pools[1:end-1, 1]; label = "space in use", xlabel = "Ye
 hline!([K]; label = "K", ls = :dash)
 ```
 
-![](01_introduction_files/figure-commonmark/cell-7-output-1.svg)
+![Line plot of occupied space over years climbing toward and tracking a horizontal dashed reference line at carrying capacity K.](01_introduction_files/figure-commonmark/cell-7-output-1.svg)
 
 ## Every number is traceable
 
@@ -243,7 +243,7 @@ plot(sold.t, [sum(sold[:grass]; dims = 2) sum(sold[:shrub]; dims = 2)];
      label = ["grass" "shrub"], xlabel = "Year", ylabel = "Individuals", lw = 2)
 ```
 
-![](01_introduction_files/figure-commonmark/cell-14-output-1.svg)
+![Line plot of grass and shrub abundances over years under periodic disturbance, showing repeated drops followed by recovery pulses.](01_introduction_files/figure-commonmark/cell-14-output-1.svg)
 
 The following vignettes rebuild published MCMs this way and check them
 against the original R code.

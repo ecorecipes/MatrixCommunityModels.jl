@@ -212,6 +212,8 @@ end
 ```
 
 ```{julia}
+#| fig-cap: "Composite harvest-conservation score versus harvest compensation (left) and mean terminal breeding stock versus 10-year harvest (right) across 240 draws for four waterfowl harvest regulations."
+#| fig-alt: "Two side-by-side plots. The left panel plots composite score against compensation (0 additive to 1 compensatory) for four regulations distinguished by colour, line style, and marker: closed (grey solid circles) and restrictive (blue dashed squares) lead at low compensation, while moderate (green dotted diamonds) overtakes them above compensation 0.65 and liberal (orange dash-dot triangles) stays lowest. The right panel plots mean terminal breeding stock against mean 10-year harvest, showing all four regulations forming a downward-sloping Pareto frontier from closed (3.04 M breeding, 0 M harvest) to liberal (1.19 M breeding, 2.49 M harvest)."
 # Plot the trade-off across additive vs. compensatory mortality regimes
 low_comp = draws.compensation .< 0.35
 high_comp = draws.compensation .> 0.65
@@ -220,7 +222,14 @@ p1 = plot(; xlabel = "Compensation parameter (0 = additive, 1 = compensatory)",
           title = "Regulation payoff vs. harvest compensation", legend = :topleft)
 idx_sort = sortperm(draws.compensation)
 x_sorted = draws.compensation[idx_sort]
+reg_styles = (
+    ("#777777", :solid, :circle),
+    ("#0072B2", :dash, :square),
+    ("#009E73", :dot, :diamond),
+    ("#D55E00", :dashdot, :utriangle),
+)
 for (i, a) in enumerate(action_labels(prob_comp))
+    col, ls, mk = reg_styles[i]
     # Smooth bin means in 8 compensation bins for clean readability
     bins = range(0.0, 1.0; length = 9)
     xm = Float64[]; ym = Float64[]
@@ -229,12 +238,12 @@ for (i, a) in enumerate(action_labels(prob_comp))
         push!(xm, 0.5 * (bins[b] + bins[b + 1]))
         push!(ym, mean(prob_comp.payoff.Q[i, mask]))
     end
-    plot!(p1, xm, ym; lw = 2.5, marker = :circle, label = String(a))
+    plot!(p1, xm, ym; lw = 2.5, color = col, ls = ls, marker = mk, label = String(a))
 end
 
 p2 = scatter([mean(prob_breed.payoff.Q[i, :]) for i in 1:4],
              [mean(prob_harv.payoff.Q[i, :]) for i in 1:4];
-             ms = 7, color = :steelblue, label = "Regulations",
+             ms = 7, color = "#0072B2", label = "Regulations",
              xlabel = "Mean terminal breeding stock (M)",
              ylabel = "Mean 10-yr harvest (M)",
              title = "Harvest–breeding Pareto frontier")
@@ -263,13 +272,28 @@ tot_evpi = evpi(prob_comp, SampleAverage())
 @printf("EVPI (composite objective): %.4f M duck-equivalents (SE = %.4f)\n",
         tot_evpi.value, tot_evpi.standard_error)
 
+evppi_sp = Dict{Symbol, Any}()
+evppi_gp = Dict{Symbol, Any}()
 for par in (:compensation, :fecundity_mult, :parasitism_mult)
     sp = evppi(prob_comp, par, SplineRegression())
     gp = evppi(prob_comp, par, GaussianProcessRegression())
+    evppi_sp[par] = sp
+    evppi_gp[par] = gp
     @printf("%-16s  Spline EVPPI = %.4f (SE %.4f)  |  GP EVPPI = %.4f (SE %.4f)\n",
             par, sp.value, sp.standard_error, gp.value, gp.standard_error)
 end
 ```
+
+Total EVPI on the composite objective is `{julia} @sprintf("%.4f ± %.4f", tot_evpi.value, tot_evpi.standard_error)` M
+duck-equivalents (about `{julia} @sprintf("%.1f%%", 100 * tot_evpi.value / mean(prob_comp.payoff.Q[2, :]))`
+of `:restrictive`'s mean composite score of `{julia} @sprintf("%.3f", mean(prob_comp.payoff.Q[2, :]))` M).
+Nearly all of that value — `{julia} @sprintf("%.4f", evppi_sp[:compensation].value)` M by
+spline regression and `{julia} @sprintf("%.4f", evppi_gp[:compensation].value)` M by GP
+regression (`~` `{julia} @sprintf("%.0f%%", 100 * evppi_sp[:compensation].value / tot_evpi.value)`
+of total EVPI) — comes from resolving `compensation`, whereas `fecundity_mult`
+(`{julia} @sprintf("%.4f", evppi_sp[:fecundity_mult].value)` / `{julia} @sprintf("%.4f", evppi_gp[:fecundity_mult].value)` M)
+and `parasitism_mult` (`{julia} @sprintf("%.4f", evppi_sp[:parasitism_mult].value)` M) carry
+negligible decision value.
 
 ## Passive vs. active adaptive harvest management (`adaptive_management`)
 
@@ -281,9 +305,11 @@ informative**:
 - A `:closed` season produces almost no contrast between additive and compensatory
   mortality (no harvest occurs, so both hypotheses predict the same winter survival);
 - A `:restrictive` season gives weak contrast;
-- `:moderate` and `:liberal` seasons create strong, distinguishable shifts in next-May
-  canvasback breeding counts (`:low_count`, `:mid_count`, `:high_count`), so probing with
-  higher harvest accelerates learning!
+- `:moderate` and `:liberal` seasons create stronger contrast in next-May breeding-count
+  signals (`:decline`, `:stable`, `:increase`), which in principle allows higher harvest
+  to generate more diagnostic information per year — though whether that extra information
+  justifies deviating from the myopic best regulation depends on the horizon and payoff
+  differences.
 
 We extract the four-model structural payoff table directly from the live `waterfowl_community`
 evaluated at the four canonical structural hypotheses (`:add_dry`, `:add_wet`, `:comp_dry`,
@@ -359,25 +385,34 @@ end
 ```
 
 ```{julia}
-p_am = plot(horizons, [r.vol for r in am_rows]; lw = 2.5, marker = :circle,
+#| fig-cap: "Discounted total value of learning, passive adaptive gain, and active probing value across management horizons H = 1 to 5 years."
+#| fig-alt: "Line plot of discounted value in millions of duck-equivalents against management horizon from 1 to 5 years for three series distinguished by colour, line style, and marker. Total value of learning (blue solid circles) and passive adaptive gain (green dashed squares) rise almost identically from 0 at H = 1 to 0.0076 and 0.0070 M at H = 5, while value of active probing (orange dotted diamonds) stays at 0.0000 for H = 1 to 4 and ticks up to 0.0006 M at H = 5."
+p_am = plot(horizons, [r.vol for r in am_rows]; lw = 2.5, marker = :circle, color = "#0072B2",
             label = "Total value of learning (active − no learning)",
             xlabel = "Management horizon (years)",
             ylabel = "Value (M duck-equivalents, discounted)",
             title = "Passive learning vs. active probing in adaptive harvest")
 plot!(p_am, horizons, [r.passive - r.no_learning for r in am_rows];
-      lw = 2.5, marker = :square, ls = :dash,
+      lw = 2.5, marker = :square, ls = :dash, color = "#009E73",
       label = "Passive adaptive gain (passive − no learning)")
 plot!(p_am, horizons, [r.probing for r in am_rows];
-      lw = 2.5, marker = :diamond, ls = :dot,
+      lw = 2.5, marker = :diamond, ls = :dot, color = "#D55E00",
       label = "Value of active probing (active − passive)")
 p_am
 ```
 
-The decomposition mirrors Williams & Johnson (2015): passive adaptive management (updating
-beliefs after each May survey without deliberately selecting informative actions) captures
-the bulk of the value of learning, while active probing (`value_of_probing = active - passive`)
-measures the extra gain from intentionally tilting early harvest regulations toward more
-informative contrast when the management horizon is long enough to recoup experimental risk.
+Here the total value of learning is very small — at most
+`{julia} @sprintf("%.2f%%", 100 * am_rows[end].vol / am_rows[end].no_learning)` of the
+no-learning value (`{julia} @sprintf("%.4f", am_rows[end].vol)` M out of
+`{julia} @sprintf("%.3f", am_rows[end].no_learning)` M at `H = 5`, i.e., `≤ 0.4%`). Passive
+adaptive management captures almost all of that small gain
+(`{julia} @sprintf("%.0f%%", 100 * (am_rows[end].passive - am_rows[end].no_learning) / am_rows[end].vol)`
+at `H = 5`), whereas active probing (`value_of_probing = active - passive`) is identically
+`0.0000` for `H = 1` through `4` and reaches only
+`{julia} @sprintf("%.4f", am_rows[end].probing)` M (`{julia} @sprintf("%.2f%%", 100 * am_rows[end].probing / am_rows[end].no_learning)`
+of baseline) at `H = 5`, never changing the optimal first-year `:restrictive` regulation.
+Under this payoff structure, deliberate experimental probing does not repay its short-term
+risk over a 1–5 year horizon.
 
 ## Structural ambiguity across stakeholder priors (`CredalSet` & `SmoothAmbiguity`)
 
@@ -395,23 +430,38 @@ credal_wf = CredalSet(struct_states, [
 prob_credal = DecisionProblem(payoff_am, credal_wf; baseline = :closed)
 r_evpi = robust_evpi(prob_credal; rule = GammaMaximin())
 
-(gamma_maximin = decide(prob_credal, GammaMaximin()).chosen,
- smooth_amb = decide(prob_credal, DecisionRule(SmoothAmbiguity(4.0))).chosen,
- e_admissible = decide(prob_credal, EAdmissible()).chosen,
+gmm_wf = decide(prob_credal, GammaMaximin()).chosen
+sa_wf = decide(prob_credal, DecisionRule(SmoothAmbiguity(4.0))).chosen
+eadm_wf = decide(prob_credal, EAdmissible()).chosen
+(gamma_maximin = gmm_wf,
+ smooth_amb = sa_wf,
+ e_admissible = eadm_wf,
  robust_evpi_rule = round(r_evpi.value; digits = 4),
  evpi_envelope = (round(r_evpi.lower; digits = 4), round(r_evpi.upper; digits = 4)))
 ```
+
+Across the three stakeholder priors, ambiguity-averse `GammaMaximin` chooses
+`{julia} ":$(gmm_wf[1])"`, `SmoothAmbiguity(4.0)` chooses `{julia} ":$(sa_wf[1])"`, and `EAdmissible`
+retains `{julia} join(string.(eadm_wf), ", ")` (eliminating only `:liberal`). The
+`GammaMaximin` robust EVPI is `{julia} @sprintf("%.4f", r_evpi.value)` M duck-equivalents/yr,
+with the single-prior EVPI envelope spanning `{julia} @sprintf("%.4f", r_evpi.lower)` to
+`{julia} @sprintf("%.4f", r_evpi.upper)` M/yr.
 
 ## Summary
 
 - The live coupled `waterfowl_community` of Gibson et al. (2025) drives a full
   `DecisionAnalysis.jl` pipeline: `outcomes` over uncertain compensation, productivity and
   brood parasitism, `ParetoFront` over breeding stock vs. harvest, and `SplineRegression` /
-  `GaussianProcessRegression` EVPPI.
+  `GaussianProcessRegression` EVPPI showing that `compensation` accounts for ~`{julia} @sprintf("%.0f%%", 100 * evppi_sp[:compensation].value / tot_evpi.value)`
+  of the `{julia} @sprintf("%.4f", tot_evpi.value)` M duck-equivalent EVPI.
 - Extracting the structural hypothesis table from the same community model enables exact
-  multi-year `adaptive_management`, cleanly separating passive updating from active
-  experimental probing (`value_of_probing`) when harvest regulations differ in how cleanly
-  they reveal additive vs. compensatory mortality.
-- Under stakeholder disagreement (`CredalSet`), `EAdmissible`, `GammaMaximin`,
-  `SmoothAmbiguity` and `robust_evpi` bracket the decision and the value of resolving
-  structural mortality uncertainty without forcing a single consensus prior.
+  multi-year `adaptive_management`; here the total value of learning is small (`≤`
+  `{julia} @sprintf("%.2f%%", 100 * am_rows[end].vol / am_rows[end].no_learning)` through
+  `H = 5`) and active probing adds zero up to `H = 4` (`{julia} @sprintf("%.4f", am_rows[end].probing)` M
+  at `H = 5`), confirming that passive updating captures nearly all available learning gain.
+- Under stakeholder disagreement (`CredalSet`), `GammaMaximin` (`{julia} ":$(gmm_wf[1])"`),
+  `SmoothAmbiguity(4.0)` (`{julia} ":$(sa_wf[1])"`), `EAdmissible`
+  (`{julia} join(string.(eadm_wf), ", ")`), and `robust_evpi`
+  (`{julia} @sprintf("%.4f", r_evpi.value)` M/yr; envelope
+  `{julia} @sprintf("%.4f", r_evpi.lower)`–`{julia} @sprintf("%.4f", r_evpi.upper)`)
+  bracket the decision and value of structural information without forcing a single prior.

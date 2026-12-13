@@ -199,7 +199,7 @@ plot(days, [stage_total(sol, :honeybee, [:egg, :larva, :pupa]) stage_total(sol, 
      label = ["brood" "hive bees" "foragers"], xlabel = "Year", ylabel = "Bees", lw = 2)
 ```
 
-![](10_honeybee_colony_files/figure-commonmark/cell-9-output-1.svg)
+![Three-line plot of bee counts over years showing regular annual summer peaks and winter troughs for brood, hive bees, and foragers.](10_honeybee_colony_files/figure-commonmark/cell-9-output-1.svg)
 
 ``` julia
 second = 366:731
@@ -220,7 +220,7 @@ plot(days, [stage_total(sol, :honeybee, :honey) ./ 1000 stage_total(sol, :honeyb
      label = ["honey (kg)" "pollen (kg)"], xlabel = "Year", ylabel = "Stores", lw = 2)
 ```
 
-![](10_honeybee_colony_files/figure-commonmark/cell-11-output-1.svg)
+![Two-line plot of honey and pollen stores in kilograms over years showing summer accumulation and winter drawdown.](10_honeybee_colony_files/figure-commonmark/cell-11-output-1.svg)
 
 ## Freezing the colony
 
@@ -252,7 +252,11 @@ in `src/bees.jl` list every value with its source.
 
 ## References
 
-- Khoury, D. S., Myerscough, M. R. & Barron, A. B. (2011). *PLoS ONE* 6, e18491; (2013) *PLoS ONE* 8, e59084.
-- Russell, S., Barron, A. B. & Harris, D. (2013). *Ecological Modelling* 265, 158-169.
-- Schmickl, T. & Crailsheim, K. (2007). HoPoMo. *Ecological Modelling* 204, 219-245.
-- Becher, M. A. et al. (2014). BEEHAVE. *Journal of Applied Ecology* 51, 470-482.
+- Khoury, D. S., Myerscough, M. R. & Barron, A. B. (2011). *PLoS ONE* 6,
+  e18491; (2013) *PLoS ONE* 8, e59084.
+- Russell, S., Barron, A. B. & Harris, D. (2013). *Ecological Modelling*
+  265, 158-169.
+- Schmickl, T. & Crailsheim, K. (2007). HoPoMo. *Ecological Modelling*
+  204, 219-245.
+- Becher, M. A. et al. (2014). BEEHAVE. *Journal of Applied Ecology* 51,
+  470-482.

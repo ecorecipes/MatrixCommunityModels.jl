@@ -35,12 +35,14 @@ breed as adults the year after. With juvenile and adult prey `nVJ`,
 `nVA` and juvenile and adult predators `nPJ`, `nPA`, the projection
 matrix is
 
-$$\mathbf A(\mathbf n) = \begin{pmatrix}
+$$
+\mathbf A(\mathbf n) = \begin{pmatrix}
 0 & \tfrac12 f_V(n_V^A)\,\phi_V^J(n_P^A) & 0 & 0\\
 \phi_V^A & \phi_V^A & 0 & 0\\
 0 & 0 & 0 & \tfrac12 f_P(n_V^J)\,\phi_P^J(n_P^A)\\
 0 & 0 & \phi_P^A & \phi_P^A
-\end{pmatrix}$$
+\end{pmatrix}
+$$
 
 with
 
@@ -156,7 +158,7 @@ p2 = plot(0:100, project_set(B, 100).u; label = "", title = "set 2", xlabel = "Y
 plot(p1, p2; layout = (1, 2), size = (850, 330))
 ```
 
-![](23_predator_and_prey_files/figure-commonmark/cell-7-output-1.svg)
+![Two side-by-side four-line plots of stage abundances over 100 years comparing damped equilibrium dynamics in set 1 with sustained cycles in set 2.](23_predator_and_prey_files/figure-commonmark/cell-7-output-1.svg)
 
 ## Without density dependence within species, and with high fecundity
 
@@ -173,7 +175,7 @@ p4 = plot(100:200, log.(s1.u[101:201, :]); label = labels, title = "α7 = 5", xl
 plot(p3, p4; layout = (1, 2), size = (850, 330))
 ```
 
-![](23_predator_and_prey_files/figure-commonmark/cell-8-output-1.svg)
+![Two side-by-side four-line plots of log abundances showing regular oscillations under α2 = α8 = 0 and chaotic/irregular fluctuations under α7 = 5.](23_predator_and_prey_files/figure-commonmark/cell-8-output-1.svg)
 
 ## Demographic stochasticity
 
@@ -203,7 +205,7 @@ end
 plot(figs...; layout = (1, 2), size = (850, 330))
 ```
 
-![](23_predator_and_prey_files/figure-commonmark/cell-9-output-1.svg)
+![Two side-by-side ribbon plots showing median trajectories and uncertainty bands for total prey and predator numbers across demographic-stochasticity replicates.](23_predator_and_prey_files/figure-commonmark/cell-9-output-1.svg)
 
 Medians and 90% bands of 500 runs. The first set fluctuates about its
 fixed point, as in their Fig. A.1(B). Under the second set the prey,
@@ -219,8 +221,8 @@ for (name, p) in ("set 1" => A, "set 2" => B)
 end
 ```
 
-    set 1: share of runs that have lost the prey by year 10, 30 and 100: [0.0, 0.0, 0.0]; the predators by year 100: 0.0
-    set 2: share of runs that have lost the prey by year 10, 30 and 100: [0.0, 0.1, 0.672]; the predators by year 100: 0.0
+    set 1: share of runs that have lost the prey by year 10, 30 and 100: [0.0, 0.0, 0.0]; the predators by year 100: 0.004
+    set 2: share of runs that have lost the prey by year 10, 30 and 100: [0.0, 0.108, 0.67]; the predators by year 100: 0.0
 
 The paper shows a single stochastic run of the second set (its Fig.
 A.1(D)), in which the prey persist at low numbers for 100 years; it

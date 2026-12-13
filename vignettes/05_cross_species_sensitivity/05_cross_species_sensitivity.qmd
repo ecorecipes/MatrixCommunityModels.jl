@@ -51,6 +51,8 @@ The response of mature (stage 6) individuals of each guild to the flood mortalit
 mature cottonwood:
 
 ```{julia}
+#| fig-cap: "Relative mean mature abundance of all five riparian guilds as stage-6 cottonwood flood mortality increases."
+#| fig-alt: "Multi-line plot of relative mean stage-6 abundance against stage-6 cottonwood flood mortality, showing cottonwood declining while competing guilds expand into freed riparian space."
 guilds = [:C, :T, :W, :S, :M]
 mature = 6:6:30
 plot(values, s.means[:, mature] ./ s.means[1:1, mature]; label = permutedims(String.(guilds)),
@@ -86,6 +88,8 @@ unperturbed model, giving the proportional change in abundance per unit of morta
 meadow.)
 
 ```{julia}
+#| fig-cap: "30-by-30 cross-species sensitivity matrix of proportional abundance change per unit flood-mortality perturbation."
+#| fig-alt: "Diverging heatmap of 30 perturbed guild-stage flood mortalities on the horizontal axis against 30 responding guild-stage abundances on the vertical axis, clipped to [-3, 3] with colourbar."
 baseline = mean(mean_abundance(base.community, base.n0, q; burnin = 100) for q in sequences)
 effect = slope ./ baseline
 heatmap(labels, labels, clamp.(effect, -3, 3); yflip = true, color = :balance, clims = (-3, 3),
@@ -125,6 +129,8 @@ Counting, for each perturbed stage, how many guild-stages change by more than ha
 abundance per unit of mortality gives a simple measure of influence:
 
 ```{julia}
+#| fig-cap: "Number of guild-stages strongly affected (|effect| > 0.5) by perturbing flood mortality of each of the 30 guild-stages."
+#| fig-alt: "Bar chart showing the count of strongly affected guild-stages for each perturbed stage along the horizontal axis."
 influence = vec(sum(abs.(effect) .> 0.5; dims = 1))
 bar(labels, influence; xrotation = 90, legend = false, xticks = (0.5:1:29.5, labels), tickfontsize = 6,
     ylabel = "Guild-stages affected (|effect| > 0.5)")
@@ -141,6 +147,8 @@ The matrix can be drawn as a directed network: an arrow from the perturbed stage
 stage it strongly affects.
 
 ```{julia}
+#| fig-cap: "Directed network of strong cross-stage flood-mortality effects (|effect| > 0.5) across the 30 riparian guild-stages."
+#| fig-alt: "Circular network diagram with 30 labelled guild-stage nodes sized by log baseline abundance and edges coloured by positive versus negative cross-species mortality effects."
 θ = range(0, 2π; length = 31)[1:30]
 x, y = cos.(θ), sin.(θ)
 p = plot(; aspect_ratio = 1, axis = false, grid = false, legend = false, size = (600, 600),

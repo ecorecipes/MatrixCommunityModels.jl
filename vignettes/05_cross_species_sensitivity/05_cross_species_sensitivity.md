@@ -68,7 +68,7 @@ plot(values, s.means[:, mature] ./ s.means[1:1, mature]; label = permutedims(Str
      marker = :circle, lw = 2)
 ```
 
-![](05_cross_species_sensitivity_files/figure-commonmark/cell-4-output-1.svg)
+![Multi-line plot of relative mean stage-6 abundance against stage-6 cottonwood flood mortality, showing cottonwood declining while competing guilds expand into freed riparian space.](05_cross_species_sensitivity_files/figure-commonmark/cell-4-output-1.svg)
 
 Killing more mature cottonwood in floods reduces cottonwood and lets
 every other guild increase: competition, although the model has no
@@ -109,7 +109,7 @@ heatmap(labels, labels, clamp.(effect, -3, 3); yflip = true, color = :balance, c
         colorbar_title = "proportional change per unit mortality")
 ```
 
-![](05_cross_species_sensitivity_files/figure-commonmark/cell-7-output-1.svg)
+![Diverging heatmap of 30 perturbed guild-stage flood mortalities on the horizontal axis against 30 responding guild-stage abundances on the vertical axis, clipped to [-3, 3] with colourbar.](05_cross_species_sensitivity_files/figure-commonmark/cell-7-output-1.svg)
 
 Red cells are positive effects (the responding stage gains when the
 perturbed stage suffers more in floods) and blue cells negative. The
@@ -159,7 +159,7 @@ bar(labels, influence; xrotation = 90, legend = false, xticks = (0.5:1:29.5, lab
     ylabel = "Guild-stages affected (|effect| > 0.5)")
 ```
 
-![](05_cross_species_sensitivity_files/figure-commonmark/cell-10-output-1.svg)
+![Bar chart showing the count of strongly affected guild-stages for each perturbed stage along the horizontal axis.](05_cross_species_sensitivity_files/figure-commonmark/cell-10-output-1.svg)
 
 The older stages of cottonwood (HT5, HT6) and meadow (MM5, MM6), and
 stage-5 tamarisk, affect almost the whole community. Lytle & Tonkin
@@ -187,7 +187,7 @@ annotate!(p, [(1.12 * x[k], 1.12 * y[k], text(labels[k], 7)) for k in 1:30])
 p
 ```
 
-![](05_cross_species_sensitivity_files/figure-commonmark/cell-11-output-1.svg)
+![Circular network diagram with 30 labelled guild-stage nodes sized by log baseline abundance and edges coloured by positive versus negative cross-species mortality effects.](05_cross_species_sensitivity_files/figure-commonmark/cell-11-output-1.svg)
 
 Red links are positive effects, blue negative; node size reflects mean
 abundance.

@@ -128,7 +128,7 @@ end
 plot(a, b; layout = (1, 2), size = (820, 340), bottom_margin = 5Plots.mm, left_margin = 5Plots.mm)
 ```
 
-![](25_size_spectrum_mizer_files/figure-commonmark/cell-4-output-1.svg)
+![Two side-by-side multi-line plots on a logarithmic weight axis showing feeding levels near saturation and predation mortality declining sharply with body weight.](25_size_spectrum_mizer_files/figure-commonmark/cell-4-output-1.svg)
 
 These are the feeding level and the predation mortality of five species
 at the stored state, read from the two pools described below.
@@ -181,7 +181,7 @@ end
 plot!()
 ```
 
-![](25_size_spectrum_mizer_files/figure-commonmark/cell-5-output-1.svg)
+![Multi-line plot with circular markers on a logarithmic weight axis showing discrete mass-transfer probabilities over a 0.1-year step.](25_size_spectrum_mizer_files/figure-commonmark/cell-5-output-1.svg)
 
 The resource is a component of its own, `mizer_resource`, with one stage
 per class and mizer’s semichemostat: with its growth rate $r$, capacity
@@ -326,7 +326,7 @@ end
 plot!()
 ```
 
-![](25_size_spectrum_mizer_files/figure-commonmark/cell-9-output-1.svg)
+![Multi-line plot of biomass in tonnes (log vertical axis) over 30 years with overlaid mizer reference scatter points for both fishing scenarios.](25_size_spectrum_mizer_files/figure-commonmark/cell-9-output-1.svg)
 
 The lines are this package, the points mizer (unfished). The table below
 compares the species at the end of the runs.
@@ -343,7 +343,7 @@ resource = sols["unfished"][:resource][end, :] ./ p.dw_full
 plot!(p.w_full[resource .> 0], resource[resource .> 0]; color = :grey, ls = :dot, label = "resource, unfished")
 ```
 
-![](25_size_spectrum_mizer_files/figure-commonmark/cell-10-output-1.svg)
+![Log-log line plot of fish abundance per gram across body weight showing resource spectrum (dotted) and truncation of large fish under heavy otter trawling.](25_size_spectrum_mizer_files/figure-commonmark/cell-10-output-1.svg)
 
 The fish spectrum (all species together) continues the resource spectrum
 to larger weights. The three runs differ most among the large fish,

@@ -68,6 +68,8 @@ chaos. The same design with the rates above (illustrative; they are not the fitt
 that experiment):
 
 ```{julia}
+#| fig-cap: "Flour beetle bifurcation diagram of larval attractor (top) and dominant Jacobian spectral radius ρ(J) at equilibrium (bottom) across adult pupa-cannibalism rate c_pa."
+#| fig-alt: "Two vertically stacked panels against c_pa: top scatter shows equilibrium giving way to period-2 cycles and chaos; bottom curve shows spectral radius crossing 1 at the bifurcation."
 cpas = 0:0.005:1
 attractor = map(cpas) do cpa
     c, x = beetle(mu_a = 0.96, cpa = cpa), [100.0, 100, 100]

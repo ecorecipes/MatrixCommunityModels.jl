@@ -140,7 +140,7 @@ show_pair(summer, winter, "Summer and winter annuals")
 
     Summer and winter annuals: annual invasion rates (8.428, 8.428)
 
-![](09_seasons_and_phenology_files/figure-commonmark/cell-6-output-2.svg)
+![Two-line plot of log10(seeds + 1) over 400 years showing summer and winter annuals coexisting stably.](09_seasons_and_phenology_files/figure-commonmark/cell-6-output-2.svg)
 
 **Overlapping timing.** A species that germinates in autumn, while the
 summer-germinating species still holds the space, cannot establish:
@@ -153,7 +153,7 @@ show_pair(late_summer, autumn, "Overlapping seasons")
 
     Overlapping seasons: annual invasion rates (8.428, 0.328)
 
-![](09_seasons_and_phenology_files/figure-commonmark/cell-7-output-2.svg)
+![Two-line plot of log10(seeds + 1) over 400 years showing the summer-to-winter annual excluding the autumn annual.](09_seasons_and_phenology_files/figure-commonmark/cell-7-output-2.svg)
 
 **Identical timing.** Two species with the same phenology draw from the
 same lottery. Each has an invasion rate of exactly one: neither is
@@ -167,7 +167,7 @@ show_pair(summer, twin, "Identical phenology")
 
     Identical phenology: annual invasion rates (1.0, 1.0)
 
-![](09_seasons_and_phenology_files/figure-commonmark/cell-8-output-2.svg)
+![Two-line plot of log10(seeds + 1) over 400 years showing two identical-phenology annuals remaining locked at equal abundance.](09_seasons_and_phenology_files/figure-commonmark/cell-8-output-2.svg)
 
 None of the three outcomes was specified. The species have the same
 vital rates and the same growth rate alone; only the season in which
@@ -196,7 +196,7 @@ plot(years, [quasi_extinction(ens, :summer_annual)[1:4:end] quasi_extinction(ens
      legend = :topleft)
 ```
 
-![](09_seasons_and_phenology_files/figure-commonmark/cell-10-output-1.svg)
+![Two-line plot of cumulative extinction probability against years rising symmetrically toward 0.5 for each identical species via ecological drift.](09_seasons_and_phenology_files/figure-commonmark/cell-10-output-1.svg)
 
 ``` julia
 final(sp) = abundance(ens, sp)[:, end]
@@ -204,7 +204,7 @@ final(sp) = abundance(ens, sp)[:, end]
  both_present = count((final(:summer_annual) .> 0) .& (final(:twin) .> 0)), replicates = 200)
 ```
 
-    (summer_annual_lost = 102, twin_lost = 95, both_present = 3, replicates = 200)
+    (summer_annual_lost = 107, twin_lost = 90, both_present = 3, replicates = 200)
 
 The same ensemble for the complementary pair, in the same small habitat:
 

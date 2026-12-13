@@ -54,11 +54,15 @@ Rogosch et al. report relative abundance of the two older stages. Biomass conver
 numbers through the individuals-per-gram of each stage.
 
 ```{julia}
+#| fig-cap: "Relative adult and subadult abundance of the seven Verde River fish species across the historical flow record."
+#| fig-alt: "Multi-line time series of relative abundance (stages 2 and 3) across years for seven Verde River fish species distinguished by colourblind-safe hues and line styles, with legend outside on the right."
 adults = reduce(hcat, [sol[sp][:, 2] .* m.density[sp][2] .+ sol[sp][:, 3] .* m.density[sp][3]
                        for sp in species_names(fish)])
 rel = adults ./ sum(adults; dims = 2)
 yrs = [m.years; m.years[end] + 1]
 plot(yrs[2:end], rel[2:end, :]; label = permutedims(String.(species_names(fish))),
+     color = ["#0072B2" "#E69F00" "#009E73" "#CC79A7" "#56B4E9" "#D55E00" "#000000"],
+     ls = [:solid :dash :dot :dashdot :solid :dash :dot],
      xlabel = "Year", ylabel = "Relative abundance (stages 2 and 3)", lw = 2, legend = :outerright)
 ```
 
@@ -83,6 +87,8 @@ All 1134 values (54 years, 21 states) are identical to the last bit.
 Total biomass, the only thing the species share, stays below `K`:
 
 ```{julia}
+#| fig-cap: "Total seven-species fish community biomass across the Verde River hydrograph against carrying capacity K = 47,660 g."
+#| fig-alt: "Line plot of total fish biomass in grams across years remaining below a horizontal dashed carrying-capacity line at 47,660 g."
 plot(m.years, sol.pools[1:end-1, 1]; label = "total biomass", xlabel = "Year", ylabel = "g", lw = 2)
 hline!([47660]; label = "K", ls = :dash)
 ```
@@ -114,6 +120,8 @@ Because the community is a composite, changing its membership is a matter of com
 different set of species. The natives without the non-natives:
 
 ```{julia}
+#| fig-cap: "Desert sucker (CACL) biomass trajectory in the full seven-species community versus a native-only community."
+#| fig-alt: "Line plot comparing desert sucker (CACL) biomass in grams across years in the full community versus with non-native fish removed, showing higher biomass without non-natives."
 natives = subcommunity(fish, :CACL, :GIRO, :CAIN)
 n0 = [p for p in m.n0 if p.first in (:CACL, :GIRO, :CAIN)]
 alone = project(natives, n0, m.envs)

@@ -168,11 +168,11 @@ end
 loop = with21(0.062)
 x = steps(loop, [0, 0, 4.0, 0, 0, 4], 2000)
 orbit = reduce(hcat, accumulate((n, _) -> advance(loop, n, nothing), 1:3000; init = x))
-scatter(orbit[3, :], orbit[6, :]; ms = 1, msw = 0, label = "", xlabel = "T. castaneum adults",
+scatter(orbit[3, :], orbit[6, :]; ms = 1.5, msw = 0, color = "#0072B2", label = "", xlabel = "T. castaneum adults",
         ylabel = "T. confusum adults", title = "c_el[2,1] = 0.062")
 ```
 
-![](21_flour_beetles_files/figure-commonmark/cell-8-output-1.svg)
+![Scatter plot of T. castaneum adult counts on the horizontal axis against T. confusum adult counts on the vertical axis over 3,000 steps after burn-in, showing points tracing a closed double-loop curve.](21_flour_beetles_files/figure-commonmark/cell-8-output-1.svg)
 
 At `c_el[2, 1] = 0.062` the adults of the two species circle a closed
 curve with two loops, the double loop of Desharnais et al.’s Fig. 2.
@@ -192,7 +192,7 @@ lost2 = abundance(ens, :confusum)[:, end] .== 0
 (both_persist = mean(.!lost1 .& .!lost2), castaneum_lost = mean(lost1), confusum_lost = mean(lost2))
 ```
 
-    (both_persist = 0.2975, castaneum_lost = 0.1545, confusum_lost = 0.548)
+    (both_persist = 0.304, castaneum_lost = 0.168, confusum_lost = 0.528)
 
 ## The bifurcations of Edmunds et al. (2003)
 
@@ -289,34 +289,49 @@ two = branch(0.032:-0.0001:0.028, [0.62, 16.68, 40.14, 3.05, 32.19, 67.78]; peri
 
 function diagram(k, name)
     total(n) = k == 1 ? sum(n[1:3]) : sum(n[4:6])
-    plt = plot(; xlabel = "c = ceL = cEl", ylabel = name, legend = false, ylims = (-5, 180))
+    show_leg = k == 2 ? :topright : false
+    plt = plot(; xlabel = "c = ceL = cEl", ylabel = name, legend = show_leg, ylims = (-5, 180))
     alone = k == 1 ? confusum_alone : castaneum_alone
     switch = k == 1 ? edges.CD : edges.AB
-    plot!(plt, [0.016, switch], fill(sum(alone), 2); ls = :dash, color = :black)
-    plot!(plt, [switch, 0.032], fill(sum(alone), 2); color = :black, lw = 2)
-    plot!(plt, [0.016, 0.032], [0, 0]; color = :gray)
+    plot!(plt, [0.016, switch], fill(sum(alone), 2); ls = :dash, color = :black, label = k == 2 ? "single-species (unstable)" : "")
+    plot!(plt, [switch, 0.032], fill(sum(alone), 2); color = :black, lw = 2, label = k == 2 ? "single-species (stable)" : "")
+    plot!(plt, [0.016, 0.032], [0, 0]; color = :gray, label = "")
+    first_stable, first_unstable = true, true
     for b in (A, sort(vcat(C, C2); by = x -> x.c), saddle)
         isempty(b) && continue
         for s in (true, false)
             pts = [x for x in b if x.stable == s]
-            isempty(pts) || scatter!(plt, [x.c for x in pts], [total(x.n) for x in pts];
-                                     ms = s ? 2.5 : 1.5, msw = 0, color = s ? :black : :gray)
+            if !isempty(pts)
+                lbl = ""
+                if k == 2 && s && first_stable
+                    lbl = "stable coexistence eq."
+                    first_stable = false
+                elseif k == 2 && !s && first_unstable
+                    lbl = "unstable coexistence eq."
+                    first_unstable = false
+                end
+                scatter!(plt, [x.c for x in pts], [total(x.n) for x in pts];
+                         ms = s ? 2.5 : 2.2, msw = s ? 0 : 0.8,
+                         marker = s ? :circle : :xcross,
+                         color = s ? :black : "#777777", label = lbl)
+            end
         end
     end
-    scatter!(plt, [x.c for x in two], [total(x.n) for x in two]; ms = 2.5, msw = 0, color = :firebrick)
-    scatter!(plt, [x.c for x in two], [total(x.next) for x in two]; ms = 2.5, msw = 0, color = :firebrick)
-    vline!(plt, collect(edges); color = :gray, ls = :dot)
+    scatter!(plt, [x.c for x in two], [total(x.n) for x in two]; ms = 2.8, msw = 0, marker = :diamond, color = "#D55E00",
+             label = k == 2 ? "stable two-cycle" : "")
+    scatter!(plt, [x.c for x in two], [total(x.next) for x in two]; ms = 2.8, msw = 0, marker = :diamond, color = "#D55E00", label = "")
+    vline!(plt, collect(edges); color = :gray, ls = :dot, label = "")
     return plt
 end
 plot(diagram(2, "T. castaneum (all stages)"), diagram(1, "T. confusum (all stages)"); layout = (2, 1), size = (700, 700))
 ```
 
-![](21_flour_beetles_files/figure-commonmark/cell-12-output-1.svg)
+![Two vertically stacked bifurcation diagrams against interspecific predation rate c from 0.016 to 0.032, with dotted vertical lines marking region boundaries A-B, B-C, C-D, and D-E. Stable coexistence equilibria appear as black circles, unstable equilibria as grey crosses, stable coexistence two-cycles as vermilion diamonds, and single-species equilibria as horizontal black lines (solid where stable, dashed where invasible), with a legend in the top panel.](21_flour_beetles_files/figure-commonmark/cell-12-output-1.svg)
 
-Black points are stable equilibria with both species, grey points
-unstable ones, red points the two values of the stable two-cycle, and
-the horizontal lines each species alone (solid where it resists
-invasion). The unstable two-cycles of the paper’s figure are not
+Black circles are stable equilibria with both species, grey crosses
+unstable ones, vermilion diamonds the two values of the stable
+two-cycle, and the horizontal lines each species alone (solid where it
+resists invasion). The unstable two-cycles of the paper’s figure are not
 followed. The picture is that of Edmunds et al.: the coexistence
 equilibrium of region A meets the *T. castaneum* state at the A-B
 boundary; a stable and an unstable coexistence equilibrium appear
@@ -382,20 +397,33 @@ function outcomes(c)
      end for a2 in counts, a1 in counts]
 end
 basins = [outcomes(c) for c in (0.028, 0.032)]
-plots = [heatmap(string.(Int.(counts)), string.(Int.(counts)), b; c = cgrad([:steelblue, :darkorange, :firebrick], 3; categorical = true),
-                 clims = (1, 3), colorbar = false, xlabel = "T. confusum adults at the start", ylabel = "T. castaneum adults at the start",
-                 title = "c = $c") for (b, c) in zip(basins, (0.028, 0.032))]
-plot(plots...; layout = (1, 2), size = (800, 360))
+cell_code = ("F", "C", "2")
+cell_fg = (:white, :black, :white)
+plots = map(zip(basins, (0.028, 0.032), (false, true))) do (b, c, show_cb)
+    p = heatmap(1:7, 1:7, b; c = cgrad(["#0072B2", "#E69F00", "#CC79A7"], 3; categorical = true),
+                clims = (0.5, 3.5), colorbar = show_cb,
+                colorbar_ticks = ([1, 2, 3], ["F: T. confusum", "C: T. castaneum", "2: Both (cycle)"]),
+                xticks = (1:7, string.(Int.(counts))), yticks = (1:7, string.(Int.(counts))),
+                xlabel = "T. confusum adults at the start", ylabel = "T. castaneum adults at the start",
+                title = "c = $c")
+    for row in 1:7, col in 1:7
+        v = b[row, col]
+        annotate!(p, col, row, text(cell_code[v], 9, cell_fg[v], :bold))
+    end
+    p
+end
+plot(plots...; layout = (1, 2), size = (860, 380))
 ```
 
-![](21_flour_beetles_files/figure-commonmark/cell-16-output-1.svg)
+![Two side-by-side 7x7 categorical heatmaps of initial T. confusum adults versus initial T. castaneum adults (powers of 2 from 2 to 128), with a labelled colourbar and single-character cell overlays (F in blue for T. confusum wins, C in orange for T. castaneum wins, 2 in purple for coexistence two-cycle). At c = 0.028 only F and C appear; at c = 0.032 a diagonal band of 2 cells separates the F and C basins.](21_flour_beetles_files/figure-commonmark/cell-16-output-1.svg)
 
-Blue: *T. confusum* wins; orange: *T. castaneum* wins; red: both persist
-(on the two-cycle). At `c = 0.028` (region D) *T. castaneum* wins unless
-*T. confusum* starts with several times as many adults; at `c = 0.032`
-(region E) a band of starts between the two, in which *T. confusum* has
-one to four times as many adults, leads to coexistence. The coexistence
-culture started with 32 *T. confusum* and 4 *T. castaneum* adults:
+Blue (`F`): *T. confusum* wins; orange (`C`): *T. castaneum* wins;
+purple (`2`): both persist (on the two-cycle). At `c = 0.028` (region D)
+*T. castaneum* wins unless *T. confusum* starts with several times as
+many adults; at `c = 0.032` (region E) a band of starts between the two,
+in which *T. confusum* has one to four times as many adults, leads to
+coexistence. The coexistence culture started with 32 *T. confusum* and 4
+*T. castaneum* adults:
 
 ``` julia
 [c => (x = steps(pair(c), [0, 0, 32.0, 0, 0, 4], 20000); sum(x[4:6]) < 1e-3 ? "T. castaneum lost" : "both persist")

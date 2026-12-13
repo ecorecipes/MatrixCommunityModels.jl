@@ -39,6 +39,8 @@ size `x` is about `1.3 x^1.5` cm tall. The time step is a year and numbers are c
 per m². The paper fits these functions to the tagged colonies:
 
 ```{julia}
+#| fig-cap: "Annual survival probability by colony height for healthy versus aspergillosis-infected sea fans."
+#| fig-alt: "Two-line plot of annual survival probability against colony height (1 to 100 cm) showing survival increasing with size and lower for infected fans."
 fan = sea_fan_stage()                          # colonies by size, in 100 cells
 x = meshpoints(fan)
 height(x) = 1.3 * x^1.5                        # cm
@@ -254,6 +256,8 @@ Fig. 5 has two such curves: one for the peak, and one for the risks of the endem
 which it uses to show that those risks cannot produce what was seen at the peak.
 
 ```{julia}
+#| fig-cap: "Modelled prevalence by colony height under peak and endemic infection risks compared with points read from Bruno et al. (2011)."
+#| fig-alt: "Line and scatter plot of infected share against sea fan height showing prevalence rising with size and tracking published peak and endemic points."
 function infected_by_size(result, phase)
     n = named(reef, result.state, phase)
     return (n[fan, :infected] ./ n[fan])[shown]
@@ -298,6 +302,8 @@ paper, the risk of the other fans is raised by 15%, and recruitment rises to its
 2003 as the paper's Appendix C describes:
 
 ```{julia}
+#| fig-cap: "Sea fan infection and resistance dynamics (1994–2008) with and without resistant fans versus observed prevalence from Bruno et al. (2011)."
+#| fig-alt: "Line and scatter plot of percentage infected and resistant sea fans from 1994 to 2008 showing epidemic decline as resistance spreads, closely matching published observations."
 before = named(reef, results.pre_epizootic.state, SEA_FAN_PHASES.pre_epizootic)[fan]     # fans by size before the epizootic
 n1994 = [0.85 .* before; zeros(100); 0.15 .* before]                                     # healthy, infected, resistant
 peak = SEA_FAN_PHASES.peak
@@ -402,6 +408,8 @@ maximum(abs, project(passed_among_fans(0.5), disturbed, fill(nothing, 30)).u - p
 Now change the risk of infection by a factor and project for 300 years:
 
 ```{julia}
+#| fig-cap: "300-year sea fan infection prevalence across relative infection risks under external, mixed, and internal transmission sources."
+#| fig-alt: "Three-line plot with markers plus published reference squares showing equilibrium infection percentage rising with relative risk, with steeper thresholds under internal transmission."
 scaled(factor) = merge(endemic, (small_fan_risk = factor * endemic.small_fan_risk, large_fan_risk = factor * endemic.large_fan_risk))
 function prevalence(sp, factor; years = 300)
     n = named(sp, project(sp, results.endemic.state, fill(scaled(factor), years)).u[end, :], endemic)

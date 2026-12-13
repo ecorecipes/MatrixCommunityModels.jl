@@ -176,12 +176,13 @@ n0 = vcat(annual_plant_state(:ceme, 1.0), annual_plant_state(:heco, 1000.0))
 sol = project(c, n0, fill(nothing, 300))
 seeds(sp) = vec(sum(sol[sp]; dims = 2))
 plot(sol.t, [seeds(:ceme) seeds(:heco)]; label = ["C. melitensis" "H. congesta"], yscale = :log10,
+     color = ["#0072B2" "#D55E00"], ls = [:solid :dash],
      xlabel = "year", ylabel = "seeds in the soil before germination", lw = 2, size = (700, 350))
 ```
 
     OpenCommunity(ceme, heco; pools = ceme_crowding, heco_crowding)
 
-![](29_annual_plants_files/figure-commonmark/cell-7-output-2.svg)
+![Line plot of seeds in the soil (logarithmic vertical axis) over 300 years for C. melitensis (blue solid line, rising from 1 seed to equilibrium) and H. congesta (orange dashed line, dipping slightly from 1,000 seeds and settling into stable coexistence).](29_annual_plants_files/figure-commonmark/cell-7-output-2.svg)
 
 Starting from one seed, the star thistle invades the tarweed and the two
 settle together. The equilibrium is where each species’ growth rate is
@@ -276,12 +277,15 @@ edge; all are exclusions or priority effects:
 ``` julia
 nd = [x.niche_difference for x in pairs]
 fr = [fitter(x) for x in pairs]
-colour = Dict(:coexistence => :forestgreen, :exclusion => :grey55, :priority_effect => :firebrick)
+colour = Dict(:coexistence => "#0072B2", :exclusion => "#888888", :priority_effect => "#D55E00")
+shape = Dict(:coexistence => :circle, :exclusion => :xcross, :priority_effect => :diamond)
+msize = Dict(:coexistence => 5, :exclusion => 3.8, :priority_effect => 5)
 plt = plot(; xlabel = "stabilising niche difference 1 - ρ", ylabel = "fitness ratio (fitter / less fit)",
            yscale = :log10, legend = :topleft, size = (700, 450), xlims = (-1.6, 1))
 for o in (:exclusion, :priority_effect, :coexistence)
     k = [x.outcome === o for x in pairs]
-    scatter!(plt, nd[k], fr[k]; label = replace(String(o), "_" => " "), color = colour[o], ms = 4, msw = 0)
+    scatter!(plt, nd[k], fr[k]; label = replace(String(o), "_" => " "),
+             color = colour[o], marker = shape[o], ms = msize[o], msw = o === :exclusion ? 0.9 : 0)
 end
 d = range(-1.6, 0.995; length = 400)
 plot!(plt, d, 1 ./ (1 .- d); color = :black, label = "κ = 1/ρ")
@@ -289,7 +293,7 @@ plot!(plt, d[d .<= 0], (1 .- d[d .<= 0]); color = :black, ls = :dash, label = "�
 plt
 ```
 
-![](29_annual_plants_files/figure-commonmark/cell-11-output-1.svg)
+![Scatter plot of stabilising niche difference on the horizontal axis (-1.6 to 1) against logarithmic fitness ratio on the vertical axis for 153 species pairs. Outcomes are distinguished by both colour and marker shape: coexistence as blue circles below the solid kappa = 1/rho boundary, priority effects as orange diamonds below the dashed kappa = rho boundary for negative niche differences, and competitive exclusion as grey crosses above the boundaries.](29_annual_plants_files/figure-commonmark/cell-11-output-1.svg)
 
 Godoy et al. print three summaries of this analysis, and none is
 reproduced from the deposited data. They find 12 of the 153 pairs

@@ -60,6 +60,8 @@ N = ref[:, 5:34]
 Thirty states over 250 years agree to within a few parts in 10^16.
 
 ```{julia}
+#| fig-cap: "Stage-6 mature abundance (log10 scale) of the five riparian plant guilds across the Yampa River hydrograph."
+#| fig-alt: "Multi-line plot of log10(stage-6 individuals + 1) across years for the five riparian guilds showing differential responses to flood and drought sequences."
 guilds = species_names(m.community)
 mature = reduce(hcat, [sol[g][:, 6] for g in guilds])
 plot(sol.t, log10.(mature .+ 1); label = permutedims(String.(guilds)), xlabel = "Year",
@@ -94,6 +96,8 @@ pool_names(c.community)
 ```
 
 ```{julia}
+#| fig-cap: "Mature meadow and sagebrush trajectories under the original published matrices versus the corrected survival rows."
+#| fig-alt: "Four-line plot comparing log10(stage-6 individuals + 1) over years for meadow and sagebrush under original (solid) and corrected (dashed) parameterisations."
 corr = project(c.community, c.n0, c.envs[drawn])
 plot(sol.t, log10.([sol[:M][:, 6] corr[:M][:, 6] sol[:S][:, 6] corr[:S][:, 6]] .+ 1);
      label = ["meadow, original" "meadow, corrected" "sagebrush, original" "sagebrush, corrected"],
@@ -112,6 +116,8 @@ mean number of stage-6 individuals of each guild after a 100-year burn-in. This 
 single random sequence per regime, for illustration.
 
 ```{julia}
+#| fig-cap: "Mean stage-6 abundance (log10 scale) of each riparian guild under natural flows versus rare floods."
+#| fig-alt: "Grouped bar chart comparing log10(mean stage-6 individuals + 1) across the five riparian guilds under natural flow versus rare-flood regimes."
 rng = Xoshiro(1)
 floods = [e for e in c.envs if e.flood == 1]
 others = [e for e in c.envs if e.flood == 0]

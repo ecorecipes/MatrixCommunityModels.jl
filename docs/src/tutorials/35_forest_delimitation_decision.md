@@ -70,9 +70,9 @@ survey are **illustrative**. Outcomes are measured in **stand basal area
 
 Vignette 15 showed that on 700 mesh cells each, three species have 2,190
 states. On 80 mesh cells with kernel tabulation (`tabulate = 0:4:60`),
-the three-species stand reproduces the 700-cell stand basal area to
-within ~2% while running fast enough for hundreds of stochastic decision
-trajectories. We verify that accuracy directly first:
+the IPM runs fast enough for hundreds of stochastic decision
+trajectories. We first check its 40-year basal-area accuracy on Norway
+spruce alone against a 700-cell reference mesh:
 
 ``` julia
 const CELLS = 80
@@ -99,18 +99,23 @@ ba700 = final_basal_area(s700, :spruce)
 
     40-yr spruce basal area: 80-cell tabulated = 32.44 m²/ha vs 700-cell = 31.56 m²/ha (rel diff 2.79%)
 
+For spruce alone over 40 years, the 80-cell tabulated mesh reproduces
+the 700-cell reference within 2.79% (32.44 vs 31.56 m²/ha).
+
 Now we build the mixed spruce–fir–beech stand (initial basal areas 18
 m²/ha spruce, 6 m²/ha fir, 6 m²/ha beech = 30 m²/ha total) projected
-over 25 years. Three uncertain parameters govern the stand:
+over 25 years. Three uncertain ecological parameters govern stand
+dynamics (plus a fourth parameter, `detection_prob`, drawn for the
+sentinel-tree delimitation survey below):
 
-- `pathogen_rate` $\in [0, 0.22]$: annual additional mortality rate
-  hitting spruce trees during the outbreak window (years 2–12),
-  representing pathogen/bark-beetle attack severity;
+- `pathogen_rate` $\in [0.03, 0.36]$: annual additional mortality rate
+  hitting spruce trees across the 25-year projection when an outbreak
+  occurs, representing pathogen/bark-beetle attack severity;
 - `wai_shift` $\in [-0.30, +0.10]$: climatic water-availability shift
   relative to `FOREST_CLIMATE.wai`;
 - `outbreak_prob` $\in [0.05, 0.95]$: latent stand-level infestation
   intensity (which also drives sentinel-tree detection in our
-  delimitation survey!).
+  delimitation survey).
 
 Environmental stochasticity (year-to-year windthrow / bark-beetle flare
 pulses drawn via `rng`) is injected inside a lightweight
@@ -288,6 +293,17 @@ end
       preemptive_thinning       gain =  -2.60 m²/ha  (SE = 0.14 m²/ha)
       resistant_underplanting   gain =  +0.55 m²/ha  (SE = 0.23 m²/ha)
 
+Common random numbers induce a very high pooled cross-action correlation
+(0.995), and between-draw parametric uncertainty accounts for 63.5% to
+67.3% of total variance across actions. Even with CRN pairing, however,
+the gains of the two leading silvicultural interventions over
+`:no_action` are modest relative to their standard errors:
+`:resistant_underplanting` gains +0.55 ± 0.23 m²/ha and
+`:sanitation_felling` gains +0.53 ± 0.34 m²/ha (statistically
+indistinguishable from each other, and `:sanitation_felling` is within
+1.6 SE of `:no_action`). Only `:preemptive_thinning` separates cleanly,
+losing -2.60 ± 0.14 m²/ha.
+
 ## Multi-attribute trade-offs (`ParetoFront`), tail risk (`CVaR`), and EVPPI
 
 ``` julia
@@ -316,12 +332,25 @@ end
 
     (meu = :resistant_underplanting, cvar20 = :sanitation_felling, minimax_regret = :resistant_underplanting)
 
+Only `:sanitation_felling` and `:resistant_underplanting` lie on the
+two-attribute Pareto frontier (sanitation_felling,
+resistant_underplanting): `:sanitation_felling` achieves the highest
+mean total basal area (33.46 m²/ha) and best worst-20% tail protection
+(`CVaR20 =` 35.99 m²/ha, winning `CVaR(0.20)`), whereas
+`:resistant_underplanting` achieves the highest non-host basal area
+(22.65 m²/ha) and edges out `:sanitation_felling` on mean resilient
+basal area (39.71 vs 39.69 m²/ha), winning both `MaxExpectedUtility` and
+`MinimaxRegret`. Both `:no_action` and `:preemptive_thinning` are
+Pareto-dominated.
+
 ``` julia
 tot_evpi = evpi(prob_res, SampleAverage())
 @printf("EVPI (resilient basal area): %.3f m²/ha (SE = %.3f)\n",
         tot_evpi.value, tot_evpi.standard_error)
+evppi_map = Dict{Symbol, Any}()
 for par in (:outbreak_prob, :pathogen_rate, :wai_shift)
     est = evppi(prob_res, par, SplineRegression())
+    evppi_map[par] = est
     @printf("  EVPPI(%-14s) = %.3f m²/ha (SE = %.3f)\n",
             par, est.value, est.standard_error)
 end
@@ -331,6 +360,13 @@ end
       EVPPI(outbreak_prob ) = 1.048 m²/ha (SE = 0.123)
       EVPPI(pathogen_rate ) = 0.290 m²/ha (SE = 0.139)
       EVPPI(wai_shift     ) = 0.000 m²/ha (SE = 0.000)
+
+Resolving all parameter uncertainty before acting is worth 1.308 ± 0.093
+m²/ha of resilient basal area equivalent. Most of that value (80%) comes
+from `outbreak_prob` (`EVPPI =` 1.048 ± 0.123 m²/ha), with a smaller
+contribution from `pathogen_rate` (0.290 ± 0.139 m²/ha) and zero from
+`wai_shift` (0.000 m²/ha). Knowing whether a stand is infested therefore
+drives almost the entire value of information.
 
 ## Sentinel-tree delimitation survey EVSI (`OccupancyStudy` & `ImportanceSampling`)
 
@@ -376,14 +412,14 @@ opt = optimal_sample_size(curve)
     Optimal sentinel delimitation design: n* = 15 plots (ENBS = 5.82 m²/ha across 10 stands)
 
 ``` julia
-p1 = plot(site_counts, [e.value for e in evsi_is]; lw = 2.5, marker = :circle,
+p1 = plot(site_counts, [e.value for e in evsi_is]; lw = 2.5, marker = :circle, color = "#0072B2",
           label = "Delimitation EVSI (per stand)",
           xlabel = "Sentinel spruce plots inspected (n)",
           ylabel = "EVSI (m²/ha resilient BA)",
           title = "Sentinel-tree delimitation EVSI")
 hline!(p1, [tot_evpi.value]; ls = :dash, color = :grey, label = "EVPI ceiling")
 
-p2 = plot(site_counts, [r.enbs for r in curve]; lw = 2.5, marker = :square, color = :forestgreen,
+p2 = plot(site_counts, [r.enbs for r in curve]; lw = 2.5, marker = :square, color = "#009E73",
           label = "District ENBS (10 stands)",
           xlabel = "Sentinel spruce plots inspected (n)",
           ylabel = "ENBS (m²/ha equivalent)",
@@ -393,18 +429,34 @@ plot(p1, p2; layout = (1, 2), size = (920, 380),
      left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 ```
 
-![](35_forest_delimitation_decision_files/figure-commonmark/cell-11-output-1.svg)
+![Two side-by-side line charts over sentinel plot counts from 4 to 60. The left panel shows per-stand EVSI rising from 0.64 to about 1.06 m²/ha toward a dashed grey EVPI ceiling at 1.31 m²/ha, with a noisy dip at n = 40. The right panel shows 10-stand district ENBS peaking near 5.82 m²/ha at n = 15 plots before declining below zero at n = 60.](35_forest_delimitation_decision_files/figure-commonmark/cell-11-output-1.svg)
+
+Per-stand EVSI rises from 0.638 m²/ha at `n = 4` plots to 0.907 m²/ha at
+`n = 15`, where the 10-stand district ENBS peaks at 5.82 m²/ha (`n* =`
+15 plots; `max k̂ =` 0.67, `min ESS =` 12.6). However, the PSIS
+diagnostics warn that importance sampling over `S = 120` prior draws
+becomes unreliable for larger surveys: at `n = 25` to `60`, `max k̂`
+climbs from 1.87 to 2.84 (well above the `0.7` reliability threshold)
+and `min ESS` collapses to 1.4 draws, producing the noisy dip at
+`n = 40`. The reported `n* =` 15 optimum should therefore be treated as
+provisional until confirmed with a larger prior sample or exact
+posterior updating.
 
 ## Summary
 
 - The live three-species `forest_tree` IPM (`matreex` 0.4.0) integrates
   directly with `DecisionAnalysis.jl` via a lightweight adapter using
-  kernel tabulation (`tabulate`), preserving stand basal area within ~2%
-  of the 700-cell mesh while enabling replicated stochastic runs.
-- Common random numbers (`crn_correlation`, `variance_components`,
-  `expected_gain_estimates`) sharply isolate intervention gains over
-  `:no_action` despite stochastic outbreak onset and windthrow noise.
-- `OccupancyStudy` + `ImportanceSampling` EVSI (with PSIS $\hat{k}$
-  diagnostics) and `enbs_curve` identify how many sentinel spruce plots
-  repay their effort before committing a mixed stand to pre-emptive
-  sanitation felling or resistant underplanting.
+  kernel tabulation (`tabulate`); on Norway spruce alone over 40 years,
+  the 80-cell tabulated mesh differs from the 700-cell reference by
+  2.79% while running fast enough for replicated stochastic runs.
+- Common random numbers (`crn_correlation =` 0.995) reduce paired
+  simulation noise, yet the estimated resilient-BA gains of
+  `:sanitation_felling` (+0.53 ± 0.34 m²/ha) and
+  `:resistant_underplanting` (+0.55 ± 0.23 m²/ha) over `:no_action`
+  remain modest relative to their Monte Carlo standard errors (while
+  `:preemptive_thinning` clearly loses -2.60 ± 0.14 m²/ha).
+- `OccupancyStudy` + `ImportanceSampling` EVSI and `enbs_curve` point to
+  a provisional peak at `n* =` 15 sentinel plots (`ENBS =` 5.82 m²/ha
+  across 10 stands, `max k̂ =` 0.67), while PSIS diagnostics flag severe
+  importance-weight degeneracy at larger sample sizes (`max k̂` up to
+  2.84, `min ESS` down to 1.4 at `n = 60`).

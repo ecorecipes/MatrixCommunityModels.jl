@@ -114,13 +114,13 @@ light = ManagedCommunity(managed; action = (; remove = (:prey, :adult) => 0.2))
 run = project(light; rng = Xoshiro(1))
 ```
 
-    ManagedTrajectory(20 steps, 4 states; removed 476.0, added 0.0)
+    ManagedTrajectory(20 steps, 4 states; removed 491.0, added 0.0)
 
 ``` julia
 tally(run)
 ```
 
-    (harvested = 476.0, prey = 203.0, predators = 41.0, culled = 0.0, collapsed = false)
+    (harvested = 491.0, prey = 171.0, predators = 50.0, culled = 0.0, collapsed = false)
 
 The menu has no harvest, which is the baseline; a share of the adults or
 of the juveniles; a quota of juveniles; and the best share of juveniles
@@ -222,15 +222,15 @@ end
 
     action                     harvested   and stock
     none                         0 ± 0       0 ± 0  
-    share_adults_20            480 ± 8     373 ± 8  
-    share_adults_40            536 ± 11    323 ± 11 
-    share_juveniles_20         456 ± 6     411 ± 6  
-    share_juveniles_40         868 ± 14    758 ± 14 
-    share_juveniles_60        1068 ± 21    873 ± 21 
-    share_juveniles_80         864 ± 20    593 ± 19 
-    quota_juveniles_40         642 ± 7     523 ± 8  
-    quota_juveniles_60         750 ± 12    570 ± 14 
-    share_juveniles_60_cull   1359 ± 26   1196 ± 27 
+    share_adults_20            481 ± 8     375 ± 8  
+    share_adults_40            537 ± 11    325 ± 11 
+    share_juveniles_20         456 ± 6     412 ± 6  
+    share_juveniles_40         870 ± 14    762 ± 14 
+    share_juveniles_60        1071 ± 22    877 ± 21 
+    share_juveniles_80         862 ± 20    591 ± 18 
+    quota_juveniles_40         643 ± 7     524 ± 8  
+    quota_juveniles_60         751 ± 12    572 ± 14 
+    share_juveniles_60_cull   1358 ± 26   1197 ± 27 
 
 ``` julia
 @printf("%-24s %10s %10s %10s\n", "action", "prey left", "predators", "collapsed")
@@ -240,15 +240,15 @@ end
 ```
 
     action                    prey left  predators  collapsed
-    none                            290         43       0.00
-    share_adults_20                 183         35       0.02
-    share_adults_40                  78         22       0.21
-    share_juveniles_20              246         32       0.00
-    share_juveniles_40              181         22       0.03
-    share_juveniles_60               96         13       0.17
-    share_juveniles_80               19          9       0.60
+    none                            290         42       0.00
+    share_adults_20                 184         36       0.02
+    share_adults_40                  79         21       0.21
+    share_juveniles_20              246         32       0.01
+    share_juveniles_40              182         22       0.03
+    share_juveniles_60               96         14       0.17
+    share_juveniles_80               19          9       0.59
     quota_juveniles_40              171         25       0.38
-    quota_juveniles_60              110         19       0.61
+    quota_juveniles_60              111         19       0.61
     share_juveniles_60_cull         128          1       0.10
 
 The first table holds expected gains over no harvest, which takes
@@ -267,7 +267,7 @@ e = expected_utility_estimates(all_actions)[findfirst(==(:share_juveniles_60), l
  correlation_of_noise_between_actions = round(crn_correlation(table, harvest_and_stock); digits = 2))
 ```
 
-    (expected_harvest_and_stock = 1163.5, error_draws_as_a_sample = 24.1, error_simulation_only = 2.1, correlation_of_noise_between_actions = 0.25)
+    (expected_harvest_and_stock = 1167.3, error_draws_as_a_sample = 24.3, error_simulation_only = 2.2, correlation_of_noise_between_actions = 0.28)
 
 At a share of 20% the two stages yield about the same, and taking
 juveniles leaves more prey. Raising the share of adults to 40% adds
@@ -313,7 +313,7 @@ end
 
     rule                               harvested and stock  harvested           
     greatest expected value            share_juveniles_60   share_juveniles_60  
-    maximin over the draws             quota_juveniles_40   quota_juveniles_40  
+    maximin over the draws             share_adults_40      share_adults_40     
     mean of the worst fifth of draws   share_juveniles_40   share_juveniles_40  
     minimax regret over the draws      share_juveniles_60   share_juveniles_60  
 
@@ -325,14 +325,15 @@ unique(first_choice(decide(all_actions, rule)) for (_, rule) in rules)     # wit
      :share_juveniles_60_cull
 
 By expected value the choice is 60% of the juveniles each year, under
-either utility. That action ends with fewer than ten prey in about one
-run in six. The mean of the worst fifth of the draws prefers the lighter
-share of 40%, whose runs seldom collapse. Maximin looks only at the
-worst draw of each action and picks the small quota. A rule that looks
-at the worst draw, or at regret draw by draw, depends on which draws
-were sampled, and DecisionAnalysis.jl flags its result as such; minimax
-regret also depends on the menu. With the cull allowed, every rule takes
-it.
+either utility. That action ends with fewer than ten prey in about 17%
+of runs (roughly one run in six). The mean of the worst fifth of the
+draws prefers the lighter share of 40%, whose runs seldom collapse (3%).
+Maximin looks only at the worst single draw of each action and picks
+:share_adults_40, even though that action collapses in 21% of runs
+overall. A rule that looks at the worst draw, or at regret draw by draw,
+depends on which draws were sampled, and DecisionAnalysis.jl flags its
+result as such; minimax regret also depends on the menu. With the cull
+allowed, every rule takes it.
 
 How often is each action the best, draw by draw?
 
@@ -342,13 +343,14 @@ best = [argmax([problem.feasible[a] ? Q[a, d] : -Inf for a in eachindex(labels)]
 [labels[a] => count(==(a), best) for a in eachindex(labels) if count(==(a), best) > 0]
 ```
 
-    6-element Vector{Pair{Symbol, Int64}}:
-     :share_juveniles_20 => 20
-     :share_juveniles_40 => 424
-     :share_juveniles_60 => 462
-     :share_juveniles_80 => 36
-     :quota_juveniles_40 => 32
-     :quota_juveniles_60 => 26
+    7-element Vector{Pair{Symbol, Int64}}:
+        :share_adults_40 => 1
+     :share_juveniles_20 => 25
+     :share_juveniles_40 => 422
+     :share_juveniles_60 => 469
+     :share_juveniles_80 => 33
+     :quota_juveniles_40 => 18
+     :quota_juveniles_60 => 32
 
 No single action is best everywhere, which is what gives information a
 value.
@@ -365,7 +367,7 @@ left), and both are estimates with standard errors.
 whole = evpi(problem, SampleAverage(); noise_correlation = crn_correlation(table, harvest_and_stock))
 ```
 
-    VOIEstimate(evpi by SampleAverage: 55.6984 ± 2.86957 (standard error); act-now bias 0.0, cell-noise bias 8.66268)
+    VOIEstimate(evpi by SampleAverage: 55.8286 ± 2.80253 (standard error); act-now bias 0.0, cell-noise bias 8.31215)
 
 ``` julia
 partial = [name => evppi(problem, name) for name in keys(draws)]
@@ -377,11 +379,11 @@ end
 ```
 
     rate                EVPPI     s.e.
-    prey_survival        20.5      3.8
-    predation             0.8      0.6
-    prey_fecundity        0.8      0.6
-    prey_crowding        -0.0      0.0
-    all four (EVPI)      55.7      2.9
+    prey_survival        20.2      3.1
+    predation             1.2      0.5
+    prey_fecundity        0.6      0.5
+    prey_crowding         0.0      0.0
+    all four (EVPI)      55.8      2.8
 
 ``` julia
 best_now = first_choice(decide(problem, MaxExpectedUtility()))
@@ -390,18 +392,18 @@ gain_now = Float64(expected_gain_estimates(problem)[findfirst(==(best_now), feas
  evpi_as_share_of_it = round(Float64(whole.value) / gain_now; digits = 3))
 ```
 
-    (act_now = :share_juveniles_60, expected_gain_over_no_harvest = 873.0, evpi_as_share_of_it = 0.064)
+    (act_now = :share_juveniles_60, expected_gain_over_no_harvest = 877.0, evpi_as_share_of_it = 0.064)
 
-Knowing all four rates would be worth about 56 animals over the twenty
-years, some 6% of what the best action gains over no harvest. (The
+Knowing all four rates would be worth about 55.8 animals over the twenty
+years, some 6.4% of what the best action gains over no harvest. (The
 estimate also reports the selection bias that simulation noise puts into
-its perfect-information term, about 9 animals upwards.) Nearly all of
+its perfect-information term, about 8.3 animals upwards.) Nearly all of
 what a single rate can give comes from the adult survival of the prey,
-about 20 animals. Each of the other three is worth less than one animal
-by itself. A rate can matter a great deal to the size of the harvest and
-still be worth little to know, if no value of it within the prior would
-change the choice. The four EVPPIs do not add up to the EVPI: much of
-the value lies in knowing the rates together.
+about 20.2 animals. Each of the other three is worth less than one
+animal by itself. A rate can matter a great deal to the size of the
+harvest and still be worth little to know, if no value of it within the
+prior would change the choice. The four EVPPIs do not add up to the
+EVPI: much of the value lies in knowing the rates together.
 
 ``` julia
 x = draws.prey_survival
@@ -411,13 +413,14 @@ means = [mean(Q[a, [d for d in 1:N if band(x[d]) == b]]) for a in eachindex(labe
 plt = plot(; xlabel = "Adult survival of the prey (fifths of the draws)", ylabel = "Mean harvest plus stock",
            title = "Three shares of the juveniles (illustrative)", titlefontsize = 11, legend = :topleft)
 mid = [(edges[b] + edges[b + 1]) / 2 for b in 1:5]
-for a in (:share_juveniles_40, :share_juveniles_60, :share_juveniles_80)
-    plot!(plt, mid, means[findfirst(==(a), labels), :]; label = String(a), marker = :circle, lw = 2)
+styles = (("#0072B2", :solid, :circle), ("#D55E00", :dash, :square), ("#CC79A7", :dot, :diamond))
+for (a, (col, ls, mk)) in zip((:share_juveniles_40, :share_juveniles_60, :share_juveniles_80), styles)
+    plot!(plt, mid, means[findfirst(==(a), labels), :]; label = String(a), color = col, ls = ls, marker = mk, lw = 2)
 end
 plt
 ```
 
-![](30_harvest_decision_files/figure-commonmark/cell-21-output-1.svg)
+![Line plot of mean harvest plus terminal prey stock against five quintiles of adult prey survival for 40%, 60%, and 80% juvenile harvest shares, distinguished by colour, line style, and marker shape. The 40% share (blue solid circles) leads at low survival and crosses below the 60% share (orange dashed squares) near survival 0.55; the 80% share (purple dotted diamonds) stays lower until high survival.](30_harvest_decision_files/figure-commonmark/cell-21-output-1.svg)
 
 The lines of the 40% and 60% shares cross inside the prior: where the
 adults survive poorly the lighter share is better, and where they
@@ -452,29 +455,29 @@ end
 ```
 
      adults marked     EVSI     s.e. median effective sample size
-                10      1.4      0.6                          897
-                20      4.7      1.4                          781
-                50     10.2      2.0                          635
-               100     13.6      2.6                          516
-               200     16.4      3.0                          383
-               500     19.2      3.3                          247
+                10      1.6      0.6                          897
+                20      5.1      1.4                          781
+                50     10.9      1.9                          635
+               100     14.6      2.5                          516
+               200     17.4      3.0                          383
+               500     20.3      3.2                          247
 
 ``` julia
 survival_evppi = last(partial[1])
 plt = plot(sizes, [Float64(e.value) for e in studies]; yerror = [e.standard_error for e in studies], xscale = :log10,
-           marker = :circle, label = "EVSI of the study", xlabel = "Adults marked", ylabel = "Animals (harvested plus left)",
+           color = "#0072B2", marker = :circle, lw = 2, label = "EVSI of the study", xlabel = "Adults marked", ylabel = "Animals (harvested plus left)",
            title = "A survival study (illustrative)", titlefontsize = 11, legend = :topleft)
-hline!(plt, [Float64(survival_evppi.value)]; ls = :dash, label = "EVPPI of adult survival")
+hline!(plt, [Float64(survival_evppi.value)]; ls = :dash, color = "#D55E00", lw = 2, label = "EVPPI of adult survival")
 plt
 ```
 
-![](30_harvest_decision_files/figure-commonmark/cell-23-output-1.svg)
+![Line plot with vertical error bars showing EVSI in animals (harvested plus remaining stock) on a logarithmic axis of marked adults from 10 to 500. EVSI rises smoothly with sample size toward the dashed horizontal EVPPI ceiling for adult survival.](30_harvest_decision_files/figure-commonmark/cell-23-output-1.svg)
 
-Marking ten adults is worth about one animal, fifty about ten, and five
-hundred about nineteen, close to the EVPPI of adult survival. That is
-the ceiling: no study of survival alone can be worth more than knowing
-survival. The larger the study, the fewer draws carry the weight after
-reweighting (the effective sample size), and the less reliable the
+Marking ten adults is worth about 1.6 animals, fifty about 10.9, and
+five hundred about 20.3, close to the EVPPI of adult survival (20.2).
+That is the ceiling: no study of survival alone can be worth more than
+knowing survival. The larger the study, the fewer draws carry the weight
+after reweighting (the effective sample size), and the less reliable the
 estimate. No cost of marking is given, so no best size is chosen: the
 EVSI is the most, in animals harvested or left, that a study of that
 size could be worth giving up.

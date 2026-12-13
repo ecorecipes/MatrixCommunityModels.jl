@@ -91,6 +91,8 @@ is $W_a L^{W_b}$ g at the midpoint of the class (in the last class, half way bet
 lower bound and $L_\infty$).
 
 ```{julia}
+#| fig-cap: "Per-step length-class growth probability (left) and length–weight relationships (right) for representative North Sea fish species."
+#| fig-alt: "Two side-by-side line plots against fish length (cm) showing per-step growth fractions declining with length and logarithmic body weight rising steeply with length."
 shown = (:sprat, :herring, :whiting, :haddock, :cod)
 labels = Dict(zip(p.species, p.names))
 lengths(sp) = p.mid[1:p.fish[sp].classes]
@@ -117,6 +119,8 @@ the species of a diet matrix, and scaled to sum to one over all prey classes of 
 species: the *suitability*. Fish in the smallest length class eat nothing.
 
 ```{julia}
+#| fig-cap: "Binary predator–prey diet interaction matrix (NS_tau) across the 21 North Sea fish species."
+#| fig-alt: "21-by-21 binary heatmap of predators on the vertical axis and prey on the horizontal axis shaded blue where predation occurs and white where absent."
 order = sortperm(p.species; by = sp -> p.fish[sp].Linf)
 heatmap(Int.(LEMANS_NORTH_SEA.diet[order, order]); yflip = true, color = cgrad([:white, :steelblue]), colorbar = false,
         xticks = (1:21, p.names[order]), yticks = (1:21, p.names[order]), xrotation = 60, size = (650, 560),
@@ -129,6 +133,8 @@ whiting eat almost every species. A cod in its twentieth length class (about 92 
 class, of each species it eats, is:
 
 ```{julia}
+#| fig-cap: "Size-based prey suitability curves for a medium-sized Atlantic cod across prey lengths."
+#| fig-alt: "Multi-line plot with small markers showing unimodal suitability curves peaking at preferred prey lengths for a mid-sized cod."
 row = findfirst(==((:cod, 20)), p.predators)
 plot(; xlabel = "Prey length (cm)", ylabel = "Suitability", legend = :topright,
      title = "Prey of a cod of $(round(p.mid[20]; digits = 1)) cm")
@@ -196,6 +202,8 @@ fish in the class of midpoint $L$, shared among the species (its `get_N0`); the 
 is `lemans_state`. Run for 100 years without fishing:
 
 ```{julia}
+#| fig-cap: "100-year unfished biomass trajectories (log scale) for representative North Sea species compared with LeMaRns reference points."
+#| fig-alt: "Multi-line plot of biomass in tonnes (logarithmic vertical axis) over 100 years matching overlaid LeMaRns scatter points."
 ref_dir = joinpath(pkgdir(MatrixCommunityModels), "test", "reference")
 reference(file) = [split(l, ",") for l in readlines(joinpath(ref_dir, file))[2:end]]
 number(x) = parse(Float64, x)
@@ -248,6 +256,8 @@ ones are not, and the background mortality `M1` acts on roughly the largest quar
 each species' classes.
 
 ```{julia}
+#| fig-cap: "Annual predation mortality M2 (solid) versus background natural mortality (dotted) by length class at unfished year 100."
+#| fig-alt: "Multi-line plot of mortality per year against length (cm) showing high predation mortality on small fish falling sharply with body size."
 settled = unfished.u[end, :]
 M2 = lemans_predation(p, c, settled, (recruiting = false, effort = (;)))
 plot(; xlabel = "Length (cm)", ylabel = "Mortality per year", legend = :topright)
@@ -263,6 +273,8 @@ rises a little up to about 20 cm, where most species reach their largest numbers
 falls steeply beyond, where only the large predators remain:
 
 ```{julia}
+#| fig-cap: "Unfished North Sea community length spectrum (log–log scale) at year 100."
+#| fig-alt: "Log-log line plot of total fish abundance per length class declining roughly as a power law across fish length."
 spectrum(n) = [sum(j <= p.fish[sp].classes ? n[c.layout[sp]][j] : 0.0 for sp in names_in_order) for j in 1:32]
 plot(p.mid, spectrum(settled); xscale = :log10, yscale = :log10, marker = :circle, ms = 2, lw = 1.5,
      xlabel = "Length (cm)", ylabel = "Fish in the class", label = "unfished, year 100")
@@ -278,6 +290,8 @@ one fleet, with a logistic selectivity in length. The fishing mortality per year
 fleet's effort times the species' catchability.
 
 ```{julia}
+#| fig-cap: "Length-specific fishing catchability curves at effort 1 for representative species and fleets."
+#| fig-alt: "Multi-line plot with markers showing sigmoid or domed selectivity curves rising with length for each species and gear type."
 plot(; xlabel = "Length (cm)", ylabel = "Fishing mortality per year at effort 1", legend = :bottomright)
 for sp in (:sandeel, :herring, :plaice, :whiting, :cod)
     plot!(lengths(sp), p.fish[sp].catchability; marker = :circle, ms = 2,
@@ -291,6 +305,8 @@ at an effort of one, and, separately, with the otter trawl alone at an effort of
 comparison it is also run unfished for those 50 years.
 
 ```{julia}
+#| fig-cap: "Spawning stock biomass relative to unfished levels across all 21 North Sea species under all four fleets at effort 1 versus otter trawl at 1.5."
+#| fig-alt: "Horizontal dot plot of relative spawning stock biomass for 21 species comparing all-fleet fishing (circles) and otter-trawl-only fishing (diamonds) against a dashed 10% threshold line."
 fleet = (industrial = 1.0, otter = 1.0, beam = 1.0, pelagic = 1.0)
 fished = project(c, settled, lemans_environment(50; effort = fleet))
 otter = project(c, settled, lemans_environment(50; effort = (otter = 1.5,)))
@@ -326,6 +342,8 @@ large fish directly, and so does the large fish indicator, the share of the biom
 fish longer than 40 cm:
 
 ```{julia}
+#| fig-cap: "Community length spectra (log–log scale) comparing unfished, all-fleet effort 1, and otter-trawl 1.5 scenarios."
+#| fig-alt: "Three-line log-log plot of fish abundance per length class showing steep depletion of large fish (> 40 cm) under fishing."
 plot(p.mid, spectrum(left.u[end, :]); xscale = :log10, yscale = :log10, lw = 1.5, label = "unfished",
      xlabel = "Length (cm)", ylabel = "Fish in the class", ylims = (1, 1e11), legend = :bottomleft)
 plot!(p.mid, spectrum(fished.u[end, :]); lw = 1.5, label = "all fleets at effort 1")

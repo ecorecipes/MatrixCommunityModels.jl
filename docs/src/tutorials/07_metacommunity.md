@@ -186,7 +186,7 @@ plot(plot(isolated.t, log10.(adults(isolated) .+ 1); label = labels, title = "No
      legend = :bottomright)
 ```
 
-![](07_metacommunity_files/figure-commonmark/cell-7-output-1.svg)
+![Two side-by-side line plots of log10(adults + 1) over years for grass and shrub in patches A and B, contrasting isolated patches against coupled dynamics under 5% dispersal.](07_metacommunity_files/figure-commonmark/cell-7-output-1.svg)
 
 ``` julia
 late(sol) = round.(vec(mean(adults(sol)[801:end, :]; dims = 1)); digits = 1)
@@ -209,7 +209,7 @@ plot(ms, means; label = labels, xlabel = "Fraction of seed dispersing", ylabel =
      lw = 2, marker = :circle, ms = 3)
 ```
 
-![](07_metacommunity_files/figure-commonmark/cell-9-output-1.svg)
+![Four-line plot of mean adult abundance against seed dispersal fraction for grass and shrub in both patches, showing how dispersal alters regional persistence.](07_metacommunity_files/figure-commonmark/cell-9-output-1.svg)
 
 ## Reference
 

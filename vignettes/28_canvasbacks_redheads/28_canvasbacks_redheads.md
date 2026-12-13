@@ -43,10 +43,12 @@ $\omega$ of a yearling female relative to an older one, natural winter
 survival $S^W$, harvest probability $\kappa$ and natural summer survival
 $S^S$, one year of the authors’ code (`IPM_code.R`) is
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 N^{SY}_{F,t+1} &= \tfrac12 F_t\,(N^{ASY}_{F,t} + \omega N^{SY}_{F,t})\; S^W_{HY,F,t}\,(1-\kappa_{HY,F,t})\,\sqrt{S^S_{F,t+1}},\\
 N^{ASY}_{F,t+1} &= \sqrt{S^S_{F,t}}\; S^W_{AHY,F,t}\,(1-\kappa_{AHY,F,t})^{r}\,\sqrt{S^S_{F,t+1}}\;(N^{SY}_{F,t} + N^{ASY}_{F,t}),
-\end{aligned}$$
+\end{aligned}
+$$
 
 and the same for males, who receive the other half of the ducklings.
 Summer survival is split: half of it falls after the breeding survey and
@@ -213,7 +215,7 @@ end
 plot(figs...; layout = (1, 2), size = (900, 340))
 ```
 
-![](28_canvasbacks_redheads_files/figure-commonmark/cell-7-output-1.svg)
+![Two side-by-side time-series plots of breeding birds in millions from 1961 to 2020 showing shaded IPM posterior intervals, deterministic projections, and survey scatter points.](28_canvasbacks_redheads_files/figure-commonmark/cell-7-output-1.svg)
 
 To get the paper’s trajectories from this model, project each draw and
 average the results, as the test does for three draws. Only the means
@@ -395,7 +397,9 @@ projected numbers. Each species fills a pool of its breeding females
 (`canvasback_females`, `redhead_females`) and reads the other’s. Its
 fecundity is then multiplied by
 
-$$\exp\!\Big(\beta_N\,\frac{N_{F,t}-\bar N_{F,t}}{s_N} + \beta_{C/R}\,\frac{C_t/R_t-\bar C_t/\bar R_t}{s_{C/R}}\Big),$$
+$$
+\exp\!\Big(\beta_N\,\frac{N_{F,t}-\bar N_{F,t}}{s_N} + \beta_{C/R}\,\frac{C_t/R_t-\bar C_t/\bar R_t}{s_{C/R}}\Big),
+$$
 
 where $\bar N$, $\bar C$, $\bar R$ are the fit’s posterior-mean female
 numbers that year and $s$ the standard deviations by which the fit
@@ -444,7 +448,7 @@ end
 plot(figs...; layout = (1, 2), size = (900, 360))
 ```
 
-![](28_canvasbacks_redheads_files/figure-commonmark/cell-12-output-1.svg)
+![Two side-by-side log-scale multi-line plots comparing the fitted breeding trajectories (black) against counterfactual runs under altered feedback assumptions.](28_canvasbacks_redheads_files/figure-commonmark/cell-12-output-1.svg)
 
 Conspecific density dependence on its own is stabilising. It pulls the
 projection of the mean rates back onto the fit: 0.456 M canvasbacks and

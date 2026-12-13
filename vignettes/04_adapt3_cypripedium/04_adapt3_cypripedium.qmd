@@ -46,6 +46,8 @@ transition_names(system(m.community)[:candidum])
 ## Projection
 
 ```{julia}
+#| fig-cap: "Total abundance (log10 scale) of Cypripedium candidum and C. parviflorum over the multi-year stochastic projection."
+#| fig-alt: "Two-line plot of log10(individuals + 1) over years for C. candidum and C. parviflorum sharing a density pool."
 sol = project(m.community, m.n0, m.envs)
 totals = [sum(sol[:candidum]; dims = 2) sum(sol[:parviflorum]; dims = 2)]
 plot(sol.t, log10.(totals .+ 1); label = ["C. candidum" "C. parviflorum"], xlabel = "Year",
@@ -96,6 +98,8 @@ Because the weights are part of each species, the effect of an assumption can be
 changing it in one place. If dormant seed counted toward density:
 
 ```{julia}
+#| fig-cap: "Shared density pool trajectory when dormant seeds are excluded from versus included in crowding."
+#| fig-alt: "Two-line plot of log10(density + 1) over years comparing the community density pool with seeds excluded versus counted."
 ma = cypripedium_model(equivalence = false)
 sola = project(ma.community, ma.n0, ma.envs)
 plot(sol.t[1:end-1], log10.([sol.pools[1:end-1, 1] sola.pools[1:end-1, 1]] .+ 1);

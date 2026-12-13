@@ -85,7 +85,7 @@ adults(s) = stage_total(s, :honeybee, [:hive, :forager])
 plot(years, log10.(mites .+ 1); label = "mites", xlabel = "Year", ylabel = "log10(mites + 1)", lw = 2)
 ```
 
-![](11_varroa_and_dwv_files/figure-commonmark/cell-5-output-1.svg)
+![Line plot of log10(mites + 1) over years showing seasonal sawtooth waves superimposed on multi-year mite buildup.](11_varroa_and_dwv_files/figure-commonmark/cell-5-output-1.svg)
 
 ``` julia
 (growth_per_day = round(log(mites[211] / mites[151]) / 60; digits = 4), fold_in_first_year = round(mites[366] / 20; digits = 1))
@@ -208,7 +208,7 @@ plot(untreated.t ./ 365, [adults(untreated) infected(untreated) carriers(untreat
      label = ["adults" "infected as pupae" "carriers"], xlabel = "Year", ylabel = "Bees", lw = 2)
 ```
 
-![](11_varroa_and_dwv_files/figure-commonmark/cell-13-output-1.svg)
+![Three-line plot of bee numbers over years showing colony collapse as deformed wing virus infections overtake healthy adults.](11_varroa_and_dwv_files/figure-commonmark/cell-13-output-1.svg)
 
 For a year little happens. Carriers come first: by the second winter
 most bees carry the virus without harm. From the second autumn, when
@@ -249,7 +249,7 @@ plot(untreated.t ./ 365, [adults(untreated) adults(early) adults(late)];
      label = ["untreated" "treated days 200-240" "treated days 270-310"], xlabel = "Year", ylabel = "Adult bees", lw = 2)
 ```
 
-![](11_varroa_and_dwv_files/figure-commonmark/cell-15-output-1.svg)
+![Three-line plot of adult bee counts over years contrasting collapse in the untreated colony against survival under early and late autumn treatments.](11_varroa_and_dwv_files/figure-commonmark/cell-15-output-1.svg)
 
 ``` julia
 [(treatment = name, winter_5_adults = round(Int, adults(s)[winters[5]]), mites = round(Int, abundance(s, :varroa)[winters[5]]))
@@ -302,8 +302,9 @@ at once.
 
 ## References
 
-- Martin, S. J. (1998). *Ecological Modelling* 109, 267-281; (2001) *Journal of Applied Ecology* 38, 1082-1093.
-- Becher, M. A. et al. (2014). *Journal of Applied Ecology* 51, 470-482.
-- Genersch, E. et al. (2010). *Apidologie* 41, 332-352.
-- Harris, J. W. et al. (2003). *Environmental Entomology* 32, 1305-1312.
-- Schödl, I. et al. (2022). *Ecology and Evolution* 12, e9456.
+- Martin, S. J. (1998). *Ecological Modelling* 109, 267-281; (2001)
+  *Journal of Applied Ecology* 38, 1082-1093.
+- Becher, M. A. et al. (2014). *Journal of Applied Ecology* 51, 470-482.
+- Genersch, E. et al. (2010). *Apidologie* 41, 332-352.
+- Harris, J. W. et al. (2003). *Environmental Entomology* 32, 1305-1312.
+- Schödl, I. et al. (2022). *Ecology and Evolution* 12, e9456.

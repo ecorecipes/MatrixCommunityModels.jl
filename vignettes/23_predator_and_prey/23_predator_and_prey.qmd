@@ -120,6 +120,8 @@ juvenile and 150 adult prey at equilibrium: the values of its Appendix A script,
 `α7 = 1.75`, rather than those of Table 5 shown here.
 
 ```{julia}
+#| fig-cap: "100-year deterministic trajectories of juvenile and adult prey and predators for parameter sets 1 (left) and 2 (right)."
+#| fig-alt: "Two side-by-side four-line plots of stage abundances over 100 years comparing damped equilibrium dynamics in set 1 with sustained cycles in set 2."
 labels = ["juvenile prey" "adult prey" "juvenile predators" "adult predators"]
 p1 = plot(0:100, project_set(A, 100).u; label = labels, title = "set 1", xlabel = "Year", ylabel = "Number")
 p2 = plot(0:100, project_set(B, 100).u; label = "", title = "set 2", xlabel = "Year")
@@ -133,6 +135,8 @@ without it the interaction alone gives diverging oscillations (their Fig. A.2). 
 prey fecundity the fixed point gives way to sustained oscillations (their Fig. A.3).
 
 ```{julia}
+#| fig-cap: "Log-scale predator–prey trajectories without density dependence (left, 500 years) and under high prey fecundity α7 = 5 (right, years 100–200)."
+#| fig-alt: "Two side-by-side four-line plots of log abundances showing regular oscillations under α2 = α8 = 0 and chaotic/irregular fluctuations under α7 = 5."
 s0 = project_set(runs[6].second, 500)
 s1 = project_set(runs[4].second, 500)
 p3 = plot(0:500, log.(s0.u); label = "", title = "α2 = α8 = 0", xlabel = "Year", ylabel = "log number")
@@ -149,6 +153,8 @@ the other transitions are survival probabilities, this is what `project` does wi
 `rng`:
 
 ```{julia}
+#| fig-cap: "Median and quantile ribbons of stochastic prey and predator totals over 100 years for parameter sets 1 and 2."
+#| fig-alt: "Two side-by-side ribbon plots showing median trajectories and uncertainty bands for total prey and predator numbers across demographic-stochasticity replicates."
 function band(p; years = 100, replicates = 500)
     mm = predator_prey(p)
     ens = ensemble(mm.community, state_vector(mm.community, mm.n0...), fill(nothing, years); replicates, rng = Xoshiro(2019))

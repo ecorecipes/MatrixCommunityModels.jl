@@ -66,6 +66,8 @@ of spruce, the climate used in the introduction to matreex.
   other species.
 
 ```{julia}
+#| fig-cap: "Norway spruce vital rates by stem diameter and stand basal area: median annual growth (left), mortality (middle), and recruitment (right)."
+#| fig-alt: "Three side-by-side line plots showing spruce annual diameter growth declining with stand basal area, annual mortality U-shaped in diameter, and annual recruitment falling with crowding."
 d = 90:5:1200
 stands = [0.0, 20.0, 40.0]
 p1 = plot(d, [exp.(rates.log_increment.(d, b)) for b in stands]; lw = 2, xlabel = "Diameter (mm)",
@@ -147,6 +149,8 @@ that basal area. Its column for a tree of 300 mm is the chance of each diameter 
 later:
 
 ```{julia}
+#| fig-cap: "One-year diameter-growth kernel column for spruce across empty, 20 m²/ha, and 40 m²/ha stands."
+#| fig-alt: "Three-line plot with markers showing annual transition probability across diameter increments shifting left toward slower growth in denser stands."
 z = meshpoints(tree)
 tree_cells(sp, kind; cells = 700) = findall(in(stage_names(forest_stage(kind; cells))), stage_names(sp, kind))
 frozen(sp, kind, b; cells = 700) = community_matrix(sp, forest_stand(kind; cells, basal_area = b), nothing)
@@ -177,6 +181,8 @@ files in `test/reference` hold the same run in matreex, with its default setting
 (`test/reference/R/run_forest_reference.R`).
 
 ```{julia}
+#| fig-cap: "500-year Norway spruce monoculture basal area trajectory compared with matreex reference points."
+#| fig-alt: "Line plot of spruce basal area over 500 years closely matching overlaid matreex scatter points and converging to the dashed steady-state line."
 reference(file) = [split(l, ",") for l in readlines(joinpath(pkgdir(MatrixCommunityModels), "test", "reference", file))[2:end]]
 number(x) = x == "NA" ? NaN : parse(Float64, x)
 function matreex_run(run; file = "forest_runs_700.csv")      # basal areas of spruce, fir and beech every five years
@@ -240,6 +246,8 @@ The stands found this way do not move when stepped, and they hold the basal area
 matreex reaches by simulation, to within three parts in 100,000. The size distributions:
 
 ```{julia}
+#| fig-cap: "Equilibrium diameter distributions (log scale) for spruce, fir, and beech compared with matreex spruce points."
+#| fig-alt: "Multi-line plot of trees per hectare per cm diameter (log vertical axis) across stem diameter for spruce, fir, and beech with overlaid matreex spruce scatter points."
 plot(; xlabel = "Diameter (cm)", ylabel = "Trees per ha and cm of diameter", yscale = :log10, ylims = (0.05, 40), xlims = (9, 125))
 for kind in keys(trees)
     stage = forest_stage(kind)
@@ -259,6 +267,8 @@ forest = community(spruce, fir, beech)
 ```
 
 ```{julia}
+#| fig-cap: "400-year mixed spruce, fir, and beech basal area trajectories alongside total stand basal area and matreex reference points."
+#| fig-alt: "Multi-line plot of species and total basal area over 400 years showing close agreement between MatrixCommunityModels curves and overlaid matreex points."
 young = [forest_stand(:spruce); forest_stand(:fir); forest_stand(:beech)]        # 1 m²/ha of each
 together = project(forest, young, fill(nothing, 400))
 # the basal area a species holds is the pool total of that species on its own
@@ -355,6 +365,8 @@ A projection shows an invasion. Fir is added to the settled spruce stand as 0.1 
 hectare of small trees:
 
 ```{julia}
+#| fig-cap: "Spruce and silver fir basal area trajectories over 200 years following fir arrival into a spruce stand."
+#| fig-alt: "Two-line plot of basal area over 200 years showing fir expanding while spruce basal area declines slightly under shared stand crowding."
 arrival = project(community(spruce, fir), [settled.spruce; forest_stand(:fir; basal_area = 0.1)], fill(nothing, 200))
 plot(0:200, [held(arrival, :spruce) held(arrival, :fir)]; lw = 2, label = ["spruce" "fir"], xlabel = "Years after fir arrives",
      ylabel = "Basal area (m²/ha)", legend = :right)
@@ -378,6 +390,8 @@ hectare wide after 3000 years. This run uses 100 cells, and the reference for it
 finer numerical settings in matreex than its defaults (see below).
 
 ```{julia}
+#| fig-cap: "3,000-year Norway spruce stand basal area trajectory compared with long-run matreex reference output."
+#| fig-alt: "Line plot of spruce basal area over 3,000 years showing damped oscillations converging cleanly alongside matreex reference scatter points."
 unfelled = forest_tree(:spruce; cells = 100, harvest = 0.0)
 long = project(unfelled, forest_stand(:spruce; cells = 100), fill(nothing, 3000))
 ref0 = matreex_run("unharvested"; file = "forest_runs_100.csv")

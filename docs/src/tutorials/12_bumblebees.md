@@ -111,7 +111,7 @@ plot(day, [stage_total(sol, :bumblebee, :hibernating)[1:366] nests[1:366] stage_
      label = ["hibernating queens" "nests" "workers"], xlabel = "Day of first year", ylabel = "Number per km²", lw = 2)
 ```
 
-![](12_bumblebees_files/figure-commonmark/cell-5-output-1.svg)
+![Three-line plot over days 1 to 365 showing spring emergence of queens, summer growth of nests and workers, and autumn production of new hibernating queens.](12_bumblebees_files/figure-commonmark/cell-5-output-1.svg)
 
 ``` julia
 first_year = 1:365
@@ -142,7 +142,7 @@ plot(0:12, stage_total(long, :bumblebee, :hibernating)[start_of_year]; marker = 
      label = "hibernating queens on 1 January", xlabel = "Year", ylabel = "Number per km²")
 ```
 
-![](12_bumblebees_files/figure-commonmark/cell-7-output-1.svg)
+![Line plot with circular markers showing hibernating bumblebee queens per km² across 12 years settling toward a steady density.](12_bumblebees_files/figure-commonmark/cell-7-output-1.svg)
 
 ``` julia
 maximum(stage_total(long, :bumblebee, [:founding, :growing, :reproducing, :ending]))
@@ -180,8 +180,9 @@ every value with its source.
 
 ## References
 
-- Becher, M. A. et al. (2018). Bumble-BEEHAVE. *Journal of Applied Ecology* 55, 2790-2801.
+- Becher, M. A. et al. (2018). Bumble-BEEHAVE. *Journal of Applied
+  Ecology* 55, 2790-2801.
 - Cresswell, J. E. (2017). *Ecological Entomology* 42, 221-229.
 - Crone, E. E. & Williams, N. M. (2016). *Ecology Letters* 19, 460-468.
-- Banks, H. T. et al. (2017). *Ecological Modelling* 351, 14-23.
-- Knight, M. E. et al. (2005). *Molecular Ecology* 14, 1811-1820.
+- Banks, H. T. et al. (2017). *Ecological Modelling* 351, 14-23.
+- Knight, M. E. et al. (2005). *Molecular Ecology* 14, 1811-1820.

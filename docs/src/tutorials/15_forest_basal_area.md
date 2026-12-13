@@ -100,7 +100,7 @@ p3 = plot(own, [rates.recruits.(own, 0.0) rates.recruits.(own, 20.0)]; lw = 2, x
 plot(p1, p2, p3; layout = (1, 3), size = (950, 300), left_margin = 5Plots.mm, bottom_margin = 6Plots.mm)
 ```
 
-![](15_forest_basal_area_files/figure-commonmark/cell-4-output-1.svg)
+![Three side-by-side line plots showing spruce annual diameter growth declining with stand basal area, annual mortality U-shaped in diameter, and annual recruitment falling with crowding.](15_forest_basal_area_files/figure-commonmark/cell-4-output-1.svg)
 
 ``` julia
 for b in stands
@@ -197,7 +197,7 @@ plot(z[from:(from + 12)] .- z[from], [c[from:(from + 12)] for c in columns]; mar
      label = ["empty stand" "20 m²/ha" "40 m²/ha"])
 ```
 
-![](15_forest_basal_area_files/figure-commonmark/cell-7-output-1.svg)
+![Three-line plot with markers showing annual transition probability across diameter increments shifting left toward slower growth in denser stands.](15_forest_basal_area_files/figure-commonmark/cell-7-output-1.svg)
 
 ``` julia
 for (b, column) in zip(stands, columns)
@@ -237,7 +237,7 @@ scatter!(ref.years, ref.basal_area[:, 1]; ms = 2.5, label = "matreex")
 hline!([ref.settled[1]]; ls = :dash, color = :grey, label = "where matreex settles")
 ```
 
-![](15_forest_basal_area_files/figure-commonmark/cell-9-output-1.svg)
+![Line plot of spruce basal area over 500 years closely matching overlaid matreex scatter points and converging to the dashed steady-state line.](15_forest_basal_area_files/figure-commonmark/cell-9-output-1.svg)
 
 ``` julia
 apart = abs.(alone.pools[ref.years .+ 1, 1] ./ ref.basal_area[:, 1] .- 1)
@@ -305,7 +305,7 @@ theirs = [number(r[4]) for r in reference("forest_states_700.csv") if r[1] == "s
 scatter!(z[1:25:end] ./ 10, 10 .* theirs[1:25:end] ./ step_size(tree); ms = 2.5, color = 1, label = "spruce in matreex")
 ```
 
-![](15_forest_basal_area_files/figure-commonmark/cell-12-output-1.svg)
+![Multi-line plot of trees per hectare per cm diameter (log vertical axis) across stem diameter for spruce, fir, and beech with overlaid matreex spruce scatter points.](15_forest_basal_area_files/figure-commonmark/cell-12-output-1.svg)
 
 ## Three species, one pool
 
@@ -334,7 +334,7 @@ end
 plot!(0:399, together.pools[1:400, 1]; lw = 1, ls = :dash, color = :black, label = "all three")
 ```
 
-![](15_forest_basal_area_files/figure-commonmark/cell-14-output-1.svg)
+![Multi-line plot of species and total basal area over 400 years showing close agreement between MatrixCommunityModels curves and overlaid matreex points.](15_forest_basal_area_files/figure-commonmark/cell-14-output-1.svg)
 
 ``` julia
 for (j, kind) in enumerate(keys(trees))
@@ -449,7 +449,7 @@ plot(0:200, [held(arrival, :spruce) held(arrival, :fir)]; lw = 2, label = ["spru
      ylabel = "Basal area (m²/ha)", legend = :right)
 ```
 
-![](15_forest_basal_area_files/figure-commonmark/cell-20-output-1.svg)
+![Two-line plot of basal area over 200 years showing fir expanding while spruce basal area declines slightly under shared stand crowding.](15_forest_basal_area_files/figure-commonmark/cell-20-output-1.svg)
 
 ``` julia
 fir_held = held(arrival, :fir)
@@ -480,7 +480,7 @@ plot(0:2999, long.pools[1:3000, 1]; lw = 1.5, label = "this package", xlabel = "
 scatter!(ref0.years[1:5:end], ref0.basal_area[1:5:end, 1]; ms = 2, label = "matreex")
 ```
 
-![](15_forest_basal_area_files/figure-commonmark/cell-22-output-1.svg)
+![Line plot of spruce basal area over 3,000 years showing damped oscillations converging cleanly alongside matreex reference scatter points.](15_forest_basal_area_files/figure-commonmark/cell-22-output-1.svg)
 
 ``` julia
 (largest_relative_difference = maximum(abs.(long.pools[ref0.years .+ 1, 1] ./ ref0.basal_area[:, 1] .- 1)),
@@ -504,10 +504,10 @@ end
 ```
 
     cells   states   ms per step   settled basal area: spruce     fir   beech
-      100      114           0.3                        37.51   43.96   40.51
-      200      214           0.9                        36.90   43.36   44.32
-      350      364           2.8                        36.69   42.76   43.53
-      700      714          10.9                        36.67   42.60   42.55
+      100      114           0.1                        37.51   43.96   40.51
+      200      214           0.5                        36.90   43.36   44.32
+      350      364           1.4                        36.69   42.76   43.53
+      700      714           6.0                        36.67   42.60   42.55
 
 The time is for one year of spruce alone, on the machine that rendered
 this page; the three species together take three times as long. Almost

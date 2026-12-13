@@ -180,22 +180,24 @@ function recovery(reef; reading = :calibrated, steps = 6)
 end
 z = meshpoints(coral_stage())
 area = 10 .^ z .- 1
+genus_colours = ("#0072B2", "#E69F00", "#CC79A7")
+genus_styles = (:solid, :dash, :dot)
 panels = map(reefs) do r
     c, sol = recovery(r)
     p = plot(; xscale = :log10, xlims = (0.1, 1e5), ylims = (0, 60), title = uppercase(String(r)), legend = r === :lter1 ? :topleft : false,
              xlabel = r in (:lter4, :lter5) ? "Colony area (cm²)" : "", ylabel = r in (:lter1, :lter4) ? "Colonies per 10 m² per cell" : "")
     stacked = zeros(length(z))
-    for (t, colour) in zip(taxa, (:blue, :red, :green))
+    for (t, colour, ls) in zip(taxa, genus_colours, genus_styles)
         lower = copy(stacked)
         stacked .+= sol[t][5, :]
-        plot!(p, area[2:end], stacked[2:end]; fillrange = lower[2:end], color = colour, alpha = 0.7, lw = 0, label = label[t])
+        plot!(p, area[2:end], stacked[2:end]; fillrange = lower[2:end], color = colour, fillalpha = 0.65, lw = 1.2, ls = ls, label = label[t])
     end
     p
 end
 plot(panels...; layout = (2, 2), size = (800, 560))
 ```
 
-![](19_corals_moorea_files/figure-commonmark/cell-6-output-1.svg)
+![Four-panel (2x2) stacked area plot across reefs LTER 1, LTER 2, LTER 4, and LTER 5 with colony area on a logarithmic horizontal axis and colonies per 10 m² per cell on the vertical axis. Stacked bands for Acropora (blue, solid border), Pocillopora (orange, dashed border), and Porites (purple, dotted border) show Pocillopora dominating all four reefs with distinct annual recruitment cohorts.](19_corals_moorea_files/figure-commonmark/cell-6-output-1.svg)
 
 These are the predicted assemblages of 2013, drawn as in Fig. 3a-d of
 the paper: colonies in each mesh cell, stacked by genus. *Pocillopora*
@@ -457,13 +459,14 @@ for r in reefs
     c, a, b = updated(r)
     for (state, title) in ((a.u[end, :], "predicted 2015"), (observed(r, 2015), "observed 2015"), (b.u[end, :], "projected 2020"))
         s = species_states(c, state)
-        p = plot(; xscale = :log10, xlims = (0.1, 1e5), legend = false, titlefontsize = 9,
+        show_leg = (r === :lter1 && title == "predicted 2015") ? :topleft : false
+        p = plot(; xscale = :log10, xlims = (0.1, 1e5), legend = show_leg, titlefontsize = 9,
                  title = "$(uppercase(String(r))), $title", xlabel = r === :lter5 ? "Colony area (cm²)" : "")
         stacked = zeros(length(z))
-        for (t, colour) in zip(taxa, (:blue, :red, :green))
+        for (t, colour, ls) in zip(taxa, genus_colours, genus_styles)
             lower = copy(stacked)
             stacked .+= s[t]
-            plot!(p, area[2:end], stacked[2:end]; fillrange = lower[2:end], color = colour, alpha = 0.7, lw = 0)
+            plot!(p, area[2:end], stacked[2:end]; fillrange = lower[2:end], color = colour, fillalpha = 0.65, lw = 1.2, ls = ls, label = label[t])
         end
         push!(panels, p)
     end
@@ -471,15 +474,15 @@ end
 plot(panels...; layout = (4, 3), size = (900, 900))
 ```
 
-![](19_corals_moorea_files/figure-commonmark/cell-13-output-1.svg)
+![Twelve-panel (4 rows by 3 columns) grid of stacked area plots for reefs LTER 1, LTER 2, LTER 4, and LTER 5 across columns predicted 2015, observed 2015, and projected 2020. Stacked bands with a legend in the top-left panel distinguish Acropora (blue, solid), Pocillopora (orange, dashed), and Porites (purple, dotted) across logarithmic colony area.](19_corals_moorea_files/figure-commonmark/cell-13-output-1.svg)
 
 These are the assemblages of Fig. 4, drawn as before, with the reading
 as written. Each row is a reef. The columns are the prediction for 2015
 from 2013, the observation of 2015, and the projection to 2020 from
 2015, in colonies per 10 m² in each cell, stacked by genus (*Acropora*
-blue, *Pocillopora* red, *Porites* green). The observed panels show the
-raw counts binned onto the mesh, so they are spikier than the paper’s,
-whose observed distributions are smoothed.
+blue/solid, *Pocillopora* orange/dashed, *Porites* purple/dotted). The
+observed panels show the raw counts binned onto the mesh, so they are
+spikier than the paper’s, whose observed distributions are smoothed.
 
 Tables S3 and S4 of the paper give the elasticities of each population’s
 summed size in 2015, and in 2020, to each parameter. The starting state
@@ -766,21 +769,22 @@ panels = []
 for r in reefs
     o13, o15 = groups(Dict(coral_observed_state(r, 2013))), groups(Dict(coral_observed_state(r, 2015)))
     pw, pc = groups(species_states(predicted2015(r, :as_written)...)), groups(species_states(predicted2015(r, :calibrated)...))
-    for (k, (name, colour)) in enumerate(zip(("Assemblage", "Acropora", "Pocillopora", "Porites"), (:black, :blue, :red, :green)))
+    for (k, (name, colour)) in enumerate(zip(("Assemblage", "Acropora", "Pocillopora", "Porites"), ("#000000", genus_colours...)))
         base = scaled(smooth(o13[k]))
-        p = plot(; xscale = :log10, xlims = (0.1, 1e5), ylims = (-1.6, 1.6), legend = false, titlefontsize = 9,
+        show_leg = (r === :lter1 && k == 1) ? :topright : false
+        p = plot(; xscale = :log10, xlims = (0.1, 1e5), ylims = (-1.6, 1.6), legend = show_leg, titlefontsize = 9,
                  title = "$(uppercase(String(r))), $name", xlabel = r === :lter5 ? "Colony area (cm²)" : "")
-        hline!(p, [0]; color = :grey, lw = 0.5)
-        plot!(p, area[2:end], (scaled(smooth(o15[k])) .- base)[2:end]; color = colour, lw = 2)
-        plot!(p, area[2:end], (scaled(pw[k]) .- base)[2:end]; color = colour, ls = :dash)
-        plot!(p, area[2:end], (scaled(pc[k]) .- base)[2:end]; color = colour, ls = :dot)
+        hline!(p, [0]; color = :grey, lw = 0.5, label = "")
+        plot!(p, area[2:end], (scaled(smooth(o15[k])) .- base)[2:end]; color = colour, lw = 2, ls = :solid, label = "observed")
+        plot!(p, area[2:end], (scaled(pw[k]) .- base)[2:end]; color = colour, lw = 1.5, ls = :dash, label = "as written")
+        plot!(p, area[2:end], (scaled(pc[k]) .- base)[2:end]; color = colour, lw = 1.5, ls = :dot, label = "calibrated")
         push!(panels, p)
     end
 end
 plot(panels...; layout = (4, 4), size = (900, 800))
 ```
 
-![](19_corals_moorea_files/figure-commonmark/cell-18-output-1.svg)
+![Sixteen-panel (4x4) grid of size-density difference curves across reefs LTER 1, LTER 2, LTER 4, and LTER 5 (rows) and Assemblage, Acropora, Pocillopora, and Porites (columns), with logarithmic colony area on the horizontal axis. Each panel compares observed change (solid line), as-written prediction (dashed line), and calibrated prediction (dotted line), with a legend in the top-left panel and colourblind-safe black, blue, orange, and purple column hues.](19_corals_moorea_files/figure-commonmark/cell-18-output-1.svg)
 
 Solid lines are the observed change, dashed the prediction as written
 and dotted the calibrated one. The y-axis is per unit z, which above a
@@ -794,24 +798,25 @@ colonies in 2013 and 7 in 2015.
 ## Forty years from empty reef
 
 Back to the runs from empty reef: the projection below continues them
-for 40 years (*Acropora* blue, *Pocillopora* red, *Porites* green).
-Recruitment of *Acropora* rises with its own density, with nothing to
-stop it but the cap.
+for 40 years (*Acropora* blue/solid, *Pocillopora* orange/dashed,
+*Porites* purple/dotted). Recruitment of *Acropora* rises with its own
+density, with nothing to stop it but the cap.
 
 ``` julia
-plot(; layout = (1, 4), size = (900, 260), legend = false)
+plot(; layout = (1, 4), size = (900, 260))
 for (j, r) in enumerate(reefs)
     c, sol = recovery(r; steps = 40)
     p = reduce(vcat, permutedims(colonies(c, row)) for row in eachrow(sol.u))
-    for (k, colour) in enumerate((:blue, :red, :green))
-        plot!(2009 .+ (0:40), p[:, k]; subplot = j, color = colour, lw = 2, yscale = :log10, ylims = (1, 1e4),
+    for (k, (t, colour, ls)) in enumerate(zip(taxa, genus_colours, genus_styles))
+        plot!(2009 .+ (0:40), p[:, k]; subplot = j, color = colour, ls = ls, lw = 2, yscale = :log10, ylims = (1, 1e4),
+              legend = j == 1 ? :bottomright : false, label = label[t],
               title = uppercase(String(r)), xlabel = "Year", ylabel = j == 1 ? "Colonies per 10 m²" : "")
     end
 end
 plot!()
 ```
 
-![](19_corals_moorea_files/figure-commonmark/cell-19-output-1.svg)
+![Four side-by-side line plots of colonies per 10 m² (logarithmic vertical axis) from 2009 to 2049 for Acropora (blue solid), Pocillopora (orange dashed), and Porites (purple dotted), with a legend in the LTER 1 panel. Pocillopora levels off within a decade while Acropora climbs exponentially on LTER 1, LTER 2, and LTER 4.](19_corals_moorea_files/figure-commonmark/cell-19-output-1.svg)
 
 ``` julia
 for r in reefs

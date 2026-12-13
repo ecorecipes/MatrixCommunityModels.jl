@@ -168,6 +168,8 @@ its column of the survival matrix, and births are Poisson. Passing a random numb
 generator to `project` does this.
 
 ```{julia}
+#| fig-cap: "Demographic-stochasticity replicate trajectories of C. candidum compared with deterministic and floored projections."
+#| fig-alt: "Line plot of log10(C. candidum + 1) over years showing translucent grey stochastic replicates alongside a solid black deterministic trajectory and a red rounded-down trajectory."
 c = cypripedium_model()
 rng = Xoshiro(1)
 runs = [project(c.community, c.n0, c.envs; rng) for _ in 1:200]

@@ -118,7 +118,7 @@ eq = equilibrium(perennial, n0, nothing)
 plot(z, eq.n; xlabel = "Size", ylabel = "Individuals per mesh cell", label = "equilibrium size distribution", lw = 2)
 ```
 
-![](06_composing_ipms_files/figure-commonmark/cell-8-output-1.svg)
+![Line plot of individuals per mesh cell across plant size showing a smooth unimodal equilibrium size distribution.](06_composing_ipms_files/figure-commonmark/cell-8-output-1.svg)
 
 ## Adding a stage-structured competitor
 
@@ -141,7 +141,7 @@ plot(sol.t, [abundance(sol, :perennial) abundance(sol, :shrub)];
      label = ["perennial (IPM)" "shrub (MPM)"], xlabel = "Year", ylabel = "Individuals", lw = 2)
 ```
 
-![](06_composing_ipms_files/figure-commonmark/cell-9-output-1.svg)
+![Two-line plot of total individuals over years for the composed IPM perennial and matrix-model shrub settling to coexistence.](06_composing_ipms_files/figure-commonmark/cell-9-output-1.svg)
 
 The shrub invades the established perennial and slowly replaces it.
 
@@ -198,7 +198,7 @@ plot(z, [eq.n eq_slow.n]; xlabel = "Size", ylabel = "Individuals per mesh cell",
      label = ["growth unaffected" "growth slowed by crowding"], lw = 2)
 ```
 
-![](06_composing_ipms_files/figure-commonmark/cell-12-output-1.svg)
+![Two-line plot comparing individuals per mesh cell across size with and without crowding-slowed growth, showing a shift toward smaller sizes under crowding.](06_composing_ipms_files/figure-commonmark/cell-12-output-1.svg)
 
 Plants now stay small, the population fills only a third of the space,
 and the shrub invades faster.

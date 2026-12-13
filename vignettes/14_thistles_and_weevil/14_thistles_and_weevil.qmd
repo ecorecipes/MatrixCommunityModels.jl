@@ -113,6 +113,8 @@ per m² in 1990 to 1996, and the seed rain before the weevil was 4 seeds per m²
 2020, the second citing earlier work).
 
 ```{julia}
+#| fig-cap: "Equilibrium root-crown size distribution of Platte thistle alone, separating all plants from flowering plants."
+#| fig-alt: "Two-line plot of plants per cell against logarithmic root-crown diameter (mm), showing all rosettes and the larger flowering subset."
 plot(exp.(x), [alone.n f]; xscale = :log10, lw = 2, label = ["all plants" "flowering this year"],
      xlabel = "Root crown diameter (mm)", ylabel = "Plants per cell")
 ```
@@ -177,6 +179,8 @@ The projection starts in 1993 with the thistle at its equilibrium and with as ma
 as lay the eggs observed that year, about two.
 
 ```{julia}
+#| fig-cap: "Modelled versus observed weevil egg loads on a 13 mm Platte thistle over 20 years after biocontrol arrival."
+#| fig-alt: "Line plot on a logarithmic vertical axis comparing modelled weevil eggs per 13 mm plant over 20 years with scatter points of field observations from Rose et al. (2005)."
 P, W = PLATTE_THISTLE_PARAMETERS, WEEVIL_PARAMETERS
 arrivals = exp(-3.74) / P.heads[1] * pool_totals(native, alone.n, nothing).heads / W.eggs
 sol = project(pair, [alone.n; arrivals], fill(nothing, 60))
@@ -212,6 +216,8 @@ If the eggs were spread evenly among plants, the weevil would destroy the thistl
 itself:
 
 ```{julia}
+#| fig-cap: "Platte thistle population trajectories under observed aggregated weevil egg loads versus evenly distributed eggs."
+#| fig-alt: "Two-line plot of thistle counts over 60 years showing slower decline and higher persistence under aggregated egg loads compared with even egg distribution."
 evenly = project(community(platte_thistle(aggregated = false), weevil), [alone.n; arrivals], fill(nothing, 60))
 plot(years, [thistles[1:60] abundance(evenly, :platte_thistle)[1:60]]; lw = 2, xlabel = "Year",
      ylabel = "Thistle plants on 720 m²", label = ["eggs spread unevenly, as observed" "eggs spread evenly"])
@@ -317,6 +323,8 @@ reach of weevils settled on the native thistle. The same weevils now spread thei
 over many more heads:
 
 ```{julia}
+#| fig-cap: "Apparent competition after invasive musk thistle arrival: weevil eggs per native head (left) and native Platte thistle abundance (right)."
+#| fig-alt: "Two side-by-side line plots over 40 years after musk thistle arrival, showing rising weevil egg loads above the dashed pre-invasion baseline and a corresponding drop in native thistles."
 reach = project(trio, [settled.n[1:100]; held.n[1:4]; settled.n[101]], fill(nothing, 40))
 load = pool(trio, reach, :eggs) ./ pool(trio, reach, :heads)
 before = with_weevil.eggs / with_weevil.heads
@@ -343,6 +351,8 @@ musk thistle (Rand & Louda 2004).
 How much weed does it take? The number of sites sets the weed's density:
 
 ```{julia}
+#| fig-cap: "Equilibrium native Platte thistle abundance as a function of bolting invasive musk thistle density."
+#| fig-alt: "Line plot with circular markers showing equilibrium native thistle counts declining monotonically toward low numbers as musk thistle density increases."
 function beside(sites)
     c = community(native, musk_thistle(parameters = merge(M, (sites = sites,))), weevil)
     e = equilibrium(c, [settled.n[1:100]; held.n .* sites ./ M.sites], nothing)
@@ -406,6 +416,8 @@ twenty; beside the weed it never does. Chance does change the case of evenly spr
 in which the deterministic model lost both thistle and weevil:
 
 ```{julia}
+#| fig-cap: "Thirty stochastic replicate trajectories of Platte thistle abundance on 720 m² from 1993 to 2093."
+#| fig-alt: "Spaghetti plot of 30 translucent blue stochastic trajectories of thistle counts over 100 years illustrating demographic and environmental variability."
 even = ensemble(community(platte_thistle(aggregated = false), weevil), [whole(alone.n, rng); 2.0], century;
                 replicates = 200, rng = MersenneTwister(1))
 plot(1993 .+ (0:100), abundance(even, :platte_thistle)[1:30, :]'; label = "", lw = 1, alpha = 0.5, color = :steelblue,

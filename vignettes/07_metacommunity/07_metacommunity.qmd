@@ -99,6 +99,8 @@ patch and nothing outside can read it.
 Patch `B` burns every sixth year.
 
 ```{julia}
+#| fig-cap: "Adult grass and shrub trajectories in patches A and B with no dispersal (left) versus 5% seed dispersal (right)."
+#| fig-alt: "Two side-by-side line plots of log10(adults + 1) over years for grass and shrub in patches A and B, contrasting isolated patches against coupled dynamics under 5% dispersal."
 envs = [(A = false, B = t % 6 == 0) for t in 1:1200]
 n0 = [50.0, 10.0, 5.0, 0.0, 1.0, 50.0, 10.0, 5.0, 0.0, 1.0]
 
@@ -126,6 +128,8 @@ thrives.
 ## Dispersal as a dial
 
 ```{julia}
+#| fig-cap: "Mean adult abundances of grass and shrub in patches A and B over years 800–1200 across seed dispersal fractions."
+#| fig-alt: "Four-line plot of mean adult abundance against seed dispersal fraction for grass and shrub in both patches, showing how dispersal alters regional persistence."
 ms = 0.0:0.02:0.3
 means = reduce(vcat, [late(project(metacommunity(m), n0, envs))' for m in ms])
 plot(ms, means; label = labels, xlabel = "Fraction of seed dispersing", ylabel = "Mean adults, years 800-1200",
