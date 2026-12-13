@@ -544,3 +544,14 @@ plot(p_cred, p_am; layout = (1, 2), size = (960, 390), left_margin = 5Plots.mm,
    adds only a modest gain (`+0.0001` vs. `+0.0051` for perfect information) and deliberate
    probing with lower-performing `:artificial_dens` or `:octo_blu_stocking` carries zero
    probing value (`active - passive = 0.0000`).
+
+## References
+
+- Arechavala-Lopez, P., Minguito-Frutos, M., Follana-Berná, G., & Palmer, M. (2019). Common octopus settled in human-altered Mediterranean coastal waters: from individual home range to population dynamics. *ICES Journal of Marine Science*, 76(2), 585–597. <https://doi.org/10.1093/icesjms/fsy014>
+- Falco, S., et al. (2025). Predation by native Mediterranean species on the invasive blue crab: experimental evidence from the common octopus and the loggerhead sea turtle. *Animals*, 15(24), 3566. <https://doi.org/10.3390/ani15243566>
+- Fernández, R., et al. (2025). First records of wild octopus (*Octopus vulgaris*) preying on adult invasive blue crabs (*Callinectes sapidus*). *Ecology and Evolution*, 15(2), e70989. <https://doi.org/10.1002/ece3.70989>
+- Grosholz, T., Ashton, G., Bradley, M., Brown, C., Ceballos-Osuna, L., & Chang, A. (2021). Stage-specific overcompensation, the hydra effect, and the failure to eradicate an invasive predator. *Proceedings of the National Academy of Sciences*, 118(12), e2021491118. <https://doi.org/10.1073/pnas.2021491118>
+- Marchessaux, G., Gjoni, V., & Sarà, G. (2023). Environmental drivers of size-based population structure, sexual maturity and fecundity: a study of the invasive blue crab *Callinectes sapidus* (Rathbun, 1896) in the Mediterranean Sea. *PLOS ONE*, 18(8), e0289611. <https://doi.org/10.1371/journal.pone.0289611>
+- Powell, A. L. (2022). Octopus aquaculture: welfare practices and challenges. *The Canadian Veterinary Journal*, 63(10), 1072–1074. PMCID: PMC9484201.
+- Roa-Ureta, R. H., Fernández-Rueda, M. P., Acuña, J. L., Rivera, A., González-Gil, R., & García-Flórez, L. (2021). Estimation of the spawning stock and recruitment relationship of *Octopus vulgaris* in Asturias (Bay of Biscay) with generalized depletion models: implications for the applicability of MSY. *ICES Journal of Marine Science*, 78(6), 2256–2270. <https://doi.org/10.1093/icesjms/fsab113>
+- *Additional cited studies pending full DOI verification*: Baba et al. (2024), Livore et al. (2025), Noè et al. (2018), and Zaragoza et al. (2026).
