@@ -37,8 +37,8 @@ interact dynamically:
    Alternative prey can sustain predator biomass while permitting focal crabs to recover
    (Baba et al. 2024) — and elevated generalist predator density can spill over onto the
    very native shellfish beds managers seek to protect.
-4. **Stage-specific crab cannibalism:** Adult-biased baited trapping can release juvenile
-   crabs from cannibalism (the Seadrift Lagoon **Hydra effect**; Grosholz et al. 2021).
+4. **Stage-specific crab cannibalism (assumed by analogy with European green crab):** Adult-biased baited trapping can release juvenile
+   crabs from cannibalism (demonstrated as the Seadrift Lagoon **Hydra effect** in European green crab *Carcinus maenas*, Grosholz et al. 2021; treated here as a modelling assumption for *C. sapidus*).
 
 ### Provenance: what is published and what is illustrative
 
@@ -48,7 +48,7 @@ interact dynamically:
   ind/ha); Zaragoza et al. (2026) 12–20 month semelparous life cycle, 74,985–291,759
   oocytes, and ~11 cm ML diet shift; Roa-Ureta et al. (2021) overcompensatory Shepherd
   stock–recruitment; Marchessaux et al. (2023) seasonal Mediterranean blue-crab juveniles
-  and Sept–Oct ovigerous migrations; Grosholz et al. (2021) Seadrift Hydra rebound;
+  and Sept–Oct ovigerous migrations; Grosholz et al. (2021) Seadrift Hydra rebound in European green crab *Carcinus maenas* (analogy for stage-specific cannibalism release);
   Noè et al. (2018) MPA predator-assemblage resistance; Powell et al. (2022) octopus
   aquaculture welfare constraints.
 - **Illustrative quantities:** Quarterly matrix vital rates, inter-guild pool exponents,

@@ -82,6 +82,14 @@ CategoricalPopulationDynamics.jl, and on Catlab.jl.
   matrix, with predation through pools that hold a value for each of 1200 predator
   classes, checked against mizer's runs and steady states; fishing, the size spectrum and
   a comparison with LeMans.
+- [Resilience metrics](tutorials/26_resilience.md): ResilienceCore.jl on matrix
+  communities, including reactive equilibria, cycle stability, and press/removal responses.
+- [Canvasbacks and redheads](tutorials/28_canvasbacks_redheads.md): two-species diving
+  duck IPM process model (Gibson et al. 2025) checked against posterior-mean rates and
+  transient LTRE.
+- [Annual plants with a seed bank](tutorials/29_annual_plants.md): eighteen annual plants
+  of Godoy et al. (2014) joined by crowding pools, niche and fitness differences, and
+  competitive ranks.
 - [Which stage to harvest, and how hard](tutorials/30_harvest_decision.md): a managed
   community (named parameters, an action, named outcomes) and the extension for
   DecisionAnalysis.jl: a harvest of the prey of Barraquand & Gimenez (2019) by share or by
